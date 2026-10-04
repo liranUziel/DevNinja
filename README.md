@@ -17,4 +17,5 @@ npm run typecheck  # check types without building
 ## Docs
 
 - `docs/walkthrough.md`: why the code is shaped the way it is, step by step.
+- `docs/split-plan.md`: the plan for splitting the big files into small components, with pictures.
 - `docs/review.md`: the original review of the template this site started from.
