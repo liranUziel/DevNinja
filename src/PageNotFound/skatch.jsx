@@ -50,13 +50,8 @@ function createProceduralDroidSprite(part, isDark) {
   return offscreen;
 }
 
-export function Skatch({ sketch, isLight = false }) {
+export function Skatch({ sketch }) {
   const wrapperRef = useRef(null);
-  const isDarkRef = useRef(!isLight);
-
-  useEffect(() => {
-    isDarkRef.current = !isLight;
-  }, [isLight]);
 
   useEffect(() => {
     const container = wrapperRef.current;
@@ -93,8 +88,9 @@ export function Skatch({ sketch, isLight = false }) {
       mouseY: 0,
       mouseIsPressed: false,
       isDucking: false,
+      // The canvas can't use CSS classes, so it asks the page which theme is on.
       get isDark() {
-        return isDarkRef.current;
+        return document.documentElement.classList.contains('dark');
       },
       width: 600,
       height: 600,
@@ -238,7 +234,7 @@ export function Skatch({ sketch, isLight = false }) {
         if (!imgHolder) return;
         const src =
           imgHolder.customImg ||
-          (isDarkRef.current ? imgHolder.darkSource : imgHolder.lightSource);
+          (p.isDark ? imgHolder.darkSource : imgHolder.lightSource);
         if (!src) return;
         ctx.drawImage(src, x, y, w, h);
       },
@@ -248,7 +244,7 @@ export function Skatch({ sketch, isLight = false }) {
        * and center spindle hole!
        */
       drawFlyingCD(cx, cy, radius, angle, wingPhase) {
-        const dark = isDarkRef.current;
+        const dark = p.isDark;
         const discRim = dark ? '#F8F9FA' : '#121212';
         const discSurface = dark ? '#CBD5E1' : '#E2E8F0';
         const bgHole = dark ? '#121212' : '#FFFFFF';

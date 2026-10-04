@@ -12,7 +12,6 @@ import { ResilientImage } from './ResilientImage';
 
 interface BlogDetailViewProps {
   post: BlogPost;
-  isLight: boolean;
   onBack: () => void;
   onSelectPost: (post: BlogPost) => void;
   allPosts: BlogPost[];
@@ -20,7 +19,6 @@ interface BlogDetailViewProps {
 
 export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
   post,
-  isLight,
   onBack,
   onSelectPost,
   allPosts,
@@ -85,11 +83,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className={`inline-flex items-center gap-2 font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              isLight
-                ? 'text-slate-600 hover:text-[#0D6EFD]'
-                : 'text-zinc-400 hover:text-[#4D96FF]'
-            }`}
+            className="inline-flex items-center gap-2 font-medium transition-colors cursor-pointer whitespace-nowrap text-muted hover:text-accent"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Engineering Journal</span>
@@ -105,11 +99,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
         <button
           type="button"
           onClick={handleShareUrl}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer ${
-            isLight
-              ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-              : 'bg-[#1E1E1E] border-white/10 text-zinc-300 hover:border-white/25'
-          }`}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer bg-surface border-line text-muted hover:border-line-strong"
         >
           {copiedUrl ? (
             <>
@@ -128,11 +118,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
       {/* Centralized Reading Column (max-width: 720px) */}
       <div className="max-w-[720px] mx-auto">
         <header className="mb-10">
-          <div
-            className={`font-mono text-xs mb-4 tabular-nums ${
-              isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-            }`}
-          >
+          <div className="font-mono text-xs mb-4 tabular-nums text-accent">
             {post.subtitle}
           </div>
 
@@ -143,11 +129,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
             {post.title}
           </h1>
 
-          <p
-            className={`text-base sm:text-lg leading-relaxed ${
-              isLight ? 'text-slate-600' : 'text-zinc-300'
-            }`}
-          >
+          <p className="text-base sm:text-lg leading-relaxed text-muted">
             {post.excerpt}
           </p>
         </header>
@@ -158,7 +140,6 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
             src={post.thumbnail}
             alt={post.title}
             fallbackTitle={post.topic}
-            isLight={isLight}
             className="w-full h-full object-cover"
           />
         </div>
@@ -181,11 +162,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
                       {headingPart}
                     </h2>
                   )}
-                  <p
-                    className={`text-base leading-[1.8] ${
-                      isLight ? 'text-slate-700' : 'text-zinc-300'
-                    }`}
-                  >
+                  <p className="text-base leading-[1.8] text-muted">
                     {bodyPart}
                   </p>
                 </div>
@@ -195,9 +172,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
             return (
               <p
                 key={idx}
-                className={`text-base leading-[1.8] ${
-                  isLight ? 'text-slate-700' : 'text-zinc-300'
-                }`}
+                className="text-base leading-[1.8] text-muted"
               >
                 {para}
               </p>
@@ -248,25 +223,15 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
 
           {/* Key Architectural Takeaways Box */}
           {post.fullContent.keyTakeaways.length > 0 && (
-            <section
-              className={`p-6 sm:p-8 rounded-xl border my-10 ${
-                isLight
-                  ? 'bg-white border-slate-200/90 shadow-xs'
-                  : 'bg-[#1E1E1E] border-white/10'
-              }`}
-            >
-              <h3
-                className={`font-mono text-xs font-semibold mb-4 ${
-                  isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-                }`}
-              >
+            <section className="p-6 sm:p-8 rounded-xl border my-10 bg-surface border-line shadow-xs">
+              <h3 className="font-mono text-xs font-semibold mb-4 text-accent">
                 KEY ARCHITECTURAL TAKEAWAYS
               </h3>
               <ul className="space-y-2.5 text-sm sm:text-base leading-relaxed list-disc pl-5">
                 {post.fullContent.keyTakeaways.map((item, i) => (
                   <li
                     key={i}
-                    className={isLight ? 'text-slate-700' : 'text-zinc-300'}
+                    className="text-muted"
                   >
                     {item}
                   </li>
@@ -277,11 +242,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
         </div>
 
         {/* Sequential Previous / Next Blog Post Stepper */}
-        <div
-          className={`mt-14 py-6 border-y flex items-center justify-between gap-4 ${
-            isLight ? 'border-slate-200' : 'border-white/10'
-          }`}
-        >
+        <div className="mt-14 py-6 border-y flex items-center justify-between gap-4 border-line">
           <button
             type="button"
             onClick={() => {
@@ -294,13 +255,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
               <ArrowLeft className="w-3 h-3" />
               <span>Previous Article</span>
             </div>
-            <div
-              className={`font-display text-sm font-semibold truncate transition-colors ${
-                isLight
-                  ? 'group-hover:text-[#0D6EFD]'
-                  : 'group-hover:text-[#4D96FF]'
-              }`}
-            >
+            <div className="font-display text-sm font-semibold truncate transition-colors group-hover:text-accent">
               {prevPost.title}
             </div>
           </button>
@@ -317,13 +272,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
               <span>Next Article</span>
               <ArrowRight className="w-3 h-3" />
             </div>
-            <div
-              className={`font-display text-sm font-semibold truncate transition-colors ${
-                isLight
-                  ? 'group-hover:text-[#0D6EFD]'
-                  : 'group-hover:text-[#4D96FF]'
-              }`}
-            >
+            <div className="font-display text-sm font-semibold truncate transition-colors group-hover:text-accent">
               {nextPost.title}
             </div>
           </button>
@@ -338,9 +287,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className={`font-mono text-xs hover:underline cursor-pointer ${
-                isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-              }`}
+              className="font-mono text-xs hover:underline cursor-pointer text-accent"
             >
               All Articles ({allPosts.length})
             </button>
@@ -353,28 +300,16 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
                   onSelectPost(rel);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`p-5 rounded-xl text-left transition-all duration-150 hover:-translate-y-0.5 cursor-pointer border ${
-                  isLight
-                    ? 'bg-white border-slate-200/90 hover:border-slate-300 shadow-xs'
-                    : 'bg-[#1E1E1E] border-white/10 hover:border-white/25'
-                }`}
+                className="p-5 rounded-xl text-left transition-all duration-150 hover:-translate-y-0.5 cursor-pointer border bg-surface border-line hover:border-line-strong shadow-xs"
               >
-                <div
-                  className={`font-mono text-[11px] mb-2 ${
-                    isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-                  }`}
-                >
+                <div className="font-mono text-[11px] mb-2 text-accent">
                   {rel.date} · {rel.readTime}
                 </div>
                 <div className="font-display font-semibold text-base mb-1.5 flex items-start justify-between gap-2">
                   <span className="line-clamp-2">{rel.title}</span>
                   <ArrowUpRight className="w-4 h-4 opacity-50 shrink-0 mt-0.5" />
                 </div>
-                <p
-                  className={`text-xs leading-relaxed line-clamp-2 ${
-                    isLight ? 'text-slate-600' : 'text-zinc-400'
-                  }`}
-                >
+                <p className="text-xs leading-relaxed line-clamp-2 text-muted">
                   {rel.excerpt}
                 </p>
               </div>

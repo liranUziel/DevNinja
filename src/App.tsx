@@ -40,6 +40,11 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
 
+  // Dark Mode = class="dark" on <html>. index.css swaps every theme colour based on it.
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
   // Page & View State
   const [activePage, setActivePage] = useState<ActivePage>('home');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
@@ -282,11 +287,7 @@ export default function App() {
     <article
       key={project.id}
       onClick={() => openProjectPage(project)}
-      className={`group rounded-xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 border ${
-        isLight
-          ? 'bg-[#FFFFFF] border-slate-200/90 hover:border-slate-300 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_16px_32px_-12px_rgba(15,23,42,0.1)]'
-          : 'bg-[#1E1E1E] border-white/[0.08] hover:border-white/20 hover:shadow-[0_16px_32px_-12px_rgba(0,0,0,0.6)]'
-      }`}
+      className="group rounded-xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
     >
       {/* 16:9 Thumbnail Area at the Top */}
       <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-current/5">
@@ -294,7 +295,6 @@ export default function App() {
           src={project.thumbnail}
           alt={project.title}
           fallbackTitle={project.title}
-          isLight={isLight}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
@@ -307,7 +307,6 @@ export default function App() {
               <TechTagRect
                 key={tag}
                 tag={tag}
-                isLight={isLight}
                 active={selectedTechTag === tag}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -325,22 +324,12 @@ export default function App() {
             <ArrowUpRight className="w-4 h-4 shrink-0 mt-1 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
           </h3>
 
-          <p
-            className={`text-sm leading-relaxed line-clamp-3 ${
-              isLight ? 'text-slate-600' : 'text-zinc-400'
-            }`}
-          >
+          <p className="text-sm leading-relaxed line-clamp-3 text-muted">
             {project.shortDescription}
           </p>
         </div>
 
-        <div
-          className={`mt-6 pt-4 border-t flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums ${
-            isLight
-              ? 'border-slate-100 text-slate-500'
-              : 'border-white/[0.06] text-zinc-400'
-          }`}
-        >
+        <div className="mt-6 pt-4 border-t flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums border-line text-subtle">
           <span className="truncate">{project.client}</span>
           <span className="shrink-0 opacity-75">Updated {project.updatedAt}</span>
         </div>
@@ -360,37 +349,24 @@ export default function App() {
           src={post.thumbnail}
           alt={post.title}
           fallbackTitle={post.topic}
-          isLight={isLight}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
 
       {/* Right Side: Monospace Subtitle/Date, Classic Title, and Excerpt (8 columns on desktop) */}
       <div className="md:col-span-8 space-y-2.5">
-        <div
-          className={`font-mono text-xs tabular-nums ${
-            isLight ? 'text-slate-500' : 'text-zinc-400'
-          }`}
-        >
+        <div className="font-mono text-xs tabular-nums text-subtle">
           {post.subtitle}
         </div>
 
         <h3
-          className={`font-display text-xl sm:text-2xl font-semibold tracking-tight transition-colors ${
-            isLight
-              ? 'group-hover:text-[#0D6EFD]'
-              : 'group-hover:text-[#4D96FF]'
-          }`}
+          className="font-display text-xl sm:text-2xl font-semibold tracking-tight transition-colors group-hover:text-accent"
           style={{ textWrap: 'balance' }}
         >
           {post.title}
         </h3>
 
-        <p
-          className={`text-sm sm:text-base leading-relaxed max-w-2xl ${
-            isLight ? 'text-slate-600' : 'text-zinc-400'
-          }`}
-        >
+        <p className="text-sm sm:text-base leading-relaxed max-w-2xl text-muted">
           {post.excerpt}
         </p>
 
@@ -401,9 +377,7 @@ export default function App() {
             e.stopPropagation();
             openBlogPostPage(post);
           }}
-          className={`pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors ${
-            isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-          }`}
+          className="pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors text-accent"
         >
           <span>Read Article</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -413,24 +387,14 @@ export default function App() {
   );
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-200 ${
-        isLight
-          ? 'bg-[#F8F9FA] text-[#212529]'
-          : 'bg-[#121212] text-[#F8F9FA] tracking-[0.01em]'
-      }`}
-    >
+    <div className="min-h-screen transition-colors duration-200">
       {/* Top Navigation Bar — Sticky Glassmorphism + Classic 3-Zone Contract */}
       <header
         style={{
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
         }}
-        className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
-          isLight
-            ? 'bg-[#F8F9FA]/85 border-slate-200/80'
-            : 'bg-[#121212]/85 border-white/[0.08]'
-        }`}
+        className="sticky top-0 z-40 w-full border-b transition-colors duration-200 bg-page/85 border-line"
       >
         <div className="max-w-[1180px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Clean Single-Element Brand Wordmark — Dev Ninja */}
@@ -469,20 +433,14 @@ export default function App() {
                   }}
                   className={`relative py-1.5 whitespace-nowrap transition-colors ${
                     isActive
-                      ? isLight
-                        ? 'text-[#212529] font-semibold'
-                        : 'text-[#F8F9FA] font-semibold'
-                      : isLight
-                      ? 'text-slate-500 hover:text-[#212529]'
-                      : 'text-zinc-400 hover:text-[#F8F9FA]'
+                      ? 'text-ink font-semibold'
+                      : 'text-subtle hover:text-ink'
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <span
-                      className={`absolute bottom-0 left-0 right-0 h-[1.5px] ${
-                        isLight ? 'bg-[#0D6EFD]' : 'bg-[#4D96FF]'
-                      }`}
+                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-accent"
                     />
                   )}
                 </a>
@@ -495,11 +453,7 @@ export default function App() {
             <a
               href="/resume.pdf"
               download
-              className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                isLight
-                  ? 'bg-[#0D6EFD] text-white hover:bg-blue-700'
-                  : 'bg-[#4D96FF] text-slate-950 font-semibold hover:bg-blue-400'
-              }`}
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent font-semibold hover:bg-accent-hover"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Resume</span>
@@ -509,19 +463,13 @@ export default function App() {
             <div
               role="group"
               aria-label="Theme Toggle Switch: Left side for Light Mode (O    ), Right side for Dark Mode (    O)"
-              className={`relative inline-flex items-center w-[76px] h-8 rounded-full border font-mono text-[11px] select-none overflow-hidden transition-colors ${
-                isLight
-                  ? 'bg-slate-100 border-slate-300 text-[#212529]'
-                  : 'bg-[#1E1E1E] border-white/15 text-[#F8F9FA]'
-              }`}
+              className="relative inline-flex items-center w-[76px] h-8 rounded-full border font-mono text-[11px] select-none overflow-hidden transition-colors bg-raised border-line-strong text-ink"
             >
               {/* Sliding Knob O */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-1 bottom-1 w-6 rounded-full flex items-center justify-center font-semibold transition-transform duration-200 ${
-                  isLight
-                    ? 'translate-x-1 bg-[#0D6EFD] text-white shadow-xs'
-                    : 'translate-x-[46px] bg-[#4D96FF] text-slate-950'
+                className={`pointer-events-none absolute top-1 bottom-1 w-6 rounded-full flex items-center justify-center font-semibold transition-transform duration-200 bg-accent text-on-accent ${
+                  isLight ? 'translate-x-1' : 'translate-x-11.5'
                 }`}
               >
                 O
@@ -571,13 +519,7 @@ export default function App() {
 
         {/* Mobile Drawer Navigation */}
         {mobileMenuOpen && (
-          <div
-            className={`md:hidden px-6 py-4 border-t space-y-3 ${
-              isLight
-                ? 'bg-[#F8F9FA] border-slate-200'
-                : 'bg-[#121212] border-white/10'
-            }`}
-          >
+          <div className="md:hidden px-6 py-4 border-t space-y-3 bg-page border-line">
             <div className="flex flex-col space-y-2 text-sm font-medium">
               {(['home', 'portfolio', 'blog', 'about'] as ActivePage[]).map(
                 (page) => (
@@ -587,9 +529,7 @@ export default function App() {
                     onClick={() => switchPage(page)}
                     className={`text-left py-1.5 capitalize cursor-pointer ${
                       activePage === page
-                        ? isLight
-                          ? 'text-[#0D6EFD] font-semibold'
-                          : 'text-[#4D96FF] font-semibold'
+                        ? 'text-accent font-semibold'
                         : ''
                     }`}
                   >
@@ -602,11 +542,7 @@ export default function App() {
               <a
                 href="/resume.pdf"
                 download
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold ${
-                  isLight
-                    ? 'bg-[#0D6EFD] text-white'
-                    : 'bg-[#4D96FF] text-slate-950'
-                }`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-accent text-on-accent"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Resume</span>
@@ -620,7 +556,6 @@ export default function App() {
       {selectedProject ? (
         <ProjectDetailView
           project={selectedProject}
-          isLight={isLight}
           onBack={() => switchPage('portfolio')}
           onSelectProject={(project) => openProjectPage(project)}
           allProjects={sortedProjects}
@@ -628,23 +563,18 @@ export default function App() {
       ) : selectedBlogPost ? (
         <BlogDetailView
           post={selectedBlogPost}
-          isLight={isLight}
           onBack={() => switchPage('blog')}
           onSelectPost={(post) => openBlogPostPage(post)}
           allPosts={sortedBlogs}
         />
       ) : activePage === 'notfound' ? (
-        <Pagenotfound isLight={isLight} onGoHome={() => switchPage('home')} />
+        <Pagenotfound onGoHome={() => switchPage('home')} />
       ) : activePage === 'portfolio' ? (
         /* Dedicated Full Portfolio Page (All Projects + Search + Color Rectangular Tag Filters) */
         <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-current/10">
             <div>
-              <div
-                className={`font-mono text-xs mb-3 ${
-                  isLight ? 'text-slate-500' : 'text-zinc-400'
-                }`}
-              >
+              <div className="font-mono text-xs mb-3 text-subtle">
                 I. Complete Works Archive · {filteredAllProjects.length} of{' '}
                 {sortedProjects.length} Systems
               </div>
@@ -653,18 +583,14 @@ export default function App() {
                 style={{ textWrap: 'balance' }}
               >
                 Selected Engineering{' '}
-                <span className="font-serif-classic italic font-normal">
+                <span className="font-serif italic font-normal">
                   Portfolio
                 </span>
               </h1>
             </div>
 
             <div
-              className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border ${
-                isLight
-                  ? 'bg-slate-100 border-slate-200/80'
-                  : 'bg-[#1E1E1E] border-white/10'
-              }`}
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border bg-raised border-line"
               role="group"
               aria-label="Filter projects by category"
             >
@@ -682,12 +608,8 @@ export default function App() {
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     categoryFilter === cat
-                      ? isLight
-                        ? 'bg-white text-[#212529] shadow-xs font-semibold'
-                        : 'bg-white/10 text-white font-semibold'
-                      : isLight
-                      ? 'text-slate-600 hover:text-slate-900'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-selected text-ink shadow-xs font-semibold'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {cat}
@@ -706,7 +628,6 @@ export default function App() {
                 <TechTagRect
                   key={tag}
                   tag={tag}
-                  isLight={isLight}
                   active={selectedTechTag === tag}
                   onClick={() =>
                     setSelectedTechTag((prev) => (prev === tag ? null : tag))
@@ -732,23 +653,13 @@ export default function App() {
                 onChange={(e) => setProjectSearch(e.target.value)}
                 placeholder="Search systems or tags..."
                 aria-label="Search portfolio projects"
-                className={`w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono border outline-none transition-colors ${
-                  isLight
-                    ? 'bg-white border-slate-200 focus:border-[#0D6EFD]'
-                    : 'bg-[#1E1E1E] border-white/10 focus:border-[#4D96FF]'
-                }`}
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono border outline-none transition-colors bg-surface border-line focus:border-accent"
               />
             </div>
           </div>
 
           {filteredAllProjects.length === 0 ? (
-            <div
-              className={`p-12 rounded-xl border text-center space-y-3 ${
-                isLight
-                  ? 'bg-white border-slate-200/80'
-                  : 'bg-[#1E1E1E] border-white/10'
-              }`}
-            >
+            <div className="p-12 rounded-xl border text-center space-y-3 bg-surface border-line">
               <div className="font-display text-lg font-semibold">
                 No matching systems found
               </div>
@@ -762,11 +673,7 @@ export default function App() {
                   setSelectedTechTag(null);
                   setProjectSearch('');
                 }}
-                className={`px-4 py-2 rounded-lg text-xs font-mono cursor-pointer ${
-                  isLight
-                    ? 'bg-[#0D6EFD] text-white'
-                    : 'bg-[#4D96FF] text-slate-950 font-semibold'
-                }`}
+                className="px-4 py-2 rounded-lg text-xs font-mono cursor-pointer bg-accent text-on-accent font-semibold"
               >
                 Reset All Filters
               </button>
@@ -782,11 +689,7 @@ export default function App() {
         <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24">
           <div className="mb-10 pb-8 border-b border-current/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <div
-                className={`font-mono text-xs mb-3 ${
-                  isLight ? 'text-slate-500' : 'text-zinc-400'
-                }`}
-              >
+              <div className="font-mono text-xs mb-3 text-subtle">
                 II. Engineering Journal · {filteredAllBlogs.length} Published
                 Dispatches
               </div>
@@ -795,15 +698,11 @@ export default function App() {
                 style={{ textWrap: 'balance' }}
               >
                 Technical Essays &amp;{' '}
-                <span className="font-serif-classic italic font-normal">
+                <span className="font-serif italic font-normal">
                   Field Notes
                 </span>
               </h1>
-              <p
-                className={`text-base max-w-2xl leading-relaxed ${
-                  isLight ? 'text-slate-600' : 'text-zinc-400'
-                }`}
-              >
+              <p className="text-base max-w-2xl leading-relaxed text-muted">
                 Long-form writing on lock-free Rust data structures, 120Hz
                 WebGPU rendering pipelines, and deterministic simulation
                 testing.
@@ -811,11 +710,7 @@ export default function App() {
             </div>
 
             <div
-              className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border ${
-                isLight
-                  ? 'bg-slate-100 border-slate-200/80'
-                  : 'bg-[#1E1E1E] border-white/10'
-              }`}
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border bg-raised border-line"
               role="group"
               aria-label="Filter blog posts by topic"
             >
@@ -826,12 +721,8 @@ export default function App() {
                   onClick={() => setBlogTopicFilter(topic)}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     blogTopicFilter === topic
-                      ? isLight
-                        ? 'bg-white text-[#212529] shadow-xs font-semibold'
-                        : 'bg-white/10 text-white font-semibold'
-                      : isLight
-                      ? 'text-slate-600 hover:text-slate-900'
-                      : 'text-zinc-400 hover:text-white'
+                      ? 'bg-selected text-ink shadow-xs font-semibold'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {topic}
@@ -849,11 +740,7 @@ export default function App() {
         <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24 space-y-20">
           <section>
             <div className="mb-12 pb-10 border-b border-current/10">
-              <div
-                className={`font-mono text-xs mb-3 ${
-                  isLight ? 'text-slate-500' : 'text-zinc-400'
-                }`}
-              >
+              <div className="font-mono text-xs mb-3 text-subtle">
                 III. Profile &amp; Studio
               </div>
               <h1
@@ -861,7 +748,7 @@ export default function App() {
                 style={{ textWrap: 'balance' }}
               >
                 About Dev Ninja &amp;{' '}
-                <span className="font-serif-classic italic font-normal">
+                <span className="font-serif italic font-normal">
                   Philosophy
                 </span>
               </h1>
@@ -873,18 +760,13 @@ export default function App() {
                   return (
                     <div
                       key={block.id}
-                      className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border ${
-                        isLight
-                          ? 'bg-white border-slate-200/90 shadow-xs'
-                          : 'bg-[#1E1E1E] border-white/[0.08]'
-                      }`}
+                      className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
                     >
                       <div className="relative flex-1 min-h-[240px] bg-slate-900">
                         <ResilientImage
                           src={block.imageUrl || ''}
                           alt={block.imageAlt || block.title}
                           fallbackTitle={block.title}
-                          isLight={isLight}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -892,11 +774,7 @@ export default function App() {
                         <div className="font-display font-semibold text-base mb-1">
                           {block.title}
                         </div>
-                        <p
-                          className={`text-xs leading-relaxed mb-2.5 ${
-                            isLight ? 'text-slate-600' : 'text-zinc-400'
-                          }`}
-                        >
+                        <p className="text-xs leading-relaxed mb-2.5 text-muted">
                           {block.imageCaption}
                         </p>
                         {block.metaLine && (
@@ -912,19 +790,11 @@ export default function App() {
                 return (
                   <div
                     key={block.id}
-                    className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border ${
-                      isLight
-                        ? 'bg-white border-slate-200/90 shadow-xs'
-                        : 'bg-[#1E1E1E] border-white/[0.08]'
-                    }`}
+                    className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
                   >
                     <div>
                       {block.kicker && (
-                        <div
-                          className={`font-mono text-xs mb-2.5 ${
-                            isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-                          }`}
-                        >
+                        <div className="font-mono text-xs mb-2.5 text-accent">
                           {block.kicker}
                         </div>
                       )}
@@ -934,23 +804,13 @@ export default function App() {
                       >
                         {block.title}
                       </h3>
-                      <p
-                        className={`text-sm sm:text-base leading-relaxed ${
-                          isLight ? 'text-slate-600' : 'text-zinc-300'
-                        }`}
-                      >
+                      <p className="text-sm sm:text-base leading-relaxed text-muted">
                         {block.body}
                       </p>
                     </div>
 
                     {block.metaLine && (
-                      <div
-                        className={`mt-6 pt-4 border-t font-mono text-xs ${
-                          isLight
-                            ? 'border-slate-100 text-slate-500'
-                            : 'border-white/[0.08] text-zinc-400'
-                        }`}
-                      >
+                      <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
                         {block.metaLine}
                       </div>
                     )}
@@ -970,14 +830,8 @@ export default function App() {
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
               <div className="lg:col-span-8">
-                <div
-                  className={`font-mono text-xs mb-6 flex flex-wrap items-center gap-2 ${
-                    isLight ? 'text-slate-500' : 'text-zinc-400'
-                  }`}
-                >
-                  <span
-                    className={isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'}
-                  >
+                <div className="font-mono text-xs mb-6 flex flex-wrap items-center gap-2 text-subtle">
+                  <span className="text-accent">
                     Dev Ninja
                   </span>
                   <span aria-hidden="true">·</span>
@@ -991,17 +845,13 @@ export default function App() {
                   style={{ textWrap: 'balance' }}
                 >
                   Architecting deterministic systems &amp;{' '}
-                  <span className="font-serif-classic italic font-normal">
+                  <span className="font-serif italic font-normal">
                     timeless
                   </span>{' '}
                   digital interfaces.
                 </h1>
 
-                <p
-                  className={`text-base sm:text-lg max-w-2xl leading-[1.7] mb-10 ${
-                    isLight ? 'text-slate-600' : 'text-zinc-300'
-                  }`}
-                >
+                <p className="text-base sm:text-lg max-w-2xl leading-[1.7] mb-10 text-muted">
                   I design and engineer low-latency Rust and Go infrastructure
                   paired with 120fps WebGL and React applications—combining
                   rigorous systems architecture with calm, classic editorial
@@ -1012,11 +862,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => switchPage('portfolio')}
-                    className={`px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                      isLight
-                        ? 'bg-[#0D6EFD] text-white hover:bg-blue-700'
-                        : 'bg-[#4D96FF] text-slate-950 hover:bg-blue-400'
-                    }`}
+                    className="px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
                   >
                     View Portfolio
                   </button>
@@ -1024,22 +870,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => switchPage('home', 'section-contact')}
-                    className={`px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                      isLight
-                        ? 'border-slate-300 text-[#212529] hover:border-[#212529] bg-white'
-                        : 'border-white/20 text-[#F8F9FA] hover:border-white/50 bg-transparent'
-                    }`}
+                    className="px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap border-line-strong text-ink hover:border-ink"
                   >
                     Contact Me
                   </button>
                 </div>
               </div>
 
-              <div
-                className={`lg:col-span-4 pt-8 lg:pt-0 lg:pl-10 lg:border-l space-y-6 ${
-                  isLight ? 'border-slate-200' : 'border-white/10'
-                }`}
-              >
+              <div className="lg:col-span-4 pt-8 lg:pt-0 lg:pl-10 lg:border-l space-y-6 border-line">
                 <div className="font-mono text-[11px] opacity-60">
                   VERIFIED PRODUCTION LEDGER
                 </div>
@@ -1049,11 +887,7 @@ export default function App() {
                     <div className="font-mono text-2xl font-semibold tabular-nums">
                       68%
                     </div>
-                    <div
-                      className={`text-xs mt-1 ${
-                        isLight ? 'text-slate-600' : 'text-zinc-400'
-                      }`}
-                    >
+                    <div className="text-xs mt-1 text-muted">
                       P99 Tail Latency Reduction Across 18 Regions
                     </div>
                   </div>
@@ -1062,11 +896,7 @@ export default function App() {
                     <div className="font-mono text-2xl font-semibold tabular-nums">
                       42.8k ops/s
                     </div>
-                    <div
-                      className={`text-xs mt-1 ${
-                        isLight ? 'text-slate-600' : 'text-zinc-400'
-                      }`}
-                    >
+                    <div className="text-xs mt-1 text-muted">
                       Lock-Free Raft Consensus Throughput per Core
                     </div>
                   </div>
@@ -1075,11 +905,7 @@ export default function App() {
                     <div className="font-mono text-2xl font-semibold tabular-nums">
                       &lt; 1.85 ms
                     </div>
-                    <div
-                      className={`text-xs mt-1 ${
-                        isLight ? 'text-slate-600' : 'text-zinc-400'
-                      }`}
-                    >
+                    <div className="text-xs mt-1 text-muted">
                       4K Audio-Reactive WebGL Frame Budget at 120Hz
                     </div>
                   </div>
@@ -1091,18 +917,12 @@ export default function App() {
           {/* 2. Home Portfolio Preview Section — Shows ONLY the Last 3 Created / Updated Projects */}
           <section
             id="section-portfolio"
-            className={`py-20 border-t ${
-              isLight ? 'border-slate-200/80' : 'border-white/[0.08]'
-            }`}
+            className="py-20 border-t border-line"
           >
             <div className="max-w-[1180px] mx-auto px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
                 <div>
-                  <div
-                    className={`font-mono text-xs mb-2 ${
-                      isLight ? 'text-slate-500' : 'text-zinc-400'
-                    }`}
-                  >
+                  <div className="font-mono text-xs mb-2 text-subtle">
                     I. Selected Works · Latest 3 Created &amp; Updated
                   </div>
                   <h2
@@ -1110,7 +930,7 @@ export default function App() {
                     style={{ textWrap: 'balance' }}
                   >
                     Recent Systems &amp;{' '}
-                    <span className="font-serif-classic italic font-normal">
+                    <span className="font-serif italic font-normal">
                       Case Studies
                     </span>
                   </h2>
@@ -1119,11 +939,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => switchPage('portfolio')}
-                  className={`inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    isLight
-                      ? 'text-[#0D6EFD] hover:underline'
-                      : 'text-[#4D96FF] hover:underline'
-                  }`}
+                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
                 >
                   <span>Full Portfolio ({sortedProjects.length})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1139,18 +955,12 @@ export default function App() {
           {/* 3. Home Blog Preview Section — Shows ONLY the Last 3 Created / Updated Blogs */}
           <section
             id="section-blog"
-            className={`py-20 border-t ${
-              isLight ? 'border-slate-200/80' : 'border-white/[0.08]'
-            }`}
+            className="py-20 border-t border-line"
           >
             <div className="max-w-[1180px] mx-auto px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
                 <div>
-                  <div
-                    className={`font-mono text-xs mb-2 ${
-                      isLight ? 'text-slate-500' : 'text-zinc-400'
-                    }`}
-                  >
+                  <div className="font-mono text-xs mb-2 text-subtle">
                     II. Engineering Journal · Latest 3 Dispatches
                   </div>
                   <h2
@@ -1158,7 +968,7 @@ export default function App() {
                     style={{ textWrap: 'balance' }}
                   >
                     Recent Architecture{' '}
-                    <span className="font-serif-classic italic font-normal">
+                    <span className="font-serif italic font-normal">
                       Essays
                     </span>
                   </h2>
@@ -1167,11 +977,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => switchPage('blog')}
-                  className={`inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap ${
-                    isLight
-                      ? 'text-[#0D6EFD] hover:underline'
-                      : 'text-[#4D96FF] hover:underline'
-                  }`}
+                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
                 >
                   <span>All Articles ({sortedBlogs.length})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1187,17 +993,11 @@ export default function App() {
           {/* 4. About Me Section */}
           <section
             id="section-about"
-            className={`py-20 border-t ${
-              isLight ? 'border-slate-200/80' : 'border-white/[0.08]'
-            }`}
+            className="py-20 border-t border-line"
           >
             <div className="max-w-[1180px] mx-auto px-6">
               <div className="pb-8 mb-12 border-b border-current/10">
-                <div
-                  className={`font-mono text-xs mb-2 ${
-                    isLight ? 'text-slate-500' : 'text-zinc-400'
-                  }`}
-                >
+                <div className="font-mono text-xs mb-2 text-subtle">
                   III. Profile &amp; Hardware Lab
                 </div>
                 <h2
@@ -1205,7 +1005,7 @@ export default function App() {
                   style={{ textWrap: 'balance' }}
                 >
                   About Dev Ninja &amp;{' '}
-                  <span className="font-serif-classic italic font-normal">
+                  <span className="font-serif italic font-normal">
                     Background
                   </span>
                 </h2>
@@ -1217,18 +1017,13 @@ export default function App() {
                     return (
                       <div
                         key={block.id}
-                        className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border ${
-                          isLight
-                            ? 'bg-white border-slate-200/90 shadow-xs'
-                            : 'bg-[#1E1E1E] border-white/[0.08]'
-                        }`}
+                        className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
                       >
                         <div className="relative flex-1 min-h-[240px] bg-slate-900">
                           <ResilientImage
                             src={block.imageUrl || ''}
                             alt={block.imageAlt || block.title}
                             fallbackTitle={block.title}
-                            isLight={isLight}
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -1236,11 +1031,7 @@ export default function App() {
                           <div className="font-display font-semibold text-base mb-1">
                             {block.title}
                           </div>
-                          <p
-                            className={`text-xs leading-relaxed mb-2.5 ${
-                              isLight ? 'text-slate-600' : 'text-zinc-400'
-                            }`}
-                          >
+                          <p className="text-xs leading-relaxed mb-2.5 text-muted">
                             {block.imageCaption}
                           </p>
                           {block.metaLine && (
@@ -1256,19 +1047,11 @@ export default function App() {
                   return (
                     <div
                       key={block.id}
-                      className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border ${
-                        isLight
-                          ? 'bg-white border-slate-200/90 shadow-xs'
-                          : 'bg-[#1E1E1E] border-white/[0.08]'
-                      }`}
+                      className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
                     >
                       <div>
                         {block.kicker && (
-                          <div
-                            className={`font-mono text-xs mb-2.5 ${
-                              isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-                            }`}
-                          >
+                          <div className="font-mono text-xs mb-2.5 text-accent">
                             {block.kicker}
                           </div>
                         )}
@@ -1278,23 +1061,13 @@ export default function App() {
                         >
                           {block.title}
                         </h3>
-                        <p
-                          className={`text-sm sm:text-base leading-relaxed ${
-                            isLight ? 'text-slate-600' : 'text-zinc-300'
-                          }`}
-                        >
+                        <p className="text-sm sm:text-base leading-relaxed text-muted">
                           {block.body}
                         </p>
                       </div>
 
                       {block.metaLine && (
-                        <div
-                          className={`mt-6 pt-4 border-t font-mono text-xs ${
-                            isLight
-                              ? 'border-slate-100 text-slate-500'
-                              : 'border-white/[0.08] text-zinc-400'
-                          }`}
-                        >
+                        <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
                           {block.metaLine}
                         </div>
                       )}
@@ -1308,24 +1081,12 @@ export default function App() {
           {/* 5. Direct Contact Section */}
           <section
             id="section-contact"
-            className={`py-20 border-t ${
-              isLight ? 'border-slate-200/80' : 'border-white/[0.08]'
-            }`}
+            className="py-20 border-t border-line"
           >
             <div className="max-w-[1180px] mx-auto px-6">
-              <div
-                className={`rounded-xl p-8 sm:p-12 border grid grid-cols-1 lg:grid-cols-12 gap-10 ${
-                  isLight
-                    ? 'bg-white border-slate-200/90 shadow-xs'
-                    : 'bg-[#1E1E1E] border-white/[0.08]'
-                }`}
-              >
+              <div className="rounded-xl p-8 sm:p-12 border grid grid-cols-1 lg:grid-cols-12 gap-10 bg-surface border-line shadow-xs">
                 <div className="lg:col-span-5 space-y-4">
-                  <div
-                    className={`font-mono text-xs ${
-                      isLight ? 'text-slate-500' : 'text-zinc-400'
-                    }`}
-                  >
+                  <div className="font-mono text-xs text-subtle">
                     IV. Direct Correspondence
                   </div>
                   <h2
@@ -1333,15 +1094,11 @@ export default function App() {
                     style={{ textWrap: 'balance' }}
                   >
                     Initiate a Technical{' '}
-                    <span className="font-serif-classic italic font-normal">
+                    <span className="font-serif italic font-normal">
                       Conversation
                     </span>
                   </h2>
-                  <p
-                    className={`text-sm sm:text-base leading-relaxed ${
-                      isLight ? 'text-slate-600' : 'text-zinc-300'
-                    }`}
-                  >
+                  <p className="text-sm sm:text-base leading-relaxed text-muted">
                     Evaluating Staff/Principal engineering leadership or bespoke
                     systems architecture consulting? Send a note directly or
                     copy my address below.
@@ -1352,11 +1109,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={handleCopyEmail}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors ${
-                          isLight
-                            ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
-                            : 'bg-white/5 border-white/15 text-zinc-300 hover:bg-white/10'
-                        }`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors bg-raised border-line-strong text-muted hover:text-ink"
                       >
                         {emailCopied ? (
                           <>
@@ -1396,11 +1149,7 @@ export default function App() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Elena Rostova · Vanguard Cloud"
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors ${
-                          isLight
-                            ? 'bg-[#F8F9FA] border-slate-300 focus:border-[#0D6EFD]'
-                            : 'bg-[#121212] border-white/15 focus:border-[#4D96FF]'
-                        }`}
+                        className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
                       />
                     </div>
                     <div>
@@ -1417,11 +1166,7 @@ export default function App() {
                         value={contactEmail}
                         onChange={(e) => setContactEmail(e.target.value)}
                         placeholder="elena@vanguard.cloud"
-                        className={`w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors ${
-                          isLight
-                            ? 'bg-[#F8F9FA] border-slate-300 focus:border-[#0D6EFD]'
-                            : 'bg-[#121212] border-white/15 focus:border-[#4D96FF]'
-                        }`}
+                        className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
                       />
                     </div>
                   </div>
@@ -1439,22 +1184,14 @@ export default function App() {
                       value={contactMessage}
                       onChange={(e) => setContactMessage(e.target.value)}
                       placeholder="Sharing context on our distributed systems / creative engineering team..."
-                      className={`w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors ${
-                        isLight
-                          ? 'bg-[#F8F9FA] border-slate-300 focus:border-[#0D6EFD]'
-                          : 'bg-[#121212] border-white/15 focus:border-[#4D96FF]'
-                      }`}
+                      className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
                     />
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                     <button
                       type="submit"
-                      className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        isLight
-                          ? 'bg-[#0D6EFD] text-white hover:bg-blue-700'
-                          : 'bg-[#4D96FF] text-slate-950 hover:bg-blue-400'
-                      }`}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
                     >
                       {contactSent ? (
                         <>
@@ -1477,13 +1214,7 @@ export default function App() {
       )}
 
       {/* Clean Classic Editorial Footer */}
-      <footer
-        className={`py-10 border-t text-xs font-mono ${
-          isLight
-            ? 'border-slate-200/80 text-slate-500'
-            : 'border-white/[0.08] text-zinc-400'
-        }`}
-      >
+      <footer className="py-10 border-t text-xs font-mono border-line text-subtle">
         <div className="max-w-[1180px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span>© {new Date().getFullYear()} Dev Ninja</span>

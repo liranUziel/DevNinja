@@ -6,7 +6,6 @@ interface ResilientImageProps {
   alt: string;
   fallbackTitle: string;
   className?: string;
-  isLight: boolean;
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = ({
@@ -14,18 +13,13 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   alt,
   fallbackTitle,
   className = '',
-  isLight,
 }) => {
   const [hasError, setHasError] = useState(false);
 
   if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center p-6 text-center select-none ${
-          isLight
-            ? 'bg-gradient-to-br from-slate-100 via-slate-200/70 to-blue-50 text-slate-700'
-            : 'bg-gradient-to-br from-[#1A1D24] via-[#121418] to-[#0D1B2A] text-zinc-300'
-        } ${className}`}
+        className={`flex flex-col items-center justify-center p-6 text-center select-none bg-raised text-muted ${className}`}
       >
         <Terminal className="w-7 h-7 mb-2 opacity-60" />
         <span className="font-mono text-xs tracking-tight opacity-80">{fallbackTitle}</span>

@@ -2,104 +2,56 @@ import React from 'react';
 
 interface TechTagRectProps {
   tag: string;
-  isLight: boolean;
   onClick?: (e: React.MouseEvent) => void;
   active?: boolean;
 }
 
-interface TagPalette {
-  light: string;
-  dark: string;
-}
-
-const TAG_COLOR_MAP: Record<string, TagPalette> = {
-  Rust: {
-    light: 'bg-amber-50 text-amber-900 border-amber-300/90',
-    dark: 'bg-amber-950/55 text-amber-300 border-amber-700/50',
-  },
-  TypeScript: {
-    light: 'bg-blue-50 text-blue-800 border-blue-200',
-    dark: 'bg-blue-950/55 text-blue-300 border-blue-700/50',
-  },
-  WebGPU: {
-    light: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-    dark: 'bg-indigo-950/55 text-indigo-300 border-indigo-700/50',
-  },
-  gRPC: {
-    light: 'bg-teal-50 text-teal-800 border-teal-200',
-    dark: 'bg-teal-950/55 text-teal-300 border-teal-700/50',
-  },
-  GLSL: {
-    light: 'bg-purple-50 text-purple-800 border-purple-200',
-    dark: 'bg-purple-950/55 text-purple-300 border-purple-700/50',
-  },
-  'React 19': {
-    light: 'bg-sky-50 text-sky-800 border-sky-200',
-    dark: 'bg-sky-950/55 text-sky-300 border-sky-700/50',
-  },
-  React: {
-    light: 'bg-sky-50 text-sky-800 border-sky-200',
-    dark: 'bg-sky-950/55 text-sky-300 border-sky-700/50',
-  },
-  WebAudio: {
-    light: 'bg-rose-50 text-rose-800 border-rose-200',
-    dark: 'bg-rose-950/55 text-rose-300 border-rose-700/50',
-  },
-  WebAssembly: {
-    light: 'bg-violet-50 text-violet-800 border-violet-200',
-    dark: 'bg-violet-950/55 text-violet-300 border-violet-700/50',
-  },
-  Wasm: {
-    light: 'bg-violet-50 text-violet-800 border-violet-200',
-    dark: 'bg-violet-950/55 text-violet-300 border-violet-700/50',
-  },
-  Go: {
-    light: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-    dark: 'bg-cyan-950/55 text-cyan-300 border-cyan-700/50',
-  },
-  Zig: {
-    light: 'bg-orange-50 text-orange-800 border-orange-200',
-    dark: 'bg-orange-950/55 text-orange-300 border-orange-700/50',
-  },
-  'C++20': {
-    light: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dark: 'bg-emerald-950/55 text-emerald-300 border-emerald-700/50',
-  },
-  SIMD: {
-    light: 'bg-lime-50 text-lime-800 border-lime-300/80',
-    dark: 'bg-lime-950/50 text-lime-300 border-lime-700/50',
-  },
-  Arrow: {
-    light: 'bg-slate-100 text-slate-800 border-slate-300',
-    dark: 'bg-zinc-800/80 text-zinc-200 border-zinc-600/60',
-  },
-  'Three.js': {
-    light: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200',
-    dark: 'bg-fuchsia-950/55 text-fuchsia-300 border-fuchsia-700/50',
-  },
-  CRDT: {
-    light: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dark: 'bg-emerald-950/55 text-emerald-300 border-emerald-700/50',
-  },
-  Cryptography: {
-    light: 'bg-rose-50 text-rose-800 border-rose-200',
-    dark: 'bg-rose-950/55 text-rose-300 border-rose-700/50',
-  },
+// Tailwind only creates classes it can find written out in full,
+// so each colour's light + dark classes are spelled out here once.
+const COLORS = {
+  amber: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/55 dark:text-amber-300 dark:border-amber-700/50',
+  blue: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/55 dark:text-blue-300 dark:border-blue-700/50',
+  indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/55 dark:text-indigo-300 dark:border-indigo-700/50',
+  teal: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/55 dark:text-teal-300 dark:border-teal-700/50',
+  purple: 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/55 dark:text-purple-300 dark:border-purple-700/50',
+  sky: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/55 dark:text-sky-300 dark:border-sky-700/50',
+  rose: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/55 dark:text-rose-300 dark:border-rose-700/50',
+  violet: 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/55 dark:text-violet-300 dark:border-violet-700/50',
+  cyan: 'bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-950/55 dark:text-cyan-300 dark:border-cyan-700/50',
+  orange: 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/55 dark:text-orange-300 dark:border-orange-700/50',
+  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/55 dark:text-emerald-300 dark:border-emerald-700/50',
+  lime: 'bg-lime-50 text-lime-800 border-lime-200 dark:bg-lime-950/55 dark:text-lime-300 dark:border-lime-700/50',
+  fuchsia: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 dark:bg-fuchsia-950/55 dark:text-fuchsia-300 dark:border-fuchsia-700/50',
+  gray: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
 };
 
-const DEFAULT_PALETTE: TagPalette = {
-  light: 'bg-slate-100 text-slate-700 border-slate-300',
-  dark: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+// Which colour each tag gets. Tags not listed here are gray.
+const TAG_COLORS: Record<string, keyof typeof COLORS> = {
+  Rust: 'amber',
+  TypeScript: 'blue',
+  WebGPU: 'indigo',
+  gRPC: 'teal',
+  GLSL: 'purple',
+  React: 'sky',
+  'React 19': 'sky',
+  WebAudio: 'rose',
+  Cryptography: 'rose',
+  WebAssembly: 'violet',
+  Wasm: 'violet',
+  Go: 'cyan',
+  Zig: 'orange',
+  'C++20': 'emerald',
+  CRDT: 'emerald',
+  SIMD: 'lime',
+  'Three.js': 'fuchsia',
 };
 
 export const TechTagRect: React.FC<TechTagRectProps> = ({
   tag,
-  isLight,
   onClick,
   active = false,
 }) => {
-  const palette = TAG_COLOR_MAP[tag] || DEFAULT_PALETTE;
-  const colorClasses = isLight ? palette.light : palette.dark;
+  const colorClasses = COLORS[TAG_COLORS[tag] ?? 'gray'];
 
   const baseClasses = `inline-flex items-center px-2 py-0.5 rounded-[3px] border font-mono text-[11px] font-medium leading-tight tracking-tight whitespace-nowrap transition-transform duration-150 ${colorClasses} ${
     active ? 'ring-1 ring-current font-semibold' : ''

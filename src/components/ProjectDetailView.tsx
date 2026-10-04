@@ -5,7 +5,6 @@ import { TechTagRect } from './TechTagRect';
 
 interface ProjectDetailViewProps {
   project: ProjectItem;
-  isLight: boolean;
   onBack: () => void;
   onSelectProject: (project: ProjectItem) => void;
   allProjects: ProjectItem[];
@@ -13,7 +12,6 @@ interface ProjectDetailViewProps {
 
 export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
   project,
-  isLight,
   onBack,
   onSelectProject,
   allProjects,
@@ -69,11 +67,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className={`inline-flex items-center gap-2 font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              isLight
-                ? 'text-slate-600 hover:text-[#0D6EFD]'
-                : 'text-zinc-400 hover:text-[#4D96FF]'
-            }`}
+            className="inline-flex items-center gap-2 font-medium transition-colors cursor-pointer whitespace-nowrap text-muted hover:text-accent"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Portfolio Index</span>
@@ -97,7 +91,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
       <header className="mb-12">
         <div className="flex flex-wrap items-center gap-2 mb-4">
           {project.tags.map((tag) => (
-            <TechTagRect key={tag} tag={tag} isLight={isLight} />
+            <TechTagRect key={tag} tag={tag} />
           ))}
         </div>
 
@@ -108,11 +102,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
           {project.title}
         </h1>
 
-        <p
-          className={`text-base sm:text-lg max-w-3xl leading-relaxed ${
-            isLight ? 'text-slate-600' : 'text-zinc-300'
-          }`}
-        >
+        <p className="text-base sm:text-lg max-w-3xl leading-relaxed text-muted">
           {project.shortDescription}
         </p>
       </header>
@@ -120,32 +110,20 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
       {/* Bottom: Narrow Centralized Reading Column (max-width: 720px) for Architectural Breakdowns */}
       <div className="max-w-[720px] mx-auto space-y-14">
         {/* Classic Editorial Benchmark Table */}
-        <section
-          className={`py-6 border-y ${
-            isLight ? 'border-slate-200' : 'border-white/10'
-          }`}
-        >
+        <section className="py-6 border-y border-line">
           <div className="font-mono text-xs opacity-60 mb-5">
             Verified Production Benchmarks — {project.impactMetric}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
             {project.benchmarks.map((bm) => (
               <div key={bm.label}>
-                <div
-                  className={`text-xs mb-1 ${
-                    isLight ? 'text-slate-500' : 'text-zinc-400'
-                  }`}
-                >
+                <div className="text-xs mb-1 text-subtle">
                   {bm.label}
                 </div>
                 <div className="font-mono text-2xl font-semibold tabular-nums">
                   {bm.value}
                 </div>
-                <div
-                  className={`font-mono text-xs mt-1 tabular-nums ${
-                    isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-                  }`}
-                >
+                <div className="font-mono text-xs mt-1 tabular-nums text-accent">
                   {bm.delta}
                 </div>
               </div>
@@ -158,11 +136,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
           <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
             Architectural Overview
           </h2>
-          <p
-            className={`text-base leading-[1.75] ${
-              isLight ? 'text-slate-700' : 'text-zinc-300'
-            }`}
-          >
+          <p className="text-base leading-[1.75] text-muted">
             {project.architectureSummary}
           </p>
         </section>
@@ -176,9 +150,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             {sec.paragraphs.map((p, i) => (
               <p
                 key={i}
-                className={`text-base leading-[1.75] ${
-                  isLight ? 'text-slate-700' : 'text-zinc-300'
-                }`}
+                className="text-base leading-[1.75] text-muted"
               >
                 {p}
               </p>
@@ -230,11 +202,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
         ))}
 
         {/* Sequential Previous / Next Project Stepper */}
-        <div
-          className={`py-6 border-y flex items-center justify-between gap-4 ${
-            isLight ? 'border-slate-200' : 'border-white/10'
-          }`}
-        >
+        <div className="py-6 border-y flex items-center justify-between gap-4 border-line">
           <button
             type="button"
             onClick={() => {
@@ -247,13 +215,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               <ArrowLeft className="w-3 h-3" />
               <span>Previous Case Study</span>
             </div>
-            <div
-              className={`font-display text-sm font-semibold transition-colors ${
-                isLight
-                  ? 'group-hover:text-[#0D6EFD]'
-                  : 'group-hover:text-[#4D96FF]'
-              }`}
-            >
+            <div className="font-display text-sm font-semibold transition-colors group-hover:text-accent">
               {prevProject.title}
             </div>
           </button>
@@ -270,13 +232,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               <span>Next Case Study</span>
               <ArrowRight className="w-3 h-3" />
             </div>
-            <div
-              className={`font-display text-sm font-semibold transition-colors ${
-                isLight
-                  ? 'group-hover:text-[#0D6EFD]'
-                  : 'group-hover:text-[#4D96FF]'
-              }`}
-            >
+            <div className="font-display text-sm font-semibold transition-colors group-hover:text-accent">
               {nextProject.title}
             </div>
           </button>
@@ -291,9 +247,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className={`font-mono text-xs hover:underline cursor-pointer ${
-                isLight ? 'text-[#0D6EFD]' : 'text-[#4D96FF]'
-              }`}
+              className="font-mono text-xs hover:underline cursor-pointer text-accent"
             >
               Complete Archive ({allProjects.length})
             </button>
@@ -306,26 +260,18 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                   onSelectProject(next);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`p-5 rounded-xl text-left transition-all duration-150 hover:-translate-y-0.5 cursor-pointer border ${
-                  isLight
-                    ? 'bg-white border-slate-200/90 hover:border-slate-300 shadow-xs'
-                    : 'bg-[#1E1E1E] border-white/10 hover:border-white/25'
-                }`}
+                className="p-5 rounded-xl text-left transition-all duration-150 hover:-translate-y-0.5 cursor-pointer border bg-surface border-line hover:border-line-strong shadow-xs"
               >
                 <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
                   {next.tags.map((tag) => (
-                    <TechTagRect key={tag} tag={tag} isLight={isLight} />
+                    <TechTagRect key={tag} tag={tag} />
                   ))}
                 </div>
                 <div className="font-display font-semibold text-base mb-1.5 flex items-center justify-between">
                   <span>{next.title}</span>
                   <ArrowUpRight className="w-4 h-4 opacity-50 shrink-0" />
                 </div>
-                <p
-                  className={`text-xs leading-relaxed line-clamp-2 ${
-                    isLight ? 'text-slate-600' : 'text-zinc-400'
-                  }`}
-                >
+                <p className="text-xs leading-relaxed line-clamp-2 text-muted">
                   {next.shortDescription}
                 </p>
               </div>

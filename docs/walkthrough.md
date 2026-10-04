@@ -75,3 +75,118 @@ it costs nothing today and protects you as you write new code.
 
 Run `npm run dev` and click "Download Resume". Your browser tries to download `resume.pdf`
 and fails. Drop any PDF into a new `public/` folder as `resume.pdf` and click again.
+
+---
+
+## Step 1: Theme colours live in one place
+
+**Commit:** "Step 1: theme colours as CSS variables, remove the isLight prop"
+
+### The problem
+
+Every component received an `isLight` prop and chose its colours like this:
+
+```tsx
+className={`p-6 border ${isLight ? 'bg-white border-slate-200' : 'bg-[#1E1E1E] border-white/10'}`}
+```
+
+That pattern appeared 101 times, with 213 hard-coded colours. To change the card colour you
+had to find every place a card was drawn, in both themes. And every component needed
+`isLight` passed down to it, even when its only job was to show an image.
+
+### The fix: name the colour, not the shade
+
+Open `src/index.css`. The `@theme` block gives each *role* a name:
+
+```css
+@theme {
+  --color-surface: #ffffff;   /* cards, inputs, panels */
+  --color-ink: #212529;       /* main text */
+  ...
+}
+```
+
+Tailwind turns every `--color-NAME` into classes: `bg-surface`, `text-ink`, `border-line`, and so on.
+Those classes don't contain the colour itself. They point at the variable.
+
+Right below, the `.dark` block gives the **same names different values**:
+
+```css
+.dark {
+  --color-surface: #1e1e1e;
+  --color-ink: #f8f9fa;
+  ...
+}
+```
+
+So when the `<html>` tag has `class="dark"`, every `bg-surface` on the page turns dark at once.
+Components no longer know or care which theme is on. The same card is now just:
+
+```tsx
+className="p-6 border bg-surface border-line"
+```
+
+The 11 names, and what each one is for, are listed with comments in `index.css`.
+
+### Who switches the theme
+
+One small effect in `src/App.tsx`, right under the theme state:
+
+```tsx
+useEffect(() => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+}, [theme]);
+```
+
+`document.documentElement` is the `<html>` tag. `classList.toggle('dark', true/false)` adds or
+removes the class. The effect runs whenever `theme` changes.
+
+`index.html` also starts with `<html class="dark">`. Without it, the page would flash light
+for a moment before React starts, because the default theme is dark.
+
+### What still knows about the theme
+
+- **The toggle switch** in `App.tsx`. The knob's position (left or right) and its tooltip
+  depend on the theme, so `isLight` stays there. That's real logic, not colour.
+- **The tech tags** (`TechTagRect.tsx`) have a different colour per language, which doesn't fit
+  11 shared names. They use Tailwind's `dark:` prefix instead: `bg-amber-50 dark:bg-amber-950/55`
+  means "amber-50 normally, amber-950 when inside `.dark`". The file is also restructured: each
+  colour is written out once in `COLORS`, and `TAG_COLORS` says which colour each tag gets.
+  To add a tag, add one line to `TAG_COLORS`.
+- **The 404 game** draws on a `<canvas>`, which can't use CSS classes. Its `isDark` now checks
+  `document.documentElement.classList.contains('dark')` directly, so it needs no prop either.
+
+### Small visual changes
+
+A few near-identical greys were merged into one name. For example, paragraphs used both
+`zinc-300` and `zinc-400` in dark mode; both are now `muted`. The broken-image placeholder lost
+its gradient. The tag colours were made consistent (the same shades for every language).
+Side-by-side screenshots of every page in both themes looked the same otherwise.
+
+**Result:** 426 fewer lines. `App.tsx` went from 1,541 to 1,256 lines, and no component takes
+`isLight` any more.
+
+### Try it
+
+1. In `src/index.css`, inside `.dark`, change `--color-accent` to `#ff6b6b`. Save, and every
+   link, button, active tab and toggle knob in Dark Mode turns red. Change it back.
+2. Open the browser dev tools (F12), select the `<html>` element, and delete `dark` from its
+   class. The whole page switches to light without React being involved at all.
+
+### Your turn: remember the theme
+
+Right now, refreshing the page always goes back to Dark Mode. Make it remember the visitor's choice.
+
+- **Where:** `src/App.tsx`, the `theme` state and the effect under it.
+- **Saving:** in the effect, store the theme with `localStorage.setItem('theme', theme)`.
+  Only save `light` or `dark`, not `terminal`, so a refresh never drops someone straight into
+  the terminal.
+- **Loading:** `useState` can take a function that runs once to pick the starting value.
+  Read `localStorage.getItem('theme')` there. If it's `light` or `dark`, start with that.
+  Otherwise start with `dark`.
+- **Watch out:** `localStorage` can throw an error in some private-browsing modes. Wrap the reads
+  and writes in `try { ... } catch {}` so the site still works without it.
+
+Once it works you'll notice one thing: if the saved theme is light, the page flashes dark for
+a split second on load, because `index.html` starts with `class="dark"`. Fixing that needs a tiny
+script in `index.html` that runs before React. Tell me when you get there and we'll look at it together.
