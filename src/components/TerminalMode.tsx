@@ -290,7 +290,6 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
   const [isPongRunning, setIsPongRunning] = useState(false);
   const [pongFrame, setPongFrame] = useState<string>('');
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -1153,7 +1152,6 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
 
       {/* Scrollable Terminal Output Area */}
       <div
-        ref={scrollContainerRef}
         className="relative z-10 flex-1 overflow-y-auto px-6 py-6 space-y-3 text-xs sm:text-sm leading-relaxed"
       >
         {isTrainRunning ? (

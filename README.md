@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Dev Ninja
 
-# Run and deploy your AI Studio app
+My personal site: projects, blog posts, and a hidden terminal mode.
 
-This contains everything you need to run your app locally.
+Built with React, TypeScript, Vite and Tailwind CSS.
 
-View your app in AI Studio: https://ai.studio/apps/3a36f531-7442-428f-a7ee-089fc2e07db3
+## Run it
 
-## Run Locally
+```sh
+npm install
+npm run dev        # local dev server with live reload
+npm run build      # production build into dist/
+npm run preview    # serve the production build locally
+npm run typecheck  # check types without building
+```
 
-**Prerequisites:**  Node.js
+## Docs
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `docs/walkthrough.md`: why the code is shaped the way it is, step by step.
+- `docs/review.md`: the original review of the template this site started from.

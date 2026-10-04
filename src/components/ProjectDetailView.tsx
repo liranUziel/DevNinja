@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Copy, ArrowUpRight } from 'lucide-react';
 import { ProjectItem } from '../data/portfolioData';
-import { LiveProjectSandbox } from './LiveProjectSandbox';
 import { TechTagRect } from './TechTagRect';
 
 interface ProjectDetailViewProps {
@@ -117,11 +116,6 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
           {project.shortDescription}
         </p>
       </header>
-
-      {/* Middle: Prominent 16:9 Container for Live Demo */}
-      <section className="mb-16" aria-label="Interactive Live Preview">
-        <LiveProjectSandbox project={project} isLight={isLight} />
-      </section>
 
       {/* Bottom: Narrow Centralized Reading Column (max-width: 720px) for Architectural Breakdowns */}
       <div className="max-w-[720px] mx-auto space-y-14">

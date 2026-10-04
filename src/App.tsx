@@ -29,7 +29,6 @@ import { TerminalMode } from './components/TerminalMode';
 import { ProjectDetailView } from './components/ProjectDetailView';
 import { BlogDetailView } from './components/BlogDetailView';
 import { ResilientImage } from './components/ResilientImage';
-import { ResumeModal } from './components/InteractiveModals';
 import { TechTagRect } from './components/TechTagRect';
 import Pagenotfound from './PageNotFound/pagenotfound.jsx';
 
@@ -53,7 +52,6 @@ export default function App() {
   const [selectedTechTag, setSelectedTechTag] = useState<string | null>(null);
   const [projectSearch, setProjectSearch] = useState('');
   const [blogTopicFilter, setBlogTopicFilter] = useState<string>('All');
-  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
 
@@ -494,9 +492,9 @@ export default function App() {
 
           {/* Zone 3: Classic "Download Resume" Button & Dual-Side Toggle Switch (O    ) <-> (    O) */}
           <div className="flex items-center gap-3.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsResumeModalOpen(true)}
+            <a
+              href="/resume.pdf"
+              download
               className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                 isLight
                   ? 'bg-[#0D6EFD] text-white hover:bg-blue-700'
@@ -505,7 +503,7 @@ export default function App() {
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Resume</span>
-            </button>
+            </a>
 
             {/* Classic Precision Toggle Switch: (O    ) for Light Mode, (    O) for Dark Mode */}
             <div
@@ -601,12 +599,9 @@ export default function App() {
               )}
             </div>
             <div className="pt-2 border-t border-current/10 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setIsResumeModalOpen(true);
-                }}
+              <a
+                href="/resume.pdf"
+                download
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold ${
                   isLight
                     ? 'bg-[#0D6EFD] text-white'
@@ -615,7 +610,7 @@ export default function App() {
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Resume</span>
-              </button>
+              </a>
             </div>
           </div>
         )}
@@ -1512,13 +1507,9 @@ export default function App() {
             >
               Journal ({sortedBlogs.length})
             </button>
-            <button
-              type="button"
-              onClick={() => setIsResumeModalOpen(true)}
-              className="hover:underline cursor-pointer"
-            >
-              Curriculum Vitae
-            </button>
+            <a href="/resume.pdf" download className="hover:underline">
+              Resume
+            </a>
             <button
               type="button"
               onClick={() => switchPage('notfound')}
@@ -1529,13 +1520,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {/* Modal for Resume Download */}
-      <ResumeModal
-        isOpen={isResumeModalOpen}
-        onClose={() => setIsResumeModalOpen(false)}
-        isLight={isLight}
-      />
     </div>
   );
 }
