@@ -1,0 +1,6 @@
+{
+  "name": "Alex Vance — Full-Stack & Creative Systems Portfolio",
+  "description": "Interactive engineering portfolio featuring a state-driven 3-mode theme architecture (Light, Dark, and a hidden CRT Terminal Mode easter egg), interactive live project sandboxes, architectural case studies, and technical essays.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

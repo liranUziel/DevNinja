@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Default Terminal Phosphor Variables (Green P31) */
+    --term-color: #00FF41;
+    --term-glow: rgba(0, 255, 65, 0.48);
+    --term-dim: rgba(0, 255, 65, 0.22);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-classic {
+  font-family: var(--font-serif);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Terminal CRT Scanlines & Vignette Curvature */
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.38) 2px,
+    rgba(0, 0, 0, 0.38) 4px
+  );
+}
+
+.crt-vignette {
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85), inset 0 0 24px var(--term-dim);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 62%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+.phosphor-glow {
+  color: var(--term-color);
+  text-shadow: 0 0 8px var(--term-glow), 0 0 2px var(--term-color);
+}
+
+.phosphor-border {
+  border-color: var(--term-dim);
+  box-shadow: 0 0 12px var(--term-dim);
+}
+
+@keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink-cursor 1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink {
+    animation: none;
+  }
+}
+
