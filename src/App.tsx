@@ -17,9 +17,6 @@ import {
   Search,
 } from 'lucide-react';
 import {
-  PROJECTS,
-  BLOG_POSTS,
-  ABOUT_MASONRY,
   ThemeMode,
   PhosphorColor,
   ProjectItem,
@@ -31,9 +28,14 @@ import { BlogDetailView } from './components/BlogDetailView';
 import { ResilientImage } from './components/ResilientImage';
 import { TechTagRect } from './components/TechTagRect';
 import Pagenotfound from './PageNotFound/pagenotfound.jsx';
+import { Container } from './components/Container';
+import CopyButton from './components/CopyButton.js';
+import { SectionHeading } from './components/SectionHeading.js';
+import { ButtonGroup } from './components/ButtonGroup.js';
+
+import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
-type CategoryFilter = 'All' | 'Systems' | 'Creative WebGL' | 'Edge Compute';
 
 export default function App() {
   // 1. Strict 3-Mode Theme Architecture (Dark Mode is Default State: (    O))
@@ -53,12 +55,11 @@ export default function App() {
   const [selectedBlogPost, setSelectedBlogPost] = useState<BlogPost | null>(
     null
   );
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
+  const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedTechTag, setSelectedTechTag] = useState<string | null>(null);
   const [projectSearch, setProjectSearch] = useState('');
   const [blogTopicFilter, setBlogTopicFilter] = useState<string>('All');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [emailCopied, setEmailCopied] = useState(false);
 
   // Contact Form State
   const [contactName, setContactName] = useState('');
@@ -78,9 +79,7 @@ export default function App() {
       const projectIdParam = params.get('project_id');
 
       if (blogIdParam) {
-        const foundBlog = BLOG_POSTS.find(
-          (b) => b.id.toLowerCase() === blogIdParam.toLowerCase()
-        );
+        const foundBlog = getPost(blogIdParam);
         if (foundBlog) {
           setSelectedBlogPost(foundBlog);
           setSelectedProject(null);
@@ -95,9 +94,7 @@ export default function App() {
       }
 
       if (projectIdParam) {
-        const foundProject = PROJECTS.find(
-          (p) => p.id.toLowerCase() === projectIdParam.toLowerCase()
-        );
+        const foundProject = getProject(projectIdParam);
         if (foundProject) {
           setSelectedProject(foundProject);
           setSelectedBlogPost(null);
@@ -231,9 +228,7 @@ export default function App() {
   const isLight = theme === 'light';
 
   // Sort by updatedAt descending so the latest 3 created/updated items appear on Home
-  const sortedProjects = [...PROJECTS].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt)
-  );
+  const sortedProjects = getProjects();
   const latestThreeProjects = sortedProjects.slice(0, 3);
 
   const allUniqueTechTags = Array.from(
@@ -252,9 +247,8 @@ export default function App() {
     return matchesCategory && matchesTag && matchesSearch;
   });
 
-  const sortedBlogs = [...BLOG_POSTS].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt)
-  );
+  const sortedBlogs = getPosts();
+
   const latestThreeBlogs = sortedBlogs.slice(0, 3);
 
   const allBlogTopics = [
@@ -275,12 +269,6 @@ export default function App() {
     setContactEmail('');
     setContactMessage('');
     setTimeout(() => setContactSent(false), 4000);
-  };
-
-  const handleCopyEmail = () => {
-    navigator.clipboard?.writeText('alex@devninja.dev');
-    setEmailCopied(true);
-    setTimeout(() => setEmailCopied(false), 2000);
   };
 
   const renderProjectCard = (project: ProjectItem) => (
@@ -396,7 +384,7 @@ export default function App() {
         }}
         className="sticky top-0 z-40 w-full border-b transition-colors duration-200 bg-page/85 border-line"
       >
-        <div className="max-w-[1180px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <Container className="h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Clean Single-Element Brand Wordmark — Dev Ninja */}
           <a
             href="/"
@@ -515,7 +503,7 @@ export default function App() {
               )}
             </button>
           </div>
-        </div>
+        </Container>
 
         {/* Mobile Drawer Navigation */}
         {mobileMenuOpen && (
@@ -571,448 +559,152 @@ export default function App() {
         <Pagenotfound onGoHome={() => switchPage('home')} />
       ) : activePage === 'portfolio' ? (
         /* Dedicated Full Portfolio Page (All Projects + Search + Color Rectangular Tag Filters) */
-        <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-current/10">
-            <div>
-              <div className="font-mono text-xs mb-3 text-subtle">
-                I. Complete Works Archive · {filteredAllProjects.length} of{' '}
-                {sortedProjects.length} Systems
-              </div>
-              <h1
-                className="font-display text-3xl sm:text-5xl font-bold tracking-tight"
-                style={{ textWrap: 'balance' }}
-              >
-                Selected Engineering{' '}
-                <span className="font-serif italic font-normal">
-                  Portfolio
-                </span>
-              </h1>
-            </div>
+        <main className="py-16 md:py-24">
+          <Container>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-current/10">
+              <SectionHeading
+                as="h1"
+                kicker={`I. Complete Works Archive · ${filteredAllProjects.length} of ${sortedProjects.length} Systems`}
+                title="Selected Engineering"
+                italic="Portfolio"
+              />
 
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border bg-raised border-line"
-              role="group"
-              aria-label="Filter projects by category"
-            >
-              {(
-                [
-                  'All',
-                  'Systems',
-                  'Creative WebGL',
-                  'Edge Compute',
-                ] as CategoryFilter[]
-              ).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    categoryFilter === cat
-                      ? 'bg-selected text-ink shadow-xs font-semibold'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Search & Interactive Color-Based Rectangular Tech Tag Filter Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-12">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs opacity-55 mr-1.5">
-                Filter by Stack:
-              </span>
-              {allUniqueTechTags.map((tag) => (
-                <TechTagRect
-                  key={tag}
-                  tag={tag}
-                  active={selectedTechTag === tag}
-                  onClick={() =>
-                    setSelectedTechTag((prev) => (prev === tag ? null : tag))
-                  }
-                />
-              ))}
-              {selectedTechTag && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedTechTag(null)}
-                  className="ml-2 font-mono text-xs underline opacity-70 hover:opacity-100 cursor-pointer"
-                >
-                  Clear ({selectedTechTag})
-                </button>
-              )}
-            </div>
-
-            <div className="relative w-full lg:w-64 shrink-0">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-45" />
-              <input
-                type="text"
-                value={projectSearch}
-                onChange={(e) => setProjectSearch(e.target.value)}
-                placeholder="Search systems or tags..."
-                aria-label="Search portfolio projects"
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono border outline-none transition-colors bg-surface border-line focus:border-accent"
+              <ButtonGroup
+                label="Filter projects by category"
+                options={['All', 'Systems', 'Creative WebGL', 'Edge Compute']}
+                selected={categoryFilter}
+                onSelect={setCategoryFilter}
               />
             </div>
-          </div>
 
-          {filteredAllProjects.length === 0 ? (
-            <div className="p-12 rounded-xl border text-center space-y-3 bg-surface border-line">
-              <div className="font-display text-lg font-semibold">
-                No matching systems found
+            {/* Search & Interactive Color-Based Rectangular Tech Tag Filter Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-12">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-xs opacity-55 mr-1.5">
+                  Filter by Stack:
+                </span>
+                {allUniqueTechTags.map((tag) => (
+                  <TechTagRect
+                    key={tag}
+                    tag={tag}
+                    active={selectedTechTag === tag}
+                    onClick={() =>
+                      setSelectedTechTag((prev) => (prev === tag ? null : tag))
+                    }
+                  />
+                ))}
+                {selectedTechTag && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTechTag(null)}
+                    className="ml-2 font-mono text-xs underline opacity-70 hover:opacity-100 cursor-pointer"
+                  >
+                    Clear ({selectedTechTag})
+                  </button>
+                )}
               </div>
-              <p className="text-xs font-mono opacity-65">
-                Try clearing the active tag or search query.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setCategoryFilter('All');
-                  setSelectedTechTag(null);
-                  setProjectSearch('');
-                }}
-                className="px-4 py-2 rounded-lg text-xs font-mono cursor-pointer bg-accent text-on-accent font-semibold"
-              >
-                Reset All Filters
-              </button>
+
+              <div className="relative w-full lg:w-64 shrink-0">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-45" />
+                <input
+                  type="text"
+                  value={projectSearch}
+                  onChange={(e) => setProjectSearch(e.target.value)}
+                  placeholder="Search systems or tags..."
+                  aria-label="Search portfolio projects"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono border outline-none transition-colors bg-surface border-line focus:border-accent"
+                />
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredAllProjects.map(renderProjectCard)}
-            </div>
-          )}
+
+            {filteredAllProjects.length === 0 ? (
+              <div className="p-12 rounded-xl border text-center space-y-3 bg-surface border-line">
+                <div className="font-display text-lg font-semibold">
+                  No matching systems found
+                </div>
+                <p className="text-xs font-mono opacity-65">
+                  Try clearing the active tag or search query.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter('All');
+                    setSelectedTechTag(null);
+                    setProjectSearch('');
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-mono cursor-pointer bg-accent text-on-accent font-semibold"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredAllProjects.map(renderProjectCard)}
+              </div>
+            )}
+          </Container>
         </main>
       ) : activePage === 'blog' ? (
         /* Dedicated Full Blog Page (All Blog Posts + Topic Filtering) */
-        <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24">
-          <div className="mb-10 pb-8 border-b border-current/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-              <div className="font-mono text-xs mb-3 text-subtle">
-                II. Engineering Journal · {filteredAllBlogs.length} Published
-                Dispatches
-              </div>
-              <h1
-                className="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-4"
-                style={{ textWrap: 'balance' }}
-              >
-                Technical Essays &amp;{' '}
-                <span className="font-serif italic font-normal">
-                  Field Notes
-                </span>
-              </h1>
-              <p className="text-base max-w-2xl leading-relaxed text-muted">
-                Long-form writing on lock-free Rust data structures, 120Hz
-                WebGPU rendering pipelines, and deterministic simulation
-                testing.
-              </p>
-            </div>
-
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border bg-raised border-line"
-              role="group"
-              aria-label="Filter blog posts by topic"
-            >
-              {allBlogTopics.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  onClick={() => setBlogTopicFilter(topic)}
-                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    blogTopicFilter === topic
-                      ? 'bg-selected text-ink shadow-xs font-semibold'
-                      : 'text-muted hover:text-ink'
-                  }`}
+        <main className="py-16 md:py-24">
+          <Container>
+            <div className="mb-10 pb-8 border-b border-current/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div>
+                <div className="font-mono text-xs mb-3 text-subtle">
+                  II. Engineering Journal · {filteredAllBlogs.length} Published
+                  Dispatches
+                </div>
+                <h1
+                  className="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-4"
+                  style={{ textWrap: 'balance' }}
                 >
-                  {topic}
-                </button>
-              ))}
-            </div>
-          </div>
+                  Technical Essays &amp;{' '}
+                  <span className="font-serif italic font-normal">
+                    Field Notes
+                  </span>
+                </h1>
+                <p className="text-base max-w-2xl leading-relaxed text-muted">
+                  Long-form writing on lock-free Rust data structures, 120Hz
+                  WebGPU rendering pipelines, and deterministic simulation
+                  testing.
+                </p>
+              </div>
 
-          <div className="divide-y divide-current/10">
-            {filteredAllBlogs.map(renderBlogRow)}
-          </div>
+              <ButtonGroup
+                label="Filter blog posts by topic"
+                options={allBlogTopics}
+                selected={blogTopicFilter}
+                onSelect={setBlogTopicFilter}
+              />
+            </div>
+
+            <div className="divide-y divide-current/10">
+              {filteredAllBlogs.map(renderBlogRow)}
+            </div>
+          </Container>
         </main>
       ) : activePage === 'about' ? (
         /* Dedicated About Me & Contact Page */
-        <main className="max-w-[1180px] mx-auto px-6 py-16 md:py-24 space-y-20">
-          <section>
-            <div className="mb-12 pb-10 border-b border-current/10">
-              <div className="font-mono text-xs mb-3 text-subtle">
-                III. Profile &amp; Studio
-              </div>
-              <h1
-                className="font-display text-3xl sm:text-5xl font-bold tracking-tight"
-                style={{ textWrap: 'balance' }}
-              >
-                About Dev Ninja &amp;{' '}
-                <span className="font-serif italic font-normal">
-                  Philosophy
-                </span>
-              </h1>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
-              {ABOUT_MASONRY.map((block) => {
-                if (block.type === 'image') {
-                  return (
-                    <div
-                      key={block.id}
-                      className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                    >
-                      <div className="relative flex-1 min-h-[240px] bg-slate-900">
-                        <ResilientImage
-                          src={block.imageUrl || ''}
-                          alt={block.imageAlt || block.title}
-                          fallbackTitle={block.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="p-6">
-                        <div className="font-display font-semibold text-base mb-1">
-                          {block.title}
-                        </div>
-                        <p className="text-xs leading-relaxed mb-2.5 text-muted">
-                          {block.imageCaption}
-                        </p>
-                        {block.metaLine && (
-                          <div className="font-mono text-[11px] opacity-55 tabular-nums">
-                            {block.metaLine}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={block.id}
-                    className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                  >
-                    <div>
-                      {block.kicker && (
-                        <div className="font-mono text-xs mb-2.5 text-accent">
-                          {block.kicker}
-                        </div>
-                      )}
-                      <h3
-                        className="font-display text-xl font-semibold tracking-tight mb-3"
-                        style={{ textWrap: 'balance' }}
-                      >
-                        {block.title}
-                      </h3>
-                      <p className="text-sm sm:text-base leading-relaxed text-muted">
-                        {block.body}
-                      </p>
-                    </div>
-
-                    {block.metaLine && (
-                      <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
-                        {block.metaLine}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </main>
-      ) : (
-        /* Main Home Page: Classic Editorial Hero + Latest 3 Projects + Latest 3 Blogs + About + Contact */
-        <main id="top">
-          {/* 1. Classic Editorial Hero Section */}
-          <section
-            id="section-home"
-            className="max-w-[1180px] mx-auto px-6 pt-16 pb-20 md:pt-24 md:pb-28"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-              <div className="lg:col-span-8">
-                <div className="font-mono text-xs mb-6 flex flex-wrap items-center gap-2 text-subtle">
-                  <span className="text-accent">
-                    Dev Ninja
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>Full-Stack &amp; Creative Systems Engineer</span>
-                  <span aria-hidden="true">·</span>
-                  <span>San Francisco</span>
+        <main className="py-16 md:py-24 space-y-20">
+          <Container>
+            <section>
+              <div className="mb-12 pb-10 border-b border-current/10">
+                <div className="font-mono text-xs mb-3 text-subtle">
+                  III. Profile &amp; Studio
                 </div>
-
                 <h1
-                  className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] mb-7"
-                  style={{ textWrap: 'balance' }}
-                >
-                  Architecting deterministic systems &amp;{' '}
-                  <span className="font-serif italic font-normal">
-                    timeless
-                  </span>{' '}
-                  digital interfaces.
-                </h1>
-
-                <p className="text-base sm:text-lg max-w-2xl leading-[1.7] mb-10 text-muted">
-                  I design and engineer low-latency Rust and Go infrastructure
-                  paired with 120fps WebGL and React applications—combining
-                  rigorous systems architecture with calm, classic editorial
-                  craft.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => switchPage('portfolio')}
-                    className="px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
-                  >
-                    View Portfolio
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => switchPage('home', 'section-contact')}
-                    className="px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap border-line-strong text-ink hover:border-ink"
-                  >
-                    Contact Me
-                  </button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-4 pt-8 lg:pt-0 lg:pl-10 lg:border-l space-y-6 border-line">
-                <div className="font-mono text-[11px] opacity-60">
-                  VERIFIED PRODUCTION LEDGER
-                </div>
-
-                <div className="space-y-5 divide-y divide-current/10">
-                  <div className="pt-0">
-                    <div className="font-mono text-2xl font-semibold tabular-nums">
-                      68%
-                    </div>
-                    <div className="text-xs mt-1 text-muted">
-                      P99 Tail Latency Reduction Across 18 Regions
-                    </div>
-                  </div>
-
-                  <div className="pt-4">
-                    <div className="font-mono text-2xl font-semibold tabular-nums">
-                      42.8k ops/s
-                    </div>
-                    <div className="text-xs mt-1 text-muted">
-                      Lock-Free Raft Consensus Throughput per Core
-                    </div>
-                  </div>
-
-                  <div className="pt-4">
-                    <div className="font-mono text-2xl font-semibold tabular-nums">
-                      &lt; 1.85 ms
-                    </div>
-                    <div className="text-xs mt-1 text-muted">
-                      4K Audio-Reactive WebGL Frame Budget at 120Hz
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 2. Home Portfolio Preview Section — Shows ONLY the Last 3 Created / Updated Projects */}
-          <section
-            id="section-portfolio"
-            className="py-20 border-t border-line"
-          >
-            <div className="max-w-[1180px] mx-auto px-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
-                <div>
-                  <div className="font-mono text-xs mb-2 text-subtle">
-                    I. Selected Works · Latest 3 Created &amp; Updated
-                  </div>
-                  <h2
-                    className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    Recent Systems &amp;{' '}
-                    <span className="font-serif italic font-normal">
-                      Case Studies
-                    </span>
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => switchPage('portfolio')}
-                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
-                >
-                  <span>Full Portfolio ({sortedProjects.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {latestThreeProjects.map(renderProjectCard)}
-              </div>
-            </div>
-          </section>
-
-          {/* 3. Home Blog Preview Section — Shows ONLY the Last 3 Created / Updated Blogs */}
-          <section
-            id="section-blog"
-            className="py-20 border-t border-line"
-          >
-            <div className="max-w-[1180px] mx-auto px-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
-                <div>
-                  <div className="font-mono text-xs mb-2 text-subtle">
-                    II. Engineering Journal · Latest 3 Dispatches
-                  </div>
-                  <h2
-                    className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    Recent Architecture{' '}
-                    <span className="font-serif italic font-normal">
-                      Essays
-                    </span>
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => switchPage('blog')}
-                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
-                >
-                  <span>All Articles ({sortedBlogs.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="divide-y divide-current/10">
-                {latestThreeBlogs.map(renderBlogRow)}
-              </div>
-            </div>
-          </section>
-
-          {/* 4. About Me Section */}
-          <section
-            id="section-about"
-            className="py-20 border-t border-line"
-          >
-            <div className="max-w-[1180px] mx-auto px-6">
-              <div className="pb-8 mb-12 border-b border-current/10">
-                <div className="font-mono text-xs mb-2 text-subtle">
-                  III. Profile &amp; Hardware Lab
-                </div>
-                <h2
-                  className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
+                  className="font-display text-3xl sm:text-5xl font-bold tracking-tight"
                   style={{ textWrap: 'balance' }}
                 >
                   About Dev Ninja &amp;{' '}
                   <span className="font-serif italic font-normal">
-                    Background
+                    Philosophy
                   </span>
-                </h2>
+                </h1>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
-                {ABOUT_MASONRY.map((block) => {
+                {getAboutBlocks().map((block) => {
                   if (block.type === 'image') {
                     return (
                       <div
@@ -1075,7 +767,258 @@ export default function App() {
                   );
                 })}
               </div>
-            </div>
+            </section>
+          </Container>
+        </main>
+      ) : (
+        /* Main Home Page: Classic Editorial Hero + Latest 3 Projects + Latest 3 Blogs + About + Contact */
+        <main id="top">
+          {/* 1. Classic Editorial Hero Section */}
+          <section
+            id="section-home"
+            className="pt-16 pb-20 md:pt-24 md:pb-28"
+          >
+            <Container>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+                <div className="lg:col-span-8">
+                  <div className="font-mono text-xs mb-6 flex flex-wrap items-center gap-2 text-subtle">
+                    <span className="text-accent">
+                      Dev Ninja
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>Full-Stack &amp; Creative Systems Engineer</span>
+                    <span aria-hidden="true">·</span>
+                    <span>San Francisco</span>
+                  </div>
+
+                  <h1
+                    className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] mb-7"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Architecting deterministic systems &amp;{' '}
+                    <span className="font-serif italic font-normal">
+                      timeless
+                    </span>{' '}
+                    digital interfaces.
+                  </h1>
+
+                  <p className="text-base sm:text-lg max-w-2xl leading-[1.7] mb-10 text-muted">
+                    I design and engineer low-latency Rust and Go infrastructure
+                    paired with 120fps WebGL and React applications—combining
+                    rigorous systems architecture with calm, classic editorial
+                    craft.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => switchPage('portfolio')}
+                      className="px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
+                    >
+                      View Portfolio
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => switchPage('home', 'section-contact')}
+                      className="px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap border-line-strong text-ink hover:border-ink"
+                    >
+                      Contact Me
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 pt-8 lg:pt-0 lg:pl-10 lg:border-l space-y-6 border-line">
+                  <div className="font-mono text-[11px] opacity-60">
+                    VERIFIED PRODUCTION LEDGER
+                  </div>
+
+                  <div className="space-y-5 divide-y divide-current/10">
+                    <div className="pt-0">
+                      <div className="font-mono text-2xl font-semibold tabular-nums">
+                        68%
+                      </div>
+                      <div className="text-xs mt-1 text-muted">
+                        P99 Tail Latency Reduction Across 18 Regions
+                      </div>
+                    </div>
+
+                    <div className="pt-4">
+                      <div className="font-mono text-2xl font-semibold tabular-nums">
+                        42.8k ops/s
+                      </div>
+                      <div className="text-xs mt-1 text-muted">
+                        Lock-Free Raft Consensus Throughput per Core
+                      </div>
+                    </div>
+
+                    <div className="pt-4">
+                      <div className="font-mono text-2xl font-semibold tabular-nums">
+                        &lt; 1.85 ms
+                      </div>
+                      <div className="text-xs mt-1 text-muted">
+                        4K Audio-Reactive WebGL Frame Budget at 120Hz
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Container>
+          </section>
+
+          {/* 2. Home Portfolio Preview Section — Shows ONLY the Last 3 Created / Updated Projects */}
+          <section
+            id="section-portfolio"
+            className="py-20 border-t border-line"
+          >
+            <Container>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
+                <SectionHeading
+                  kicker="I. Selected Works · Latest 3 Created & Updated"
+                  title="Recent Systems &"
+                  italic="Case Studies"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => switchPage('portfolio')}
+                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
+                >
+                  <span>Full Portfolio ({sortedProjects.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {latestThreeProjects.map(renderProjectCard)}
+              </div>
+            </Container>
+          </section>
+
+          {/* 3. Home Blog Preview Section — Shows ONLY the Last 3 Created / Updated Blogs */}
+          <section
+            id="section-blog"
+            className="py-20 border-t border-line"
+          >
+            <Container>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
+                <div>
+                  <div className="font-mono text-xs mb-2 text-subtle">
+                    II. Engineering Journal · Latest 3 Dispatches
+                  </div>
+                  <h2
+                    className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Recent Architecture{' '}
+                    <span className="font-serif italic font-normal">
+                      Essays
+                    </span>
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => switchPage('blog')}
+                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
+                >
+                  <span>All Articles ({sortedBlogs.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="divide-y divide-current/10">
+                {latestThreeBlogs.map(renderBlogRow)}
+              </div>
+            </Container>
+          </section>
+
+          {/* 4. About Me Section */}
+          <section
+            id="section-about"
+            className="py-20 border-t border-line"
+          >
+            <Container>
+              <div className="pb-8 mb-12 border-b border-current/10">
+                <div className="font-mono text-xs mb-2 text-subtle">
+                  III. Profile &amp; Hardware Lab
+                </div>
+                <h2
+                  className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
+                  style={{ textWrap: 'balance' }}
+                >
+                  About Dev Ninja &amp;{' '}
+                  <span className="font-serif italic font-normal">
+                    Background
+                  </span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
+                {getAboutBlocks().map((block) => {
+                  if (block.type === 'image') {
+                    return (
+                      <div
+                        key={block.id}
+                        className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
+                      >
+                        <div className="relative flex-1 min-h-[240px] bg-slate-900">
+                          <ResilientImage
+                            src={block.imageUrl || ''}
+                            alt={block.imageAlt || block.title}
+                            fallbackTitle={block.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="p-6">
+                          <div className="font-display font-semibold text-base mb-1">
+                            {block.title}
+                          </div>
+                          <p className="text-xs leading-relaxed mb-2.5 text-muted">
+                            {block.imageCaption}
+                          </p>
+                          {block.metaLine && (
+                            <div className="font-mono text-[11px] opacity-55 tabular-nums">
+                              {block.metaLine}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={block.id}
+                      className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
+                    >
+                      <div>
+                        {block.kicker && (
+                          <div className="font-mono text-xs mb-2.5 text-accent">
+                            {block.kicker}
+                          </div>
+                        )}
+                        <h3
+                          className="font-display text-xl font-semibold tracking-tight mb-3"
+                          style={{ textWrap: 'balance' }}
+                        >
+                          {block.title}
+                        </h3>
+                        <p className="text-sm sm:text-base leading-relaxed text-muted">
+                          {block.body}
+                        </p>
+                      </div>
+
+                      {block.metaLine && (
+                        <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
+                          {block.metaLine}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </Container>
           </section>
 
           {/* 5. Direct Contact Section */}
@@ -1083,7 +1026,7 @@ export default function App() {
             id="section-contact"
             className="py-20 border-t border-line"
           >
-            <div className="max-w-[1180px] mx-auto px-6">
+            <Container>
               <div className="rounded-xl p-8 sm:p-12 border grid grid-cols-1 lg:grid-cols-12 gap-10 bg-surface border-line shadow-xs">
                 <div className="lg:col-span-5 space-y-4">
                   <div className="font-mono text-xs text-subtle">
@@ -1106,23 +1049,11 @@ export default function App() {
                   <div className="pt-2 font-mono text-xs space-y-2">
                     <div className="flex items-center gap-3">
                       <span className="opacity-80">alex@devninja.dev</span>
-                      <button
-                        type="button"
-                        onClick={handleCopyEmail}
+                      <CopyButton
+                        text="alex@devninja.dev"
+                        label="Copy Email"
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors bg-raised border-line-strong text-muted hover:text-ink"
-                      >
-                        {emailCopied ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-500" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            <span>Copy Email</span>
-                          </>
-                        )}
-                      </button>
+                      />
                     </div>
                     <div className="opacity-75">
                       Location: San Francisco, CA (PST / UTC-8)
@@ -1208,14 +1139,14 @@ export default function App() {
                   </div>
                 </form>
               </div>
-            </div>
+            </Container>
           </section>
         </main>
       )}
 
       {/* Clean Classic Editorial Footer */}
       <footer className="py-10 border-t text-xs font-mono border-line text-subtle">
-        <div className="max-w-[1180px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <Container className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span>© {new Date().getFullYear()} Dev Ninja</span>
             <span aria-hidden="true" className="opacity-40">
@@ -1249,7 +1180,7 @@ export default function App() {
               /404
             </button>
           </div>
-        </div>
+        </Container>
       </footer>
     </div>
   );

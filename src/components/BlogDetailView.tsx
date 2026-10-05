@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { BlogPost } from '../data/portfolioData';
 import { ResilientImage } from './ResilientImage';
+import CopyButton from './CopyButton';
+import { CodeBlock } from './CodeBlock';
 
 interface BlogDetailViewProps {
   post: BlogPost;
@@ -23,46 +25,8 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
   onSelectPost,
   allPosts,
 }) => {
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState(false);
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard?.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 1800);
-  };
-
-  const handleShareUrl = () => {
-    const shareUrl = `${window.location.origin}/blogs?blog_id=${encodeURIComponent(
-      post.id
-    )}`;
-    navigator.clipboard?.writeText(shareUrl);
-    setCopiedUrl(true);
-    setTimeout(() => setCopiedUrl(false), 2000);
-  };
-
-  const renderHighlightedCode = (code: string) => {
-    const lines = code.split('\n');
-    return lines.map((line, lineIdx) => {
-      const trimmed = line.trim();
-      const isComment = trimmed.startsWith('//') || trimmed.startsWith('#');
-      return (
-        <div key={lineIdx} className="table-row">
-          <span className="table-cell pr-5 select-none text-right opacity-30 tabular-nums text-xs">
-            {lineIdx + 1}
-          </span>
-          <span
-            className={`table-cell whitespace-pre ${
-              isComment ? 'text-emerald-400/90 italic' : 'text-zinc-100'
-            }`}
-          >
-            {line}
-          </span>
-        </div>
-      );
-    });
-  };
-
+  
   const currentIndex = allPosts.findIndex((p) => p.id === post.id);
   const prevPost =
     currentIndex > 0
@@ -96,23 +60,10 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleShareUrl}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer bg-surface border-line text-muted hover:border-line-strong"
-        >
-          {copiedUrl ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Copied URL</span>
-            </>
-          ) : (
-            <>
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Copy Link</span>
-            </>
-          )}
-        </button>
+        <CopyButton
+          text={window.location.href}
+          label="Copy Link"
+        />
       </div>
 
       {/* Centralized Reading Column (max-width: 720px) */}
@@ -181,44 +132,12 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
 
           {/* Syntax-Highlighted Code Block */}
           {post.fullContent.codeSnippet && (
-            <div className="my-10 rounded-xl overflow-hidden border border-white/10 bg-[#0D1017] text-zinc-100 shadow-sm">
-              <div className="flex items-center justify-between px-4 py-3 bg-[#141821] border-b border-white/10 font-mono text-xs">
-                <div className="flex items-center gap-2 text-zinc-300">
-                  <span>Reference Implementation</span>
-                  <span aria-hidden="true" className="text-zinc-600">
-                    ·
-                  </span>
-                  <span className="text-[#4D96FF]">
-                    {post.fullContent.codeSnippet.language}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCopyCode(post.fullContent.codeSnippet!.code)
-                  }
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/5 hover:bg-white/15 text-zinc-300 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copiedCode ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Code</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <pre className="p-5 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed">
-                <code className="table w-full">
-                  {renderHighlightedCode(post.fullContent.codeSnippet.code)}
-                </code>
-              </pre>
-            </div>
+            <CodeBlock
+              code={post.fullContent.codeSnippet.code}
+              language={post.fullContent.codeSnippet.language}
+              title="Reference Implementation"
+              caption="This is an example of the reference implementation."
+            />
           )}
 
           {/* Key Architectural Takeaways Box */}

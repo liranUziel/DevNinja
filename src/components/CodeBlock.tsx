@@ -1,0 +1,60 @@
+import CopyButton from './CopyButton';
+
+interface CodeBlockProps {
+    code: string;
+   language: string;
+    title: string;
+    caption?: string
+}
+
+export function CodeBlock({ code, language, title, caption }: CodeBlockProps) {
+    
+    const renderHighlightedCode = (code: string) => {
+        const lines = code.split('\n');
+        return lines.map((line, lineIdx) => {
+        const trimmed = line.trim();
+        const isComment = trimmed.startsWith('//') || trimmed.startsWith('#');
+        return (
+            <div key={lineIdx} className="table-row">
+            <span className="table-cell pr-5 select-none text-right opacity-30 tabular-nums text-xs">
+                {lineIdx + 1}
+            </span>
+            <span
+                className={`table-cell whitespace-pre ${
+                isComment ? 'text-emerald-400/90 italic' : 'text-zinc-100'
+                }`}
+            >
+                {line}
+            </span>
+            </div>
+        );
+        });
+    };
+
+    
+    return (
+        <div className="my-10 rounded-xl overflow-hidden border border-white/10 bg-[#0D1017] text-zinc-100 shadow-sm">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#141821] border-b border-white/10 font-mono text-xs">
+            <div className="flex items-center gap-2 text-zinc-300">
+                <span>Reference Implementation</span>
+                <span aria-hidden="true" className="text-zinc-600">
+                ·
+                </span>
+                <span className="text-[#4D96FF]">
+                {language}
+                </span>
+            </div>
+            <CopyButton
+                text={code}
+                label="Copy Code"
+            />
+            </div>
+
+            <pre className="p-5 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed">
+            <code className="table w-full">
+                {renderHighlightedCode(code)}
+            </code>
+            </pre>
+        </div>
+    )
+}
