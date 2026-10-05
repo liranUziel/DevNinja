@@ -607,6 +607,8 @@ export function CodeBlock({ code, language, title, caption }: CodeBlockProps) {
 
 ### B1 · content.ts (you write this one)
 
+📚 **Learn first:** [Lessons 1 to 3](lessons.md#lesson-1-a-module-is-a-library-desk) (modules, sorting, finding), with the homework for this step.
+
 📁 **File:** [src/data/content.ts](../src/data/content.ts) (new: create it)
 📁 **Change:** [src/App.tsx](../src/App.tsx)
 
@@ -707,6 +709,9 @@ blog links start working, and project links get fixed in the bug phase.
 
 ### C1 · router.tsx
 
+📚 **Learn first:** [Lessons 4 to 8](lessons.md#lesson-4-reading-the-address) (the address, the history pile,
+events, custom hooks, taking over clicks), with the homework and a test for this step. The hints below are the short version.
+
 📁 **File:** [src/router.tsx](../src/router.tsx) (new: create it)
 
 📖 **What it is:** three small tools.
@@ -793,6 +798,8 @@ No other file changes in this step. Nothing uses the router yet.
 </details>
 
 ### C2 · App.tsx uses the router
+
+📚 **Learn first:** [Lesson 9](lessons.md#lesson-9-turning-an-address-into-a-page) (splitting the path, and why App works the page out instead of storing it).
 
 📁 **File:** [src/App.tsx](../src/App.tsx) (already exists)
 

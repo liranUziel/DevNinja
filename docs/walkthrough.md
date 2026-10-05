@@ -175,6 +175,9 @@ Side-by-side screenshots of every page in both themes looked the same otherwise.
 
 ### Your turn: remember the theme
 
+📚 **Learn first:** [Lesson 10](lessons.md#lesson-10-remembering-a-setting) explains `localStorage`, has a worked example,
+and has a folded answer to compare with afterwards.
+
 Right now, refreshing the page always goes back to Dark Mode. Make it remember the visitor's choice.
 
 - **Where:** `src/App.tsx`, the `theme` state and the effect under it.
