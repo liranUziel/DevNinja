@@ -800,7 +800,7 @@ No other file changes in this step. Nothing uses the router yet.
 ### C2 · App.tsx uses the router
 
 📚 **Learn first:** [Lesson 9](lessons.md#lesson-9-turning-an-address-into-a-page) (splitting the path, and why App works the page out instead of storing it).
-Then follow [Homework C2](lessons.md#-homework-c2-apptsx-uses-the-router): the same step, with every edit spelled out, using your file's line numbers.
+Then do [Homework C2](lessons.md#-homework-c2-app-uses-the-router): this same step, written as tasks with examples.
 
 📁 **File:** [src/App.tsx](../src/App.tsx) (already exists)
 
