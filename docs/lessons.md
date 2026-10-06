@@ -18,9 +18,9 @@ Every lesson has the same parts:
 - 🔬 **Try it**: small experiments you type into the browser console.
 - ⚠️ **Common mistakes.**
 
-After each group of lessons there's a 📝 **Homework**. It starts by explaining what the file is for and how it
-works, then gives numbered steps: exactly what to write, where, with which names, and which lesson example to
-look at. It's not finished code, but there's enough to turn each step into code. It ends with checks that tell you it works. When you're done, compare with the 🔍 box at the end
+After each group of lessons there's a 📝 **Homework**. It starts with a short explanation of what the file is for and how it
+works. Then come numbered steps that only say what to do, in order, so you can follow them line by line.
+It ends with checks that tell you it works. When you're done, compare with the 🔍 box at the end
 of that step in split-plan.md, or send me your `git diff` to review.
 
 ## How to open the browser console
@@ -211,7 +211,7 @@ movies.find((m) => m.title === 'Nemo')   // undefined
 📁 **File:** [src/data/content.ts](../src/data/content.ts) (new: create it)
 
 > You've already written this file. Read the steps anyway and check your version against them.
-> Steps 3 and 4 are the two improvements from my review.
+> Steps 5 to 8 are the two improvements from my review.
 
 ### What this file is for
 
@@ -240,48 +240,29 @@ text like `'2026-09-28'`. Those two fields are all this file needs to know about
 
 ### Step by step
 
-1. **Import the data.** On the first line, import the three lists `PROJECTS`, `BLOG_POSTS` and `ABOUT_MASONRY`
-   from `'./portfolioData'`. They are values (real arrays), so use a normal `import`.
-
-2. **Import and pass on the types.** On the next line, import the types `ProjectItem`, `BlogPost` and
-   `MasonryBlock` from the same file using `import type`, because they're only shapes, not values. Then add an
-   `export type { ... }` line with the same three names. Now any page can get both the functions and the types
-   from `content.ts` (Lesson 1, "passing a type through the desk").
-
-3. **Write the shared compare function.** Write a function called `newestFirst`. Don't export it: only this file
-   uses it. It takes two parameters, `a` and `b`. Give both the type `{ updatedAt: string }`, which means
-   "anything that has an `updatedAt` text field". Projects and posts both fit that shape, so one function
-   works for both lists. It returns the result of comparing `b`'s `updatedAt` with `a`'s using `localeCompare`.
-   Putting `b` first is what makes the newest come first (Lesson 2: the table in the picture, and the movies example).
-
-4. **Write `getProjects`.** Export a function `getProjects` with no parameters. Give it the return type
-   `ProjectItem[]` (an array of projects), written after the `()` with a colon. Inside, return a *copy* of
-   `PROJECTS` sorted with `newestFirst`. Make the copy by spreading the list into new square brackets
-   (Lesson 2), then call `.sort` on the copy. Pass `newestFirst` itself to `.sort`, without `()`. You're
-   handing over the function for `sort` to call, not calling it yourself.
-
-5. **Write `getProject`.** Export a function `getProject` that takes one parameter, `id`, of type `string`.
-   Its return type is `ProjectItem | undefined`, which honestly says "a project, or nothing" (Lesson 3).
-   Inside, return the result of calling `.find` on `PROJECTS`, with a test that takes one project and checks
-   whether its `id` equals the `id` parameter. Don't sort here: when you're looking for one item, order doesn't matter.
-
-6. **Write `getPosts` and `getPost`.** Write the same two functions again for posts. `getPosts` returns
-   `BlogPost[]`, built from `BLOG_POSTS` sorted with the same `newestFirst`. `getPost` takes an `id` string,
-   returns `BlogPost | undefined`, and uses `.find` on `BLOG_POSTS`.
-
-7. **Write `getAboutBlocks`.** Export a function `getAboutBlocks` with the return type `MasonryBlock[]` that
-   simply returns `ABOUT_MASONRY`. It looks pointless today, but it keeps the "only door" rule: when the About
-   text moves to Sanity, only this function changes.
-
-8. **Use the door in `App.tsx`.** In [src/App.tsx](../src/App.tsx), change the import from
-   `'./data/portfolioData'` so it only brings in the types `ThemeMode` and `PhosphorColor`. Import the five
-   functions from `'./data/content'`, and the types `ProjectItem` and `BlogPost` from there too, with `import type`.
-   Then replace each direct use:
-   - The line that sorts `PROJECTS` into `sortedProjects` becomes a call to `getProjects()`.
-     The same for `sortedBlogs` with `getPosts()`.
-   - Inside the URL effect, the two `.find(...)` calls on `BLOG_POSTS` and `PROJECTS` become
-     `getPost(blogIdParam)` and `getProject(projectIdParam)`.
-   - Both `ABOUT_MASONRY.map(` become `getAboutBlocks().map(`.
+1. Create a file named `content.ts` in the folder `src/data/`.
+2. On the first line, import `PROJECTS`, `BLOG_POSTS` and `ABOUT_MASONRY` from `'./portfolioData'`.
+3. On the second line, use `import type` to import `ProjectItem`, `BlogPost` and `MasonryBlock` from `'./portfolioData'`.
+4. On the third line, write `export type` followed by the same three names inside curly braces.
+5. Create a function named `newestFirst`. Do not put `export` in front of it. Give it two parameters, `a` and `b`, and give each one the type `{ updatedAt: string }`.
+6. Inside `newestFirst`, call `localeCompare` on `b.updatedAt`, pass it `a.updatedAt`, and return the result.
+7. Create an exported function named `getProjects` with no parameters and the return type `ProjectItem[]`.
+8. Inside `getProjects`, copy `PROJECTS` into a new array with the spread operator, call `.sort` on that copy with `newestFirst` as its argument (no `()` after `newestFirst`), and return the result.
+9. Create an exported function named `getProject` with one parameter, `id`, of type `string`, and the return type `ProjectItem | undefined`.
+10. Inside `getProject`, call `.find` on `PROJECTS`. Pass `.find` an arrow function that takes `project` and checks that `project.id` equals `id`. Return the result.
+11. Create an exported function named `getPosts`. Write it the same way as `getProjects`, but use `BLOG_POSTS` and the return type `BlogPost[]`.
+12. Create an exported function named `getPost`. Write it the same way as `getProject`, but use `BLOG_POSTS`, name the arrow function's parameter `post`, and use the return type `BlogPost | undefined`.
+13. Create an exported function named `getAboutBlocks` with no parameters and the return type `MasonryBlock[]`. Inside it, return `ABOUT_MASONRY`.
+14. Save the file and open `src/App.tsx`.
+15. Find the import from `'./data/portfolioData'`. Remove every name from it except `ThemeMode` and `PhosphorColor`, and change `import` to `import type`.
+16. Below it, import `getProjects`, `getProject`, `getPosts`, `getPost` and `getAboutBlocks` from `'./data/content'`.
+17. Below that, use `import type` to import `ProjectItem` and `BlogPost` from `'./data/content'`.
+18. Find `const sortedProjects =`. Replace everything after the `=` with `getProjects()`. Delete the comment line above it.
+19. Find `const sortedBlogs =`. Replace everything after the `=` with `getPosts()`.
+20. Find `BLOG_POSTS.find(`. Replace that whole call, up to its closing `)`, with `getPost(blogIdParam)`.
+21. Find `PROJECTS.find(`. Replace that whole call, up to its closing `)`, with `getProject(projectIdParam)`.
+22. Find both places that say `ABOUT_MASONRY.map(`. In each one, replace `ABOUT_MASONRY` with `getAboutBlocks()`.
+23. Save the file and run `npm run typecheck`.
 
 ### ✅ Check it
 
@@ -585,72 +566,29 @@ Most of this file is those two examples with different names, a different event 
 
 ### Step by step
 
-#### Part 1: imports
-
-1. **Imports.** The file must end in `.tsx`, because `Link` returns JSX. On the first line, import the hooks
-   `useState` and `useEffect` from `'react'`. On the second line, use `import type` to bring in `MouseEvent` and
-   `ReactNode` from `'react'`. `MouseEvent` is the type of a click event; `ReactNode` is the type of "whatever is
-   written between a component's tags".
-
-#### Part 2: `usePath`
-
-2. **The function.** Export a function called `usePath` with no parameters and the return type `string`.
-   The name must start with `use`; that's how React knows it's a hook.
-
-3. **The state.** As the first line inside, create a state variable `path` with its setter `setPath`.
-   Its starting value is the current address's pathname (Lesson 4). This is box 1 in the Lesson 7 picture.
-
-4. **The listener.** Below that, add a `useEffect` whose dependency list is empty, `[]`, so it's set up once,
-   when the component first appears. Inside the effect, do three things in this order:
-   - Create a constant called `update`: an arrow function with no parameters that calls `setPath` with the
-     pathname *again*. It reads the address at the moment the event fires, so it gets the new one.
-   - Add `update` as a listener for the `'popstate'` event on `window` (Lesson 6).
-   - Return a cleanup arrow function that removes that same `update` listener from `window`. It must be the
-     same `update` variable, not a new arrow function (Lesson 6, common mistakes).
-
-   Compare with `useWindowWidth`: `'resize'` becomes `'popstate'`, and `window.innerWidth` becomes the
-   pathname. Everything else has exactly the same shape.
-
-5. **Return the value.** After the `useEffect`, return `path`.
-
-#### Part 3: `navigate`
-
-6. **The function.** Export a function called `navigate` with one parameter, `to`, of type `string`.
-   Its return type is `void`, which means it gives nothing back.
-
-7. **Three lines, in this order.**
-   - Call `window.history.pushState` with `null`, `''` and `to` (Lesson 5). The address changes, silently.
-   - Ring the bell yourself: call `window.dispatchEvent` with a `new PopStateEvent` whose name is `'popstate'`
-     (Lesson 6). This is what makes every `usePath` listener run. Put a one-line comment above it saying
-     why: `pushState` doesn't announce anything.
-   - Call `window.scrollTo(0, 0)`, so the new page starts at the top, like a real page load does.
-
-#### Part 4: `Link`
-
-8. **The props.** Above the component, write an interface called `LinkProps` with four fields:
-   - `to`: a `string`.
-   - `className`: an *optional* `string`. A `?` after the field name makes it optional.
-   - `children`: a `ReactNode`.
-   - `onClick`: an optional function that takes nothing and returns nothing, written as the type `() => void`.
-     The phone menu will use it to close itself (step E2).
-
-9. **The function.** Export a function called `Link` that takes its props destructured,
-   `{ to, className, children, onClick }`, typed as `LinkProps`.
-
-10. **The click handler.** Inside `Link`, create a constant called `handleClick`. It's an arrow function with one
-    parameter, `e`, of type `MouseEvent<HTMLAnchorElement>`. The part in angle brackets says "a mouse event that
-    happened on an `<a>` element". Inside it, in this order:
-    - **First, call `onClick` if it was given.** Write the call as `onClick?.()`. The `?.` means "only call it
-      if it exists"; when nobody passed an `onClick`, nothing happens. It goes first so the phone menu closes
-      even when someone Ctrl+clicks a link.
-    - **Then the "not a plain left click" check**, exactly as in Lesson 8's `LoggingLink`. If `e.button` is not
-      `0`, or any of `e.ctrlKey`, `e.metaKey`, `e.shiftKey` or `e.altKey` is true, `return` straight away.
-      The browser then does its normal new-tab or new-window thing.
-    - **Otherwise**, call `e.preventDefault()`, then `navigate(to)`.
-
-11. **What it shows.** Return an `<a>` element with `href` set to `to`, `className` set to `className`,
-    `onClick` set to `handleClick`, and `{children}` between the opening and closing tags.
-    Keep the real `href`: it's what makes hovering, right-click "Copy link" and Ctrl+click work (Lesson 8).
+1. Open `src/router.tsx`. It's empty.
+2. On the first line, import `useState` and `useEffect` from `'react'`.
+3. On the second line, use `import type` to import `MouseEvent` and `ReactNode` from `'react'`.
+4. Create an exported function named `usePath` with no parameters and the return type `string`.
+5. Inside `usePath`, create a state with `useState`. Name the value `path` and the setter `setPath`. Use `window.location.pathname` as the starting value.
+6. Below the state, call `useEffect` with two arguments: an arrow function, and an empty array `[]`.
+7. Inside that arrow function, create a constant named `update` that holds an arrow function with no parameters. In its body, call `setPath` with `window.location.pathname`.
+8. Below `update`, call `window.addEventListener` with the event name `'popstate'` and the function `update`.
+9. Below that, return an arrow function. In its body, call `window.removeEventListener` with the event name `'popstate'` and the function `update`.
+10. After the `useEffect` call, return `path`.
+11. Below `usePath`, create an exported function named `navigate` with one parameter, `to`, of type `string`, and the return type `void`.
+12. Inside `navigate`, call `window.history.pushState` with three arguments: `null`, an empty string `''`, and `to`.
+13. On the next line, call `window.dispatchEvent` with a `new PopStateEvent` whose name is `'popstate'`.
+14. On the next line, call `window.scrollTo` with `0` and `0`.
+15. Below `navigate`, create an interface named `LinkProps` with four fields: `to` of type `string`, `className` of type `string`, `children` of type `ReactNode`, and `onClick` of type `() => void`. Put a `?` after the names `className` and `onClick`.
+16. Below the interface, create an exported function named `Link`. Destructure its props as `to`, `className`, `children` and `onClick`, and give them the type `LinkProps`.
+17. Inside `Link`, create a constant named `handleClick` that holds an arrow function with one parameter, `e`, of type `MouseEvent<HTMLAnchorElement>`.
+18. As the first line inside `handleClick`, call `onClick` with optional chaining, written `onClick?.()`.
+19. On the next line, write an `if` whose condition is five checks joined with `||`: `e.button` is not equal to `0`, `e.ctrlKey`, `e.metaKey`, `e.shiftKey`, `e.altKey`. Inside the `if`, write only `return`.
+20. After the `if`, call `e.preventDefault()`.
+21. On the next line, call `navigate` with `to`.
+22. After `handleClick`, return an `<a>` element. Set its `href` to `{to}`, its `className` to `{className}` and its `onClick` to `{handleClick}`. Put `{children}` between the opening `<a>` and the closing `</a>`.
+23. Save the file and run `npm run typecheck`.
 
 ### ✅ Check it
 
@@ -771,90 +709,53 @@ The line numbers below are from your file as it is now; they drift a little as y
 
 ### Step by step
 
-1. **Import the router.** At the top of `App.tsx`, with the other imports, import `Link`, `navigate` and `usePath`
-   from `'./router'`.
+Do the steps in this order. They start at the bottom of `App.tsx` and work up, so each line number is still correct when you get to it. The line numbers are from your file as it is now.
 
-2. **The menu list.** Just above `export default function App()` (line 40), create a constant called `NAV_ITEMS`:
-   an array of four objects, each with a `label` and a `to`. They are Home `'/'`, Portfolio `'/projects'`,
-   Blog `'/blog'` and About `'/about'`. These are the new addresses (the table in the C1 picture of split-plan.md).
-   Both menus will use this one list.
-
-3. **Delete the page state.** Find `// Page & View State` (line 50). Delete the three `useState` lines for
-   `activePage`, `selectedProject` and `selectedBlogPost`. The last two are spread over three lines each, ending
-   at `);`. Leave the state lines below them (filters, mobile menu, contact form) alone.
-
-4. **Work the page out from the address.** In that same spot, write these, in this order, and change the comment
-   above them to say what they are now:
-   - A constant `path`, set to `usePath()`.
-   - Split it into `section` and `id` exactly as in Lesson 9: split on `'/'`, filter with `Boolean`,
-     then destructure the first two parts.
-   - A constant `selectedProject`: if `section` is `'projects'` **and** there is an `id`, it's `getProject(id)`;
-     otherwise it's `undefined`. Write it on one line, using `&&` for "and" and `? :` for "if … otherwise".
-     Read aloud, it says: "section is projects and id exists ? getProject(id) : undefined".
-   - The same for `selectedBlogPost`, with `'blog'` and `getPost(id)`.
-   - `activePage`. Declare it with `let` (not `const`, because the next lines may change it), give it the type
-     `ActivePage`, and start it as `'notfound'`. Then an `if` / `else if` chain:
-     - no `section` → `'home'`;
-     - no `id` and `section` is `'projects'` → `'portfolio'`;
-     - no `id` and `section` is `'blog'` → `'blog'`;
-     - no `id` and `section` is `'about'` → `'about'`.
-
-     Any other address stays `'notfound'`. Check your chain against the table in the picture.
-
-   These lines sit where the old state was, so they're above the `if (theme === 'terminal')` return.
-   That's where hooks must be (Lesson 7, common mistakes).
-
-5. **Delete the URL effect.** Find the comment `// Parse URL (` (line 73). Delete it and the whole `useEffect`
-   below it, down to and including its closing `}, []);` (around line 130). `usePath` does this job now.
-
-6. **Delete the three navigation functions.** Delete `openBlogPostPage`, `openProjectPage` and `switchPage`,
-   from line 132 down to the end of `switchPage`, just before the comment about the left side of the toggle switch.
-
-7. **Let TypeScript find the rest.** Run `npm run typecheck`. Every error now points at a place that called one
-   of the deleted functions; there are 19. Fix them by kind:
-   - **The logo** (about line 389). Change the `<a>` into a `<Link>` with `to="/"`. Delete its whole `onClick`
-     and keep the `className`. Change the closing `</a>` into `</Link>`.
-   - **The desktop menu** (about line 404). Replace the inline array and its `as { ... }[]` with `NAV_ITEMS.map(...)`.
-     Inside, `isActive` becomes: "the item's `to` equals `'/'` plus the section", using `section ?? ''` so that on
-     the home page, where `section` is `undefined`, it compares against just `'/'`. (`??` means "if the left side is
-     `undefined`, use the right side instead".) The `<a>` becomes a `<Link>` with `key` and `to` both set to
-     `item.to`. Delete its `href` and `onClick`, and keep the `className` with `isActive` as it is.
-   - **The phone menu** (about line 512). Replace the `['home', 'portfolio', …]` list of `<button>`s with
-     `NAV_ITEMS.map`, making a `<Link>` for each item:
-     - `key` and `to` are `item.to`.
-     - `onClick` is an arrow function that calls `setMobileMenuOpen(false)`, so the menu closes.
-     - The `className` uses the same active check as the desktop menu.
-     - It shows `{item.label}`.
-
-     You can drop the `capitalize` and `cursor-pointer` classes: the labels are already capitalised, and links
-     show a pointer anyway.
-   - **The project card** (`renderProjectCard`, about line 277). The `onClick` on the `<article>` becomes an arrow
-     function that calls `navigate` with a template string: `/projects/` followed by `${project.id}`. Inside the
-     card, the tag's `onClick` has an `if (activePage !== 'portfolio' || selectedProject)` that calls
-     `switchPage('portfolio')`. Make it simply: if `activePage` isn't `'portfolio'`, `navigate('/projects')`.
-   - **The blog row** (`renderBlogRow`, about line 331). The `<article>`'s `onClick` navigates to `/blog/` plus the
-     post's id. The "Read Article" `<a>` inside gets its `href` set to that same address. In its `onClick`, keep
-     `e.preventDefault()` and `e.stopPropagation()`, and replace `openBlogPostPage(post)` with the same `navigate`
-     call. Keep `stopPropagation`: without it the click would also reach the `<article>` and navigate twice.
-   - **The two detail views** (about line 547):
-     - `onBack` becomes an arrow function that navigates to `'/projects'` (or `'/blog'`).
-     - `onSelectProject` becomes an arrow function that takes `project` and navigates to `/projects/` plus its id.
-     - `onSelectPost` works the same way with `/blog/`.
-   - **The 404 page** (about line 559). `onGoHome` becomes an arrow function that navigates to `'/'`.
-   - **The hero buttons** (about line 813).
-     - **View Portfolio** becomes a `<Link>` to `'/projects'`. Delete `type` and `onClick`, and keep the `className`.
-     - **Contact Me** becomes a plain `<a>` with `href="#section-contact"`. A `#` link only scrolls the same page,
-       so it needs no router at all.
-   - **"Full Portfolio" and "All Articles"** (about lines 884 and 922). Each `<button>` becomes a `<Link>` to
-     `'/projects'` or `'/blog'`. Delete `type` and `onClick`, and keep the `className` and what's inside.
-   - **The footer** (about line 1160). The Portfolio and Journal buttons become `<Link>`s to `'/projects'` and
-     `'/blog'`. The `/404` button becomes a `<Link>` to `'/404'`.
-
-8. **One text fix.** In `BlogDetailView.tsx`, line 59 shows `/blogs?blog_id={post.id}` as the breadcrumb.
-   Change it to `/blog/{post.id}`, so it shows the new address.
-
-9. **Tidy one comment.** The comment above the page chain (about line 543) still mentions `/blogs?blog_id=...`.
-   Update it, or delete it.
+1. Open `src/App.tsx`.
+2. Go to line 1181 and change `</button>` to `</Link>`. Then go to line 1176 and replace lines 1176 and 1177 (`type="button"` and `onClick=...`) with one line: `to="/404"`. Then change `<button` on line 1175 to `<Link` (this is the `<button` above `/404`).
+3. Go to line 1171 and change `</button>` to `</Link>`. Then go to line 1166 and replace lines 1166 and 1167 (`type="button"` and `onClick=...`) with one line: `to="/blog"`. Then change `<button` on line 1165 to `<Link` (this is the `<button` above `Journal (`).
+4. Go to line 1164 and change `</button>` to `</Link>`. Then go to line 1159 and replace lines 1159 and 1160 (`type="button"` and `onClick=...`) with one line: `to="/projects"`. Then change `<button` on line 1158 to `<Link` (this is the `<button` above `Portfolio (`).
+5. Go to line 927 and change `</button>` to `</Link>`. Then go to line 921 and replace lines 921 and 922 (`type="button"` and `onClick=...`) with one line: `to="/blog"`. Then change `<button` on line 920 to `<Link` (this is the `<button` above `All Articles (`).
+6. Go to line 889 and change `</button>` to `</Link>`. Then go to line 883 and replace lines 883 and 884 (`type="button"` and `onClick=...`) with one line: `to="/projects"`. Then change `<button` on line 882 to `<Link` (this is the `<button` above `Full Portfolio (`).
+7. Go to line 827 and change `</button>` to `</a>`. Then go to line 822 and replace lines 822 and 823 (`type="button"` and `onClick=...`) with one line: `href="#section-contact"`. Then change `<button` on line 821 to `<a` (this is the `<button` above `Contact Me`).
+8. Go to line 819 and change `</button>` to `</Link>`. Then go to line 814 and replace lines 814 and 815 (`type="button"` and `onClick=...`) with one line: `to="/projects"`. Then change `<button` on line 813 to `<Link` (this is the `<button` above `View Portfolio`).
+9. Go to line 559. Replace `switchPage('home')` with `navigate('/')`.
+10. Go to line 555. Replace `openBlogPostPage(post)` with a call to `navigate` with the template string `` `/blog/${post.id}` ``.
+11. Go to line 554. Replace `switchPage('blog')` with `navigate('/blog')`.
+12. Go to line 548. Replace `openProjectPage(project)` with a call to `navigate` with the template string `` `/projects/${project.id}` ``.
+13. Go to line 547. Replace `switchPage('portfolio')` with `navigate('/projects')`.
+14. Go to line 543. In the comment, delete the text `(/blogs?blog_id=...)`.
+15. Go to line 512. Select everything from the start of line 512 to the end of line 527 (from `{(['home', 'portfolio', 'blog', 'about']` down to the `)}` just above `</div>`) and delete it. Line 512 is now an empty line.
+16. On the empty line 512, write `NAV_ITEMS.map` inside `{ }`. Give `.map` an arrow function that takes `item` and returns one `<Link>` element.
+17. Give that `<Link>` these attributes: `key` set to `item.to`; `to` set to `item.to`; `onClick` set to an arrow function that calls `setMobileMenuOpen(false)`; and `className` set to a template string. Inside the template string, write `py-1.5 ` and then a `${ }` that holds a ternary: if `item.to === '/' + (section ?? '')` then `'text-accent font-semibold'`, otherwise `''`. Put `{item.label}` between the opening `<Link>` and the closing `</Link>`.
+18. Go to line 434. Change `</a>` to `</Link>`.
+19. Go to line 418. Delete lines 418 to 421 completely (the `onClick={(e) => {` block, down to its `}}`). Then on line 417, change `href={item.href}` to `to={item.to}`. On line 416, change `item.id` to `item.to`. On line 415, change `<a` to `<Link`.
+20. Go to line 413. Replace `activePage === item.id` with `item.to === '/' + (section ?? '')`.
+21. Go to line 405. Select everything from the start of line 405 to the end of line 412 (from `{(` down to `).map((item) => {`) and delete it. On the empty line 405, write `{NAV_ITEMS.map((item) => {`.
+22. Go to line 398 and change `</a>` to `</Link>`. Then replace lines 390 to 394 (`href="/"` and the `onClick={(e) => {` block down to its `}}`) with one line: `to="/"`. Then on line 389, change `<a` to `<Link` (this is the logo, the `<a` above `Dev Ninja`).
+23. Go to line 366. Replace `openBlogPostPage(post)` with a call to `navigate` with the template string `` `/blog/${post.id}` ``. Keep the two lines above it.
+24. Go to line 362. Change the value of `href` to the template string `` `/blog/${post.id}` ``.
+25. Go to line 331. Replace `openBlogPostPage(post)` with a call to `navigate` with the template string `` `/blog/${post.id}` ``.
+26. Go to line 303. Replace `switchPage('portfolio')` with `navigate('/projects')`.
+27. Go to line 302. Change the condition inside `if ( )` to `activePage !== 'portfolio'`.
+28. Go to line 277. Replace `openProjectPage(project)` with a call to `navigate` with the template string `` `/projects/${project.id}` ``.
+29. Go to line 132. Delete lines 132 to 178: from `const openBlogPostPage` down to the empty line just above `/**`.
+30. Go to line 73. Delete lines 73 to 131: from the comment `// Parse URL (` down to the empty line after `}, []);`.
+31. Go to line 51. Select everything from the start of line 51 to the end of line 57 (the three `useState` calls for `activePage`, `selectedProject` and `selectedBlogPost`) and delete it. Line 51 is now an empty line.
+32. On the empty line 51, create a constant named `path` and set it to `usePath()`.
+33. On the next line, create the two constants `section` and `id` with array destructuring: write `const [section, id] =` followed by `path.split('/').filter(Boolean)`.
+34. On the next line, create a constant named `selectedProject`. Set it with a ternary: the condition is `section === 'projects' && id`, the value if true is `getProject(id)`, and the value if false is `undefined`.
+35. On the next line, create a constant named `selectedBlogPost` the same way: the condition is `section === 'blog' && id`, and the value if true is `getPost(id)`.
+36. On the next line, create a variable with `let`, named `activePage`, with the type `ActivePage`, and set it to `'notfound'`.
+37. Below it, write an `if` with the condition `!section` that sets `activePage` to `'home'`.
+38. Add an `else if` with the condition `!id && section === 'projects'` that sets `activePage` to `'portfolio'`.
+39. Add an `else if` with the condition `!id && section === 'blog'` that sets `activePage` to `'blog'`.
+40. Add an `else if` with the condition `!id && section === 'about'` that sets `activePage` to `'about'`.
+41. Go to line 39, the empty line above `export default function App()`. Create a constant named `NAV_ITEMS`. Set it to an array of four objects. Give each object a `label` and a `to`: `'Home'` and `'/'`, `'Portfolio'` and `'/projects'`, `'Blog'` and `'/blog'`, `'About'` and `'/about'`.
+42. Go to line 36 (the import from `'./data/content'`). Below it, import `Link`, `navigate` and `usePath` from `'./router'`.
+43. Save the file.
+44. Open `src/components/BlogDetailView.tsx`. On line 59, change `/blogs?blog_id={post.id}` to `/blog/{post.id}`. Save the file.
+45. Run `npm run typecheck`.
 
 ### ✅ Check it
 
@@ -973,32 +874,20 @@ with "theme" instead of "font size".
 
 ### Step by step
 
-1. **A function that reads the saved theme.** Above `export default function App()` (line 40), write a function
-   called `readSavedTheme` with no parameters and the return type `ThemeMode`. Give it a short comment above it
-   saying that only light and dark are remembered. Inside, three parts in this order:
-   - A `try` block. In it, read the item called `'theme'` from `localStorage` into a constant called `saved`.
-     Then: if `saved` is exactly `'light'` or exactly `'dark'`, return `saved`.
-   - A `catch` block with nothing in it except a one-line comment saying why it's empty: storage is blocked in
-     some private windows, and then we just use the default.
-   - After the try/catch, return `'dark'`. This line runs when nothing was saved, when the saved text is junk,
-     or when storage was blocked.
+Do the steps in this order. They start lower in `App.tsx` and work up.
 
-   The check in the `if` matters. `getItem` can return any text, or `null`. Comparing it with the two allowed
-   words is what turns "any text" into a real `ThemeMode`, and TypeScript follows along: inside that `if`, it
-   knows `saved` can only be `'light'` or `'dark'`, so returning it is allowed.
-
-2. **Start with the saved theme.** On line 42, the theme state starts with `useState<ThemeMode>('dark')`.
-   Put `readSavedTheme` where `'dark'` is, **without** `()` after it. React then calls it once,
-   for the starting value (Lesson 10).
-
-3. **Save whenever it changes.** Just below, the `useEffect` that toggles the `dark` class (lines 45 to 48)
-   already runs every time `theme` changes, because `theme` is in its dependency list. That makes it the right
-   place to save. After the `classList.toggle` line, add:
-   - If `theme` is `'terminal'`, `return`. The effect stops here, so the terminal is never saved.
-   - A `try` block that writes the item `'theme'` with the value `theme` to `localStorage`.
-   - A `catch` block that's empty except for a one-line comment: if we can't save, the choice just won't be remembered.
-
-4. **Nothing else.** Exiting the terminal already calls `setTheme('dark')`, and the effect saves that like any other change.
+1. Open `src/App.tsx`.
+2. Find the line `document.documentElement.classList.toggle('dark', theme === 'dark');` (line 47 in your file today).
+3. Below it, write an `if` with the condition `theme === 'terminal'`. Inside the `if`, write only `return`.
+4. Below the `if`, write a `try` block. Inside it, call `localStorage.setItem` with the key `'theme'` and the value `theme`.
+5. After the `try` block, write a `catch` block with no parameter. Inside it, write the comment `// Can't save: the theme just won't be remembered.`
+6. Find `useState<ThemeMode>('dark')` (line 42 today). Replace `'dark'` with `readSavedTheme`. Do not add `()` after it.
+7. Find `export default function App()` (line 40 today). Above it, create a function named `readSavedTheme` with no parameters and the return type `ThemeMode`.
+8. Inside `readSavedTheme`, write a `try` block. Inside it, create a constant named `saved` and set it to `localStorage.getItem` called with the key `'theme'`.
+9. Below that, still inside the `try` block, write an `if` with the condition: `saved` equals `'light'`, or `saved` equals `'dark'`. Inside the `if`, return `saved`.
+10. After the `try` block, write a `catch` block with no parameter. Inside it, write the comment `// Storage is blocked: use the default.`
+11. After the `catch` block, return `'dark'`.
+12. Save the file and run `npm run typecheck`.
 
 ### ✅ Check it
 
