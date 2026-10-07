@@ -41,6 +41,16 @@ The result shows on the next line.
 The 🔧 **build-along** lessons have code you type in and run, stage by stage, while you watch what happens.
 Run that code on a separate **playground page**, so it never touches your real site.
 
+> **"But there's already a `main.tsx`!"** Yes, and you leave it alone. Every HTML page has one `<script src="...">`
+> line that says which file to start. Your site's `index.html` starts `src/main.tsx`. The new `playground.html` will
+> start a *different* `main.tsx`, inside the new `src/playground/` folder. Same name, different folders, and each
+> page only runs its own:
+>
+> ```text
+> index.html       → /src/main.tsx             → your site     (http://localhost:5173/)
+> playground.html  → /src/playground/main.tsx  → the playground (http://localhost:5173/playground.html)
+> ```
+
 1. In the project's main folder (next to `index.html`), create `playground.html`:
 
    ```html
