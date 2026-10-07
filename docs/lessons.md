@@ -6,11 +6,16 @@ These lessons teach the ideas behind them first, so you know *why* each line is 
 Read the lessons **before** the step they belong to:
 
 - Before **B1 · content.ts**: Lessons 1, 2, 3
-- Before **C1 · router.tsx**: Lessons 4, 5, 6, 7, 8
-- Before **C2 · App.tsx uses the router**: Lesson 9
-- For **"Your turn: remember the theme"** (end of step 1 in [walkthrough.md](walkthrough.md)): Lesson 10
+- Before **C1 · router.tsx**: Lessons 4, 5, 6, then 🔧 Build-along 1, then Lessons 7, 8, then 🔧 Build-along 2
+- Before **C2 · App.tsx uses the router**: Lesson 9, then 🔧 Build-along 3
+- For **"Your turn: remember the theme"** (end of step 1 in [walkthrough.md](walkthrough.md)): Lesson 10, then 🔧 Build-along 4
 
-Every lesson has the same parts:
+The 🔧 **build-alongs** are a different kind of lesson. You type a small example into a playground page and
+build it up stage by stage, watching the console as you go. They show how the separate pieces from the other
+lessons join into one working program, which is exactly what the homework then asks you to do with your own code.
+Each ends with a cheat sheet and three practice challenges (easy fix, medium add-on, hard debugging), with folded answers.
+
+The other lessons each have the same parts:
 
 - 📖 **The idea**, in plain words.
 - 🖼 **A picture.**
@@ -28,6 +33,72 @@ After each group of lessons there's a 📝 **Homework**, built like a school ass
 Run `npm run dev` and open the site (usually `http://localhost:5173`).
 Press **F12**, then click the **Console** tab. You can type JavaScript there and press Enter to run it.
 The result shows on the next line.
+
+---
+
+## Setup: a playground page
+
+The 🔧 **build-along** lessons have code you type in and run, stage by stage, while you watch what happens.
+Run that code on a separate **playground page**, so it never touches your real site.
+
+1. In the project's main folder (next to `index.html`), create `playground.html`:
+
+   ```html
+   <!doctype html>
+   <html lang="en" class="dark">
+     <head>
+       <meta charset="UTF-8" />
+       <title>Playground</title>
+     </head>
+     <body>
+       <div id="root"></div>
+       <script type="module" src="/src/playground/main.tsx"></script>
+     </body>
+   </html>
+   ```
+
+2. Create the folder `src/playground/`, and in it create `main.tsx`:
+
+   ```tsx
+   import { createRoot } from 'react-dom/client';
+   import '../index.css';
+   import { Playground } from './Playground';
+
+   createRoot(document.getElementById('root')!).render(<Playground />);
+   ```
+
+3. In the same folder, create `Playground.tsx`:
+
+   ```tsx
+   import { useState } from 'react';
+
+   // The page that shows whatever demo you're trying. Put the demo where the comment says.
+   export function Playground() {
+     const [show, setShow] = useState(true);
+
+     return (
+       <main className="p-8 space-y-4 font-mono text-sm">
+         {/* Plain outlines, so buttons look like buttons */}
+         <style>{'button { border: 1px solid; padding: 2px 10px; border-radius: 4px; margin-right: 6px; }'}</style>
+         <h1 className="text-xl font-bold">Playground</h1>
+         <button onClick={() => setShow(!show)}>{show ? 'hide' : 'show'} the demo</button>
+         {show && (
+           <div className="space-y-2">
+             {/* ↓ the demo goes here ↓ */}
+           </div>
+         )}
+       </main>
+     );
+   }
+   ```
+
+4. Run `npm run dev` and open **http://localhost:5173/playground.html**. You see the word "Playground" and a
+   "hide the demo" button. Open the console (F12) too: the build-alongs print to it.
+
+The **hide / show** button is there on purpose: hiding the demo removes its components from the page, so you
+can see what happens when a component goes away.
+
+The playground isn't part of the site. `npm run build` ignores it, and you can delete the three files when you're done.
 
 ---
 
@@ -441,6 +512,217 @@ history.forward();
 
 ---
 
+## 🔧 Build-along 1: How React runs your component
+
+🎯 **After this you can:** say, line by line, when a component's code runs: when it first appears, after a click,
+and when it disappears. You'll also know the one thing you must never write in a component's body.
+📋 **You need:** the playground page (Setup above), and Lesson 6.
+
+![How React runs your component: call your function, draw, run effects; later an event calls setX and your function runs again](img/lessons/BA1-run-order.jpg)
+
+### Stage 1 · Watch a component run
+
+📁 Create `src/playground/RunOrderDemo.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react';
+
+export function RunOrderDemo() {
+  // useState gives the starting value (0) the first time, and the newest value every time after.
+  const [count, setCount] = useState(0);
+
+  // Everything in the body runs on EVERY render.
+  console.log('render: count is', count);
+
+  useEffect(() => {
+    // Runs once, after the first render, because of the [] at the end.
+    console.log('effect: runs once, after the first render');
+
+    // The function we return is the cleanup: React runs it when the component is removed.
+    return () => console.log('cleanup: the component is gone');
+  }, []);
+
+  const handleClick = () => {
+    console.log('click: asking React to change count');
+    setCount(count + 1); // asks React for a new render with count + 1
+  };
+
+  return <button onClick={handleClick}>clicked {count} times</button>;
+}
+```
+
+At the top of `Playground.tsx`, add `import { RunOrderDemo } from './RunOrderDemo';`. Then put `<RunOrderDemo />`
+where the comment says "the demo goes here".
+
+▶ **What you see.** When the page loads:
+
+```text
+render: count is 0
+effect: runs once, after the first render
+```
+
+Click the button twice:
+
+```text
+click: asking React to change count
+render: count is 1
+click: asking React to change count
+render: count is 2
+```
+
+Click **hide the demo**, then **show the demo**:
+
+```text
+cleanup: the component is gone
+render: count is 0
+effect: runs once, after the first render
+```
+
+🔎 **What just happened.** Follow along with the picture:
+
+- **A component is just a function.** React calls it to find out what to draw; that call is a **render**.
+  Every line in the body runs on every render.
+- **`useState(0)` is not "set count to 0".** The `0` is only the *starting* value. React keeps the value between
+  renders and hands back the newest one each time.
+- **The effect ran once.** It ran after the first draw, and not on the clicks, because of the empty `[]`.
+- **A click doesn't change `count` directly.** `setCount(count + 1)` *asks* React to change it. React then calls your
+  function again, and this time `useState` returns the new value. That's why "render" appears after every click.
+- **Hiding the demo removed the component**, so React ran the function the effect *returned*: the cleanup.
+- **Showing it again made a brand-new component.** The count is back to 0, and the effect ran again.
+
+### Stage 2 · The one rule: never change state in the body
+
+📁 Add this to the same file:
+
+```tsx
+export function BrokenDemo() {
+  const [count, setCount] = useState(0);
+  setCount(count + 1); // ✗ changes state while React is still drawing
+  return <p>{count}</p>;
+}
+```
+
+In `Playground.tsx`, import `BrokenDemo` and show it instead of `<RunOrderDemo />`.
+
+▶ **What you see.** The page goes blank, and the console says:
+
+```text
+Too many re-renders. React limits the number of renders to prevent an infinite loop.
+```
+
+🔎 **What just happened.** The body runs on every render. `setCount` in the body asks for another render. That render
+runs the body again, which calls `setCount` again, and so on forever. React gives up after a few dozen tries.
+
+This happens even when the value stops changing. For example, `setPath(window.location.pathname)` in a hook's body
+crashes in exactly the same way.
+
+**The rule:** change state only inside event handlers (like `handleClick`) and inside effects, including listeners
+that an effect sets up. Never change it directly in the body.
+
+Put `<RunOrderDemo />` back before you continue.
+
+### 📌 Cheat sheet
+
+```tsx
+function MyComponent() {
+  // BODY: runs on every render. Read values, work things out, return JSX. Never call setX here.
+  const [x, setX] = useState(startValue); // startValue is used only the first time
+
+  useEffect(() => {
+    // Runs after the first render only (because of the [] below).
+    // Start anything that lives outside React here: listeners, timers.
+    return () => {
+      // CLEANUP: runs when the component is removed. Undo what you started above.
+    };
+  }, []);
+
+  const handleClick = () => setX(newValue); // ✓ changing state inside a handler
+
+  return <div>{x}</div>;
+}
+```
+
+### 🏋 Practice
+
+**Easy · fix it.** This component prints `cleanup` and `effect` again on every click. It should print `effect` only once.
+Find what's missing, and fix it.
+
+```tsx
+export function Chatty() {
+  const [n, setN] = useState(0);
+  console.log('render:', n);
+  useEffect(() => {
+    console.log('effect');
+    return () => console.log('cleanup');
+  });
+  return <button onClick={() => setN(n + 1)}>clicked {n}</button>;
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+The `useEffect` has no second argument. Without it, the effect runs after *every* render, and React runs the
+previous cleanup first each time. Add `[]` as the second argument (`}, []);`). After the fix, a click prints only
+`render: ...`.
+
+</details>
+
+**Medium · add to it.** In `RunOrderDemo`, add:
+
+- a second button, **−1**, that lowers the count;
+- a line under the buttons that says, for example, `3 is odd` or `4 is even`.
+
+Work out "even" or "odd" from `count` in the body. Don't store it in a second state. Hint: `count % 2 === 0` is `true` for even numbers.
+
+<details>
+<summary>Answer</summary>
+
+```tsx
+export function RunOrderDemo() {
+  const [count, setCount] = useState(0);
+  const parity = count % 2 === 0 ? 'even' : 'odd'; // worked out on every render, never stored
+
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}>+1</button>
+      <button onClick={() => setCount(count - 1)}>−1</button>
+      <p>
+        {count} is {parity}
+      </p>
+    </div>
+  );
+}
+```
+
+The logging lines and the effect are left out here to keep it short. Keeping them is fine.
+
+</details>
+
+**Hard · debug it.** This button should add 2, but it only adds 1. Explain why, then fix it.
+
+```tsx
+export function PlusTwo() {
+  const [n, setN] = useState(0);
+  const addTwo = () => {
+    setN(n + 1);
+    setN(n + 1);
+  };
+  return <button onClick={addTwo}>{n}</button>;
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+During one click, `n` is the value from the render the button belongs to, say `0`. Both lines ask React for
+"0 + 1", so the result is 1. To build on the newest value, pass `setN` a *function*: `setN((current) => current + 1)`.
+React runs those functions one after the other, 0 → 1 → 2, so writing that line twice adds 2.
+
+</details>
+
+---
+
 ## Lesson 7: A hook that follows something outside React
 
 🎯 **You need this for:** C1 (`usePath`)
@@ -493,7 +775,7 @@ Lessons 4 and 6 have both answers.
 
 ### 🔬 Try it (optional)
 
-Put `useWindowWidth` and this tiny component at the bottom of `App.tsx`:
+In the playground (see Setup at the top), create `src/playground/WidthBadge.tsx` with `useWindowWidth` from above and this tiny component:
 
 ```tsx
 function WidthBadge() {
@@ -501,8 +783,7 @@ function WidthBadge() {
 }
 ```
 
-Add `<WidthBadge />` just before `<Footer />` (or the footer's spot), then resize the browser window and
-watch the number change. **Remove both afterwards.**
+Show `<WidthBadge />` in the playground, then resize the browser window and watch the number change.
 
 ### ⚠️ Common mistakes
 
@@ -570,8 +851,309 @@ So give `Link` an optional `onClick` prop too, and call it first thing inside yo
 
 ### 🔬 Try it (optional)
 
-Put `<LoggingLink href="/about">test link</LoggingLink>` somewhere on the page for a minute:
-a plain click prints to the console and stays put; Ctrl+click opens `/about` in a new tab. Remove it afterwards.
+Create `src/playground/LoggingLink.tsx` with the example above, and show `<LoggingLink href="/about">test link</LoggingLink>`
+in the playground. A plain click prints to the console and stays put; Ctrl+click opens `/about` in a new tab.
+
+---
+
+## 🔧 Build-along 2: Three pieces that work together
+
+🎯 **After this you can:** build a value that lives *outside* React and that many components share. You'll write
+three pieces that work together:
+
+- a **hook** that reads the value and stays up to date,
+- a **function** that changes it,
+- a **component** that calls that function when it's clicked.
+
+This is exactly the shape of the router you'll write in Homework C1. Here it's a shared counter instead of an address.
+
+📋 **You need:** Build-along 1, and Lessons 6, 7 and 8.
+
+![The shared counter: a click goes from IncrementButton to increment, which rings countchange; every useCount hears it and its component re-renders](img/lessons/BA2-three-pieces.jpg)
+
+### Stage 1 · A value outside React (and why the screen doesn't change)
+
+📁 Create `src/playground/counter.tsx`:
+
+```tsx
+// The shared value. It lives outside every component, the way the address lives in the browser.
+let count = 0;
+
+// Changes the value.
+export function increment(by: number): void {
+  count += by;
+  console.log('count is now', count);
+}
+
+// Shows the value.
+export function CountDisplay() {
+  return <p>count: {count}</p>;
+}
+```
+
+In `Playground.tsx`, add `import { CountDisplay, increment } from './counter';`, and put this where the demo goes:
+
+```tsx
+<CountDisplay />
+<button onClick={() => increment(1)}>+1</button>
+```
+
+▶ **What you see.** Click **+1** three times. The console says `count is now 1`, `2`, `3`, but the screen still says `count: 0`.
+
+🔎 **What just happened.** `count` *did* change. But React only draws again when **state** changes (Build-along 1),
+and `count` is a plain variable, not React state. So React never called `CountDisplay` again.
+
+### Stage 2 · Copy it into state (still not enough)
+
+📁 In `counter.tsx`, add `import { useState } from 'react';` at the top. Then add a hook, and make `CountDisplay` use it:
+
+```tsx
+// A hook: gives a component the value, as React state.
+export function useCount(): number {
+  const [value, setValue] = useState(count); // setValue isn't used yet
+  return value;
+}
+
+export function CountDisplay() {
+  const value = useCount();
+  return <p>count: {value}</p>;
+}
+```
+
+▶ **What you see.** Click **+1**: the console counts up, and the screen *still* says `count: 0`.
+
+🔎 **What just happened.** The value is now React state, but nothing ever calls `setValue`. `increment` changes `count`
+and tells nobody. We need a way for `increment` to tell every `useCount` "the value changed". That's what an
+event (Lesson 6) is for.
+
+### Stage 3 · Ring a bell, and listen for it
+
+📁 Replace `counter.tsx` with this version. The comments are numbered to match the picture above.
+
+```tsx
+import { useEffect, useState } from 'react';
+
+let count = 0;
+
+export function useCount(): number {
+  // Start with the value as it is right now.
+  const [value, setValue] = useState(count);
+
+  useEffect(() => {
+    // 4. When the bell rings, copy the newest value into state. React then re-runs the component (5, 6).
+    const update = () => setValue(count);
+    console.log('start listening');
+    window.addEventListener('countchange', update);
+
+    // When the component goes away, stop listening, using the SAME update function.
+    return () => {
+      console.log('stop listening');
+      window.removeEventListener('countchange', update);
+    };
+  }, []); // set this up once, not on every render
+
+  return value;
+}
+
+export function increment(by: number): void {
+  count += by;
+  // 3. Ring the bell. Every useCount that is listening hears it.
+  window.dispatchEvent(new Event('countchange'));
+}
+
+export function CountDisplay({ label }: { label: string }) {
+  const value = useCount();
+  return (
+    <p>
+      {label}: {value}
+    </p>
+  );
+}
+```
+
+In `Playground.tsx`, show two displays and the button:
+
+```tsx
+<CountDisplay label="first" />
+<CountDisplay label="second" />
+<button onClick={() => increment(1)}>+1</button>
+```
+
+▶ **What you see.**
+
+- On load, the console says `start listening` twice, once for each display.
+- Click **+1**: **both** displays change together: 1, 2, 3…
+- Click **hide the demo**: `stop listening` twice.
+- Click **show the demo**: `start listening` twice, and both displays show the current count, not 0.
+
+🔎 **What just happened.** Follow one click through the picture:
+
+1. `increment(1)` adds 1 to `count`, then rings the `'countchange'` bell with `dispatchEvent`.
+2. Each `useCount` set up a listener when its component first appeared (its effect), so both hear the bell.
+3. Each listener calls `setValue(count)` with the new number. That's allowed: it's inside a listener, not the body.
+4. React re-runs both `CountDisplay` components, and their `useState` now returns the new value.
+5. When a component is removed, its cleanup removes its listener. Nothing is left listening for a component that no longer exists.
+6. When a component appears again, `useState(count)` starts it with whatever `count` is *at that moment*.
+
+`'countchange'` is a name we made up. You can make up any event name, as long as the listener and the bell use
+exactly the same text.
+
+### Stage 4 · A button component that uses the function
+
+📁 In `counter.tsx`, add `import type { ReactNode } from 'react';` at the top, and add this component:
+
+```tsx
+interface IncrementButtonProps {
+  by: number;
+  children: ReactNode; // whatever is written between <IncrementButton> and </IncrementButton>
+  onClick?: () => void; // optional: something extra to run first
+}
+
+// A button that adds `by` to the shared count.
+export function IncrementButton({ by, children, onClick }: IncrementButtonProps) {
+  const handleClick = () => {
+    onClick?.(); // 2. run the extra function, but only if one was passed
+    increment(by); // then change the shared value, which rings the bell
+  };
+  return <button onClick={handleClick}>{children}</button>;
+}
+```
+
+In `Playground.tsx`:
+
+```tsx
+<CountDisplay label="first" />
+<IncrementButton by={1}>+1</IncrementButton>
+<IncrementButton by={5} onClick={() => console.log('big jump!')}>+5</IncrementButton>
+```
+
+▶ **What you see.** **+1** adds 1. **+5** prints `big jump!` in the console, then adds 5.
+
+🔎 **What just happened.** Notice who knows about whom:
+
+- `IncrementButton` doesn't know who *shows* the count. It only calls `increment`.
+- `CountDisplay` doesn't know who *changed* the count. It only listens.
+- The bell connects them. You can add a third display or a fourth button anywhere on the page, and they all just work.
+
+### From the counter to the router
+
+Homework C1 asks for the same three pieces. Only the *value* and the *event* are different:
+
+| Counter (this build-along) | Router (Homework C1) |
+| --- | --- |
+| The shared value: `count` | The address: `window.location.pathname` |
+| `useCount()` returns the value, and listens for `'countchange'` | `usePath()` returns the path, and listens for `'popstate'` |
+| `increment(by)` changes `count`, then rings `'countchange'` | `navigate(to)` changes the address with `history.pushState`, then rings `'popstate'` |
+| `<IncrementButton by={5}>` renders a `<button>`, and calls `increment` on click | `<Link to="/blog">` renders an `<a href>`, and calls `navigate` on a plain left click (Lesson 8) |
+| `onClick?.()` runs an extra function first | The same; the phone menu will use it to close itself |
+| Only `increment` rings `'countchange'` | The browser *also* rings `'popstate'` on Back and Forward, so `usePath` follows those too |
+
+### 📌 Cheat sheet: a shared value, in one file
+
+```tsx
+import { useEffect, useState } from 'react';
+
+let shared = 0; // 1. the value, outside React
+
+// 2. read it, and stay up to date
+export function useShared(): number {
+  const [value, setValue] = useState(shared);
+  useEffect(() => {
+    const update = () => setValue(shared);
+    window.addEventListener('my-event', update);
+    return () => window.removeEventListener('my-event', update);
+  }, []);
+  return value;
+}
+
+// 3. change it, then ring the bell
+export function changeShared(next: number): void {
+  shared = next;
+  window.dispatchEvent(new Event('my-event'));
+}
+```
+
+### 🏋 Practice
+
+**Easy · fix it.** In this version, clicking **+1** never changes the screen. Find the typo.
+
+```tsx
+export function useCount(): number {
+  const [value, setValue] = useState(count);
+  useEffect(() => {
+    const update = () => setValue(count);
+    window.addEventListener('countchange', update);
+    return () => window.removeEventListener('countchange', update);
+  }, []);
+  return value;
+}
+
+export function increment(by: number): void {
+  count += by;
+  window.dispatchEvent(new Event('countChange'));
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+The bell is `'countChange'`, with a capital C, but the listener waits for `'countchange'`. Event names must match
+exactly, including upper and lower case, so the listener never hears it. Make both the same text.
+
+</details>
+
+**Medium · add to it.** Add an exported function `reset()` to `counter.tsx` that sets the count back to 0, and make
+every display show 0 at once. Then put a `<button onClick={reset}>reset</button>` in the playground and test it with
+two displays.
+
+<details>
+<summary>Answer</summary>
+
+```tsx
+export function reset(): void {
+  count = 0;
+  window.dispatchEvent(new Event('countchange')); // without the bell, no display would notice
+}
+```
+
+</details>
+
+**Hard · debug it.** This `useCount` has two bugs.
+
+```tsx
+export function useCount(): number {
+  const [value, setValue] = useState(0);
+  setValue(count);
+  useEffect(() => {
+    window.addEventListener('countchange', () => {
+      console.log('update');
+      setValue(count);
+    });
+    return () =>
+      window.removeEventListener('countchange', () => {
+        console.log('update');
+        setValue(count);
+      });
+  }, []);
+  return value;
+}
+```
+
+1. With it, the page goes blank with "Too many re-renders". Find and fix that bug first.
+2. Then show two displays, hide the demo, show it again, and click **+1**. The console prints `update` more times
+   than there are displays on the screen. Find the second bug.
+
+<details>
+<summary>Answer</summary>
+
+1. `setValue(count)` is in the body, so every render asks for another render (Build-along 1, Stage 2). Delete it,
+   and start the state with the right value instead: `useState(count)`.
+2. The cleanup passes `removeEventListener` a *new* arrow function. It looks the same, but it's a different
+   function, so nothing is removed, and old listeners keep running after their components are gone. Put the
+   arrow function in a constant (`const update = () => { ... }`), then pass that same `update` to both
+   `addEventListener` and `removeEventListener`.
+
+</details>
 
 ---
 
@@ -584,7 +1166,7 @@ a plain click prints to the console and stays put; Ctrl+click opens `/about` in 
 - a **link component** that uses that function.
 
 📁 **File:** [src/router.tsx](../src/router.tsx) (you've already created it; it's empty)
-📚 **Lessons you'll need:** 4, 5, 6, 7 and 8
+📚 **You'll need:** Lessons 4 to 8, and 🔧 Build-alongs 1 and 2
 
 This is how the three pieces you're about to write pass a click along:
 
@@ -598,8 +1180,8 @@ in a `useState` whose starting value is the browser's current path. It also list
 on `window`. Every time that event fires, it puts the browser's current path into the state, so the component
 that called `usePath` re-renders with the new value. Set the listener up inside a `useEffect` that runs only once.
 That `useEffect` must return a cleanup function that removes the *same* listener (Lesson 6, "Common mistakes").
-Lesson 7's `useWindowWidth` is exactly this hook for a different value and a different event: use it as your
-model. Import `useState` and `useEffect` from `'react'` at the top of the file.
+Build-along 2's `useCount` is exactly this hook for a different value and a different event: use it as your
+model (the table "From the counter to the router" lines them up). Import `useState` and `useEffect` from `'react'` at the top of the file.
 
 **Example:**
 
@@ -619,7 +1201,7 @@ and returns nothing (`void`). It does three things, in this order:
 
 1. It changes the address in the address bar to `to` without loading a page, using `history.pushState` (Lesson 5).
 2. It fires a `'popstate'` event on `window` itself, so every `usePath` in the site hears about the change.
-   Lesson 6 shows how to fire it with `dispatchEvent`.
+   Lesson 6 shows how to fire it with `dispatchEvent`. Build-along 2's `increment` does the same: change the value, then ring the bell.
 3. It scrolls the window back to the top.
 
 **Example:**
@@ -651,7 +1233,7 @@ children inside.
 - On **any other click** (middle button, Ctrl+click and so on), it does nothing more, so the browser opens a new
   tab or window as usual.
 
-Lesson 8's `LoggingLink` handles clicks in exactly this way. Import the types `MouseEvent` and `ReactNode` from
+Lesson 8's `LoggingLink` handles clicks in exactly this way, and Build-along 2's `IncrementButton` shows the `onClick?.()` part. Import the types `MouseEvent` and `ReactNode` from
 `'react'`. `MouseEvent<HTMLAnchorElement>` is the type of the click event on an `<a>`.
 
 **Example:**
@@ -745,13 +1327,217 @@ Paste the `describe` function too, and try your own paths.
 - Forgetting `filter(Boolean)`. Then `section` is always `''` (the empty first piece).
 - Keeping the old state *and* adding the new path. Now there are two truths again. Delete the old state.
 
+---
+
+## 🔧 Build-along 3: Working out what to show
+
+🎯 **After this you can:** write a component that decides what to show from a value it reads, instead of keeping a
+second copy of that decision in state. That's how `App` will pick the page from the address in Homework C2.
+📋 **You need:** Build-along 2 (you'll reuse `counter.tsx`), and Lesson 9.
+
+### Stage 1 · Pick what to show from the count
+
+📁 Create `src/playground/Screen.tsx`:
+
+```tsx
+import { useCount } from './counter';
+
+// Shows a different message for different counts. Nothing is stored: it's worked out on every render.
+export function Screen() {
+  const count = useCount();
+
+  if (count === 0) return <p>Press +1 to start</p>;
+  if (count < 10) return <p>Keep going: {10 - count} to go</p>;
+  return <p>You won!</p>;
+}
+```
+
+In `Playground.tsx`, import `Screen` (from `./Screen`) and `IncrementButton` (from `./counter`), and show:
+
+```tsx
+<Screen />
+<IncrementButton by={1}>+1</IncrementButton>
+<IncrementButton by={5}>+5</IncrementButton>
+```
+
+▶ **What you see.**
+
+- On load: `Press +1 to start`.
+- Click **+1**: `Keep going: 9 to go`.
+- Click **+5**: `Keep going: 4 to go`.
+- Click **+5** again: `You won!`.
+
+🔎 **What just happened.** `Screen` never stores which message it's showing. Every time the count changes, React
+runs `Screen` again, and the `if`s pick the message from the count. The first `if` that matches wins, so the order matters.
+
+This is `App` in Homework C2: `usePath()` instead of `useCount()`, and whole pages instead of messages.
+
+### Stage 2 · Two copies of the truth, and how they drift apart
+
+📁 Create `src/playground/Medal.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { IncrementButton, useCount } from './counter';
+
+export function medalFor(count: number): string {
+  if (count >= 10) return 'gold';
+  if (count >= 5) return 'silver';
+  return 'none';
+}
+
+// ✓ Worked out from the count on every render.
+export function MedalWorkedOut() {
+  const count = useCount();
+  return <p>worked out: {medalFor(count)}</p>;
+}
+
+// ✗ Keeps its own copy in state, and only updates it when its own button is clicked.
+export function MedalStored() {
+  const count = useCount();
+  const [medal, setMedal] = useState('none');
+  return (
+    <div>
+      <p>stored: {medal}</p>
+      <IncrementButton by={1} onClick={() => setMedal(medalFor(count + 1))}>
+        +1 (also updates the stored medal)
+      </IncrementButton>
+    </div>
+  );
+}
+```
+
+In `Playground.tsx`:
+
+```tsx
+<MedalWorkedOut />
+<MedalStored />
+<IncrementButton by={5}>+5</IncrementButton>
+```
+
+▶ **What you see.** Click **+1 (also updates the stored medal)** once, then **+5** twice. The count is now 11.
+The screen says `worked out: gold`, but `stored: none`.
+
+🔎 **What just happened.** The stored copy only changes when someone remembers to update it. The **+5** button
+doesn't know `MedalStored` exists, so the stored medal went out of date. The worked-out medal can't go out of date,
+because it's calculated again from the one real value every time.
+
+That's why Homework C2 deletes `activePage`, `selectedProject` and `selectedBlogPost` from state. The old `App`
+kept them as copies of the address and had to update them by hand (`syncStateFromUrl`).
+
+### 📌 Cheat sheet
+
+```tsx
+function Picker() {
+  const source = useSource(); // the ONE real value (useCount, usePath, ...)
+  const detail = workOut(source); // worked out on every render, never stored
+
+  if (/* most specific case first */) return <FirstThing />;
+  if (/* next case */) return <SecondThing />;
+  return <Fallback />; // everything else, like a 404 page
+}
+```
+
+### 🏋 Practice
+
+**Easy · fix it.** With this version, the medal never says `gold`, even at 50. Fix it.
+
+```tsx
+export function medalFor(count: number): string {
+  if (count >= 5) return 'silver';
+  if (count >= 10) return 'gold';
+  return 'none';
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+Every count of 10 or more is also 5 or more, so the first `if` already returns `'silver'`. The `'gold'` line is never
+reached. Put the most specific check first: `>= 10` before `>= 5`.
+
+</details>
+
+**Medium · add to it.** Add a `'platinum'` medal at 20. Under the medal in `MedalWorkedOut`, show a line like
+`next medal in 5`, or `all medals won` after 20. Work both out from the count; don't store them.
+
+<details>
+<summary>Answer</summary>
+
+```tsx
+export function medalFor(count: number): string {
+  if (count >= 20) return 'platinum';
+  if (count >= 10) return 'gold';
+  if (count >= 5) return 'silver';
+  return 'none';
+}
+
+// How many more points until the next medal, or null when there's none left.
+function nextMedalIn(count: number): number | null {
+  for (const goal of [5, 10, 20]) {
+    if (count < goal) return goal - count;
+  }
+  return null;
+}
+
+export function MedalWorkedOut() {
+  const count = useCount();
+  const left = nextMedalIn(count);
+  return (
+    <div>
+      <p>worked out: {medalFor(count)}</p>
+      <p>{left === null ? 'all medals won' : `next medal in ${left}`}</p>
+    </div>
+  );
+}
+```
+
+</details>
+
+**Hard · debug it.** For this one you need the `reset()` function from Build-along 2's medium challenge.
+Click **+5** twice and the scoreboard says `You won!`. Then click **reset**: the count goes back to 0, but it still
+says `You won!`. Fix it *without* adding any code that listens for resets.
+
+```tsx
+import { useState } from 'react';
+import { IncrementButton, reset, useCount } from './counter';
+
+export function Scoreboard() {
+  const count = useCount();
+  const [stage, setStage] = useState('start');
+  const play = () => setStage(count + 5 >= 10 ? 'won' : 'playing');
+
+  return (
+    <div>
+      <p>
+        count {count}: {stage === 'won' ? 'You won!' : stage === 'playing' ? 'Keep going' : 'Press +5'}
+      </p>
+      <IncrementButton by={5} onClick={play}>+5</IncrementButton>
+      <button onClick={reset}>reset</button>
+    </div>
+  );
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+`stage` is a second copy of the truth, updated only by this component's own **+5**. `reset` changes the count, but
+nobody updates `stage`. Delete the `stage` state and `play`, and work the stage out from the count on every render
+instead: `const stage = count >= 10 ? 'won' : count > 0 ? 'playing' : 'start';`. The **+5** button no longer needs
+an `onClick`.
+
+</details>
+
+---
+
 ## 📝 Homework C2: App uses the router
 
 **Goal:** `App.tsx` stops storing which page is open. On every render, it reads the address with `usePath()` and works
 the page out from it. Every button or link that changes the page becomes a `<Link>` or a call to `navigate`.
 
 📁 **Files:** [src/App.tsx](../src/App.tsx), and one line in [src/components/BlogDetailView.tsx](../src/components/BlogDetailView.tsx)
-📚 **Lesson you'll need:** 9
+📚 **You'll need:** Lesson 9, and 🔧 Build-along 3
 
 > The line numbers below are where things are *before you start*. They move as you edit,
 > so find each place by searching (Ctrl+F) for the quoted text.
@@ -944,13 +1730,206 @@ In dev tools, the **Application** tab → **Local Storage** shows the whole note
 - `useState(readSaved())` *with* `()` works, but reads the notebook on every render instead of once.
 - Trusting the saved text without checking it, then ending up in a theme called `'banana'`.
 
+---
+
+## 🔧 Build-along 4: Watch a setting being remembered
+
+🎯 **After this you can:** say exactly when a remembered setting is read and when it is saved. That's the order the
+theme homework needs.
+📋 **You need:** Build-along 1, and Lesson 10.
+
+### Stage 1 · Read once, save on every change
+
+📁 Create `src/playground/Settings.tsx`. It's Lesson 10's example, with `console.log` lines added so you can watch it run:
+
+```tsx
+import { useEffect, useState } from 'react';
+
+type FontSize = 'small' | 'large';
+
+function readSavedFontSize(): FontSize {
+  console.log('reading the notebook');
+  try {
+    const saved = localStorage.getItem('fontSize');
+    if (saved === 'small' || saved === 'large') return saved;
+  } catch {
+    // Storage is blocked (some private windows): use the default.
+  }
+  return 'small';
+}
+
+export function Settings() {
+  // No () after readSavedFontSize: React calls it once, for the starting value.
+  const [fontSize, setFontSize] = useState<FontSize>(readSavedFontSize);
+  console.log('render:', fontSize);
+
+  // Runs after the first render, and again every time fontSize changes.
+  useEffect(() => {
+    console.log('saving', fontSize);
+    try {
+      localStorage.setItem('fontSize', fontSize);
+    } catch {
+      // Can't save: the setting just won't be remembered.
+    }
+  }, [fontSize]);
+
+  return (
+    <button onClick={() => setFontSize(fontSize === 'small' ? 'large' : 'small')}>{fontSize}</button>
+  );
+}
+```
+
+Show `<Settings />` in the playground.
+
+▶ **What you see.** First load:
+
+```text
+reading the notebook
+render: small
+saving small
+```
+
+Click the button (it changes to `large`):
+
+```text
+render: large
+saving large
+```
+
+Refresh the page (F5):
+
+```text
+reading the notebook
+render: large
+saving large
+```
+
+🔎 **What just happened.**
+
+- **Reading happens once**, before the very first render, because `useState` was given the *function* to call.
+- **Saving happens in the effect.** It has `[fontSize]` instead of `[]`, so it runs after the first render *and* again
+  every time `fontSize` changes. A different list in `[ ]` means "run again when these change".
+- **After the refresh**, the first read found `'large'`, so the page started as large.
+  The first save then wrote back the same `'large'`, which is harmless.
+
+### Stage 2 · With `()`, it reads on every render
+
+In `Settings`, change `useState<FontSize>(readSavedFontSize)` to `useState<FontSize>(readSavedFontSize())`, *with* `()`.
+
+▶ **What you see.** Every click now also prints `reading the notebook`.
+
+🔎 **What just happened.** With `()`, *you* call the function, on every render, and hand React the result. React
+ignores that result after the first render, so the reading is wasted work. Without `()`, you hand React the function,
+and React calls it only once. Change it back before you continue.
+
+### 📌 Cheat sheet
+
+```tsx
+const [setting, setSetting] = useState(readSaved); // read once: the function itself, no ()
+
+useEffect(() => {
+  try {
+    localStorage.setItem('key', setting); // save after the first render and after every change
+  } catch {
+    // storage blocked: not remembered, but no crash
+  }
+}, [setting]); // [setting] = run again whenever setting changes
+```
+
+### 🏋 Practice
+
+**Easy · fix it.** This version never remembers the size after a refresh. Find the typo.
+
+```tsx
+function readSavedFontSize(): FontSize {
+  try {
+    const saved = localStorage.getItem('fontsize');
+    if (saved === 'small' || saved === 'large') return saved;
+  } catch {
+    // Storage is blocked: use the default.
+  }
+  return 'small';
+}
+// ...and in the effect: localStorage.setItem('fontSize', fontSize);
+```
+
+<details>
+<summary>Answer</summary>
+
+It reads `'fontsize'` (small s) but saves `'fontSize'` (capital S). Keys must match exactly, so the read always finds
+nothing. Use the same key in both places.
+
+</details>
+
+**Medium · add to it.** Add a second remembered setting to `Settings`: a **tips on / off** button stored under the
+key `'tips'`. `localStorage` only stores text, so save `true` and `false` as `'true'` and `'false'`, and turn them
+back into a `boolean` when you read them.
+
+<details>
+<summary>Answer</summary>
+
+```tsx
+function readSavedTips(): boolean {
+  try {
+    return localStorage.getItem('tips') === 'true'; // anything else, including nothing saved, is false
+  } catch {
+    return false;
+  }
+}
+
+// inside Settings:
+const [tips, setTips] = useState(readSavedTips);
+
+useEffect(() => {
+  try {
+    localStorage.setItem('tips', String(tips)); // true → 'true', false → 'false'
+  } catch {
+    // Can't save: the setting just won't be remembered.
+  }
+}, [tips]);
+
+// and a button:
+<button onClick={() => setTips(!tips)}>tips: {tips ? 'on' : 'off'}</button>
+```
+
+</details>
+
+**Hard · debug it.** With this version, choose `large`, look at **Application → Local Storage** (it says `large`),
+then refresh. The page starts as `small`, and Local Storage now says `small` too: the saved choice was wiped out.
+Explain the order of events, and fix it.
+
+```tsx
+export function Settings() {
+  const [fontSize, setFontSize] = useState<FontSize>('small');
+
+  useEffect(() => {
+    localStorage.setItem('fontSize', fontSize);
+  }, [fontSize]);
+
+  return (
+    <button onClick={() => setFontSize(fontSize === 'small' ? 'large' : 'small')}>{fontSize}</button>
+  );
+}
+```
+
+<details>
+<summary>Answer</summary>
+
+After the refresh, the state starts as `'small'` because nothing reads the notebook. After the first render, the effect
+runs and saves that `'small'` over the `'large'` that was there. Start the state from the saved value with
+`useState<FontSize>(readSavedFontSize)` (the function from Stage 1), and add the `try` / `catch` around `setItem` too.
+
+</details>
+
+---
+
 ## 📝 Homework: remember the theme
 
 **Goal:** the site remembers whether the visitor chose Light or Dark, and starts with that choice the next time
 they open it or refresh.
 
 📁 **File:** [src/App.tsx](../src/App.tsx)
-📚 **Lesson you'll need:** 10
+📚 **You'll need:** Lesson 10, and 🔧 Build-along 4
 
 ### Task 1 · `readSavedTheme()`
 
