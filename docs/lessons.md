@@ -38,8 +38,8 @@ The result shows on the next line.
 
 ## Setup: a playground page
 
-The 🔧 **build-along** lessons have code you type in and run, stage by stage, while you watch what happens.
-Run that code on a separate **playground page**, so it never touches your real site.
+**What you're making:** a second page, separate from your site, where you run the 🔧 build-along examples.
+It's 3 new files. You don't change any file you already have.
 
 > **"But there's already a `main.tsx`!"** Yes, and you leave it alone. Every HTML page has one `<script src="...">`
 > line that says which file to start. Your site's `index.html` starts `src/main.tsx`. The new `playground.html` will
@@ -51,64 +51,141 @@ Run that code on a separate **playground page**, so it never touches your real s
 > playground.html  → /src/playground/main.tsx  → the playground (http://localhost:5173/playground.html)
 > ```
 
-1. In the project's main folder (next to `index.html`), create `playground.html`:
+When you're done, the new files sit here:
 
-   ```html
-   <!doctype html>
-   <html lang="en" class="dark">
-     <head>
-       <meta charset="UTF-8" />
-       <title>Playground</title>
-     </head>
-     <body>
-       <div id="root"></div>
-       <script type="module" src="/src/playground/main.tsx"></script>
-     </body>
-   </html>
-   ```
+```text
+Dev-Ninja-React/
+  index.html              (already there, don't change)
+  playground.html         ← new, step 1
+  package.json            (already there)
+  src/
+    main.tsx              (already there, don't change)
+    App.tsx               (already there)
+    playground/           ← new folder, step 2
+      main.tsx            ← new, step 2
+      Playground.tsx      ← new, step 3
+```
 
-2. Create the folder `src/playground/`, and in it create `main.tsx`:
+### Step 1 · Create `playground.html`
+
+📁 **File:** `playground.html`, in the `Dev-Ninja-React` folder itself: the same folder as `index.html` and
+`package.json`. Not inside `src`.
+
+**What it is:** the page you'll open in the browser. Its `<script>` line tells the browser to start
+`src/playground/main.tsx` (step 2).
+
+Copy this into it:
+
+```html
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Playground</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/playground/main.tsx"></script>
+  </body>
+</html>
+```
+
+### Step 2 · Create `src/playground/main.tsx`
+
+📁 **File:** first create a new folder `playground` inside `src`. Then create `main.tsx` inside that new folder.
+
+**What it is:** the playground's start file. It puts the `Playground` component (step 3) on the page, the same way
+your site's `src/main.tsx` puts `App` on the site.
+
+Copy this into it:
+
+```tsx
+import { createRoot } from 'react-dom/client';
+import '../index.css';
+import { Playground } from './Playground';
+
+createRoot(document.getElementById('root')!).render(<Playground />);
+```
+
+### Step 3 · Create `src/playground/Playground.tsx`
+
+📁 **File:** `Playground.tsx` (with a capital **P**), in the same `src/playground/` folder.
+
+**What it is:** what the playground page shows: a title, a **hide / show** button, and one spot where you put the demo
+you're trying.
+
+Copy this into it:
+
+```tsx
+import { useState } from 'react';
+
+// The page that shows whatever demo you're trying. Put the demo where the comment says.
+export function Playground() {
+  const [show, setShow] = useState(true);
+
+  return (
+    <main className="p-8 space-y-4 font-mono text-sm">
+      {/* Plain outlines, so buttons look like buttons */}
+      <style>{'button { border: 1px solid; padding: 2px 10px; border-radius: 4px; margin-right: 6px; }'}</style>
+      <h1 className="text-xl font-bold">Playground</h1>
+      <button onClick={() => setShow(!show)}>{show ? 'hide' : 'show'} the demo</button>
+      {show && (
+        <div className="space-y-2">
+          {/* ↓ the demo goes here ↓ */}
+        </div>
+      )}
+    </main>
+  );
+}
+```
+
+The **hide / show** button is there on purpose. Hiding the demo removes its components from the page, so the
+build-alongs can show you what happens when a component goes away.
+
+### Step 4 · Open it
+
+Run `npm run dev`, then open **http://localhost:5173/playground.html** in the browser. Press **F12** and click the
+**Console** tab too: the build-alongs print their results there.
+
+✅ **You should see:** the title **Playground** and a button **hide the demo**, and no red errors in the console.
+The normal address, **http://localhost:5173/**, still shows your site as before.
+
+If the page is blank, look for a red error in the console. It's almost always a file in the wrong folder, or a
+file name typed differently (`Playground.tsx` needs the capital P).
+
+### Step 5 · How to show a demo
+
+The build-alongs say things like "show `<RunOrderDemo />` in the playground". Every time, that means two small edits in
+`src/playground/Playground.tsx`:
+
+1. **Add an import line at the top**, under `import { useState } from 'react';`. The build-along gives you the exact line,
+   for example:
 
    ```tsx
-   import { createRoot } from 'react-dom/client';
-   import '../index.css';
-   import { Playground } from './Playground';
-
-   createRoot(document.getElementById('root')!).render(<Playground />);
+   import { RunOrderDemo } from './RunOrderDemo';
    ```
 
-3. In the same folder, create `Playground.tsx`:
+2. **Replace the comment** `{/* ↓ the demo goes here ↓ */}` with the demo. Before:
 
    ```tsx
-   import { useState } from 'react';
-
-   // The page that shows whatever demo you're trying. Put the demo where the comment says.
-   export function Playground() {
-     const [show, setShow] = useState(true);
-
-     return (
-       <main className="p-8 space-y-4 font-mono text-sm">
-         {/* Plain outlines, so buttons look like buttons */}
-         <style>{'button { border: 1px solid; padding: 2px 10px; border-radius: 4px; margin-right: 6px; }'}</style>
-         <h1 className="text-xl font-bold">Playground</h1>
-         <button onClick={() => setShow(!show)}>{show ? 'hide' : 'show'} the demo</button>
-         {show && (
-           <div className="space-y-2">
-             {/* ↓ the demo goes here ↓ */}
-           </div>
-         )}
-       </main>
-     );
-   }
+   <div className="space-y-2">
+     {/* ↓ the demo goes here ↓ */}
+   </div>
    ```
 
-4. Run `npm run dev` and open **http://localhost:5173/playground.html**. You see the word "Playground" and a
-   "hide the demo" button. Open the console (F12) too: the build-alongs print to it.
+   After:
 
-The **hide / show** button is there on purpose: hiding the demo removes its components from the page, so you
-can see what happens when a component goes away.
+   ```tsx
+   <div className="space-y-2">
+     <RunOrderDemo />
+   </div>
+   ```
 
-The playground isn't part of the site. `npm run build` ignores it, and you can delete the three files when you're done.
+When a later stage says to show something else, change what's inside that `<div className="space-y-2">`, and the import
+at the top, the same way. Sometimes it's several lines, like two displays and a button; they all go inside that same `<div>`.
+
+The playground isn't part of your site: `npm run build` ignores it. When you've finished the lessons, you can delete
+`playground.html` and the `src/playground/` folder.
 
 ---
 
