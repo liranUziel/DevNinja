@@ -958,6 +958,66 @@ This is exactly the shape of the router you'll write in Homework C1. Here it's a
 
 ![The shared counter: a click goes from IncrementButton to increment, which rings countchange; every useCount hears it and its component re-renders](img/lessons/BA2-three-pieces.jpg)
 
+### First: why not just `useState`?
+
+For one counter in one spot on the page, you wouldn't build any of this. `useState` inside the component is the right answer:
+
+```tsx
+import { useState } from 'react';
+
+export function OwnCount({ label }: { label: string }) {
+  const [count, setCount] = useState(0);
+  return (
+    <p>
+      {label}: {count} <button onClick={() => setCount(count + 1)}>+1</button>
+    </p>
+  );
+}
+```
+
+But show two of them, `<OwnCount label="first" />` and `<OwnCount label="second" />`, and each one has its **own** count.
+Click **first**'s +1 twice and you get `first: 2` but `second: 0`. A +1 button *outside* them couldn't change either one
+at all, because only a component itself can call its own `setCount`.
+
+When several components need the **same** value, React's usual answer is to **lift the state up**. You keep one `useState`
+in a parent component, and pass the value down to the others as props:
+
+```tsx
+function Display({ label, count }: { label: string; count: number }) {
+  return (
+    <p>
+      {label}: {count}
+    </p>
+  );
+}
+
+export function LiftedCounter() {
+  const [count, setCount] = useState(0); // one copy, in the parent
+  return (
+    <div>
+      <Display label="first" count={count} />
+      <Display label="second" count={count} />
+      <button onClick={() => setCount(count + 1)}>+1</button>
+    </div>
+  );
+}
+```
+
+Now both displays always agree. **For a counter, this is the right answer, and it's what you should use.**
+
+So why does the rest of this build-along keep the count *outside* React and use an event? Because the router can't use
+either of those two answers:
+
+- **No component owns the address.** It lives in the browser, and the browser changes it *without asking React*: the
+  Back and Forward buttons. No `useState` is told about that. The only way to find out is to listen for the event the
+  browser fires, `popstate`.
+- **The code that changes it, `navigate`, is called from all over the site:** the header, the cards, the footer, the
+  phone menu. Lifting it into one parent would mean passing it as a prop through nearly every component.
+
+Values like this need a hook that **listens**: the address, the window's width, whether the computer is online, a
+setting changed in another tab. In Stages 1 to 4 the counter *pretends* to be such a value. It lives outside React and
+only announces its changes with an event. That way you practise the router's exact pattern on something tiny.
+
 ### Stage 1 · A value outside React (and why the screen doesn't change)
 
 📁 Create `src/playground/counter.tsx`:
@@ -1012,6 +1072,39 @@ export function CountDisplay() {
 🔎 **What just happened.** The value is now React state, but nothing ever calls `setValue`. `increment` changes `count`
 and tells nobody. We need a way for `increment` to tell every `useCount` "the value changed". That's what an
 event (Lesson 6) is for.
+
+### Before Stage 3 · Your own events
+
+The browser fires its own events, like `click`, `resize` and `popstate`. But you can also **make up an event** and fire it
+yourself. You need three things:
+
+- **A name.** Any text you choose, like `'countchange'`. The name is the only thing that connects the code that rings
+  the bell to the code that listens for it. It must match exactly, including upper and lower case.
+- **A place to ring it.** `window` is one object that every file on the page can reach, so it works like a notice board:
+  anything can listen on it, and anything can ring on it.
+- **The event itself.** `new Event('countchange')` makes an event with that name, and `window.dispatchEvent(...)` rings it.
+
+When you call `dispatchEvent`, the browser **immediately** calls every function that was added with `addEventListener`
+for that name, one after another, *before* `dispatchEvent` finishes. Then your code carries on with the next line.
+
+🔬 **Try it in the console** (F12), one line at a time:
+
+```js
+window.addEventListener('hello', () => console.log('someone said hello'));
+
+console.log('before');
+window.dispatchEvent(new Event('hello'));
+console.log('after');
+// before
+// someone said hello      ← the listener ran right away, in the middle
+// after
+
+window.dispatchEvent(new Event('Hello'));
+// prints nothing: 'Hello' is a different name
+```
+
+That's all a home-made event is: a name you made up, rung with `dispatchEvent` and heard with `addEventListener`.
+There's nothing to register or set up first. Lesson 6 did the same thing with the browser's own name, `new PopStateEvent('popstate')`.
 
 ### Stage 3 · Ring a bell, and listen for it
 
@@ -1134,6 +1227,26 @@ Homework C1 asks for the same three pieces. Only the *value* and the *event* are
 | `<IncrementButton by={5}>` renders a `<button>`, and calls `increment` on click | `<Link to="/blog">` renders an `<a href>`, and calls `navigate` on a plain left click (Lesson 8) |
 | `onClick?.()` runs an extra function first | The same; the phone menu will use it to close itself |
 | Only `increment` rings `'countchange'` | The browser *also* rings `'popstate'` on Back and Forward, so `usePath` follows those too |
+
+### 📌 Recipe: a hook that follows a value React doesn't own
+
+**Inside the hook:**
+
+1. **`useState`**, starting with the outside value as it is right now.
+2. **`useEffect` with `[]`**, which does three things:
+   - makes an `update` function that reads the outside value again and puts it into the state;
+   - calls `addEventListener(eventName, update)`;
+   - returns a cleanup function that calls `removeEventListener(eventName, update)` with that same `update`.
+3. **`return`** the state value.
+
+**Outside the hook:**
+
+4. **Something rings the event** whenever the value changes: either the browser itself (`popstate`, `resize`…), or your
+   own function with `window.dispatchEvent(new Event(eventName))`.
+5. **Any component uses it** with one line: `const value = useYourHook();`
+
+Not every custom hook looks like this. A custom hook is *any* function whose name starts with `use` and that calls other
+hooks. This recipe is for one kind: hooks that follow something outside React.
 
 ### 📌 Cheat sheet: a shared value, in one file
 
