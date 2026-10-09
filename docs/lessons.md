@@ -958,13 +958,16 @@ This is exactly the shape of the router you'll write in Homework C1. Here it's a
 
 ![The shared counter: a click goes from IncrementButton to increment, which rings countchange; every useCount hears it and its component re-renders](img/lessons/BA2-three-pieces.jpg)
 
-### First: why not just `useState`?
+### Stage 0 · When `useState` is enough, and when it isn't
 
-For one counter in one spot on the page, you wouldn't build any of this. `useState` inside the component is the right answer:
+Before building anything shared, see what plain `useState` can and can't do. This stage has three small demos.
+
+📁 Create `src/playground/WhyNotUseState.tsx`:
 
 ```tsx
 import { useState } from 'react';
 
+// Demo 1: every component has its own useState.
 export function OwnCount({ label }: { label: string }) {
   const [count, setCount] = useState(0);
   return (
@@ -973,16 +976,8 @@ export function OwnCount({ label }: { label: string }) {
     </p>
   );
 }
-```
 
-But show two of them, `<OwnCount label="first" />` and `<OwnCount label="second" />`, and each one has its **own** count.
-Click **first**'s +1 twice and you get `first: 2` but `second: 0`. A +1 button *outside* them couldn't change either one
-at all, because only a component itself can call its own `setCount`.
-
-When several components need the **same** value, React's usual answer is to **lift the state up**. You keep one `useState`
-in a parent component, and pass the value down to the others as props:
-
-```tsx
+// Demo 2: one useState in a parent, passed down as a prop ("lifting state up").
 function Display({ label, count }: { label: string; count: number }) {
   return (
     <p>
@@ -992,7 +987,7 @@ function Display({ label, count }: { label: string; count: number }) {
 }
 
 export function LiftedCounter() {
-  const [count, setCount] = useState(0); // one copy, in the parent
+  const [count, setCount] = useState(0); // the one copy, in the parent
   return (
     <div>
       <Display label="first" count={count} />
@@ -1001,22 +996,56 @@ export function LiftedCounter() {
     </div>
   );
 }
+
+// Demo 3: a value that lives OUTSIDE React (the window's width), copied into useState once.
+export function WidthNoListening() {
+  const [width] = useState(window.innerWidth);
+  return <p>width when this appeared: {width}px</p>;
+}
 ```
 
-Now both displays always agree. **For a counter, this is the right answer, and it's what you should use.**
+#### Demo 1 · Each component has its own `useState`
 
-So why does the rest of this build-along keep the count *outside* React and use an event? Because the router can't use
-either of those two answers:
+🧩 In `Playground.tsx`, add `import { OwnCount } from './WhyNotUseState';` at the top, and show:
 
-- **No component owns the address.** It lives in the browser, and the browser changes it *without asking React*: the
-  Back and Forward buttons. No `useState` is told about that. The only way to find out is to listen for the event the
-  browser fires, `popstate`.
-- **The code that changes it, `navigate`, is called from all over the site:** the header, the cards, the footer, the
-  phone menu. Lifting it into one parent would mean passing it as a prop through nearly every component.
+```tsx
+<OwnCount label="first" />
+<OwnCount label="second" />
+```
 
-Values like this need a hook that **listens**: the address, the window's width, whether the computer is online, a
-setting changed in another tab. In Stages 1 to 4 the counter *pretends* to be such a value. It lives outside React and
-only announces its changes with an event. That way you practise the router's exact pattern on something tiny.
+▶ **What you see.** Click **first**'s +1 twice. It says `first: 2`, but `second: 0`.
+
+🔎 **What just happened.** Each `<OwnCount>` is a separate component with its **own** `useState`. They don't share
+anything. A +1 button *outside* them couldn't change either one, because only a component can call its own `setCount`.
+
+#### Demo 2 · Lift the state up into a parent
+
+🧩 Import `LiftedCounter` the same way, and show `<LiftedCounter />` instead.
+
+▶ **What you see.** Click **+1** twice. It says `first: 2` *and* `second: 2`. They always agree.
+
+🔎 **What just happened.** There's only one `useState`, in the parent `LiftedCounter`. It passes `count` down to both
+`Display`s as a prop. When the count changes, React re-runs the parent, and both children get the new prop.
+**When one parent component owns the value, this is the right answer.** For a real counter, use this.
+
+#### Demo 3 · A value React doesn't own
+
+🧩 Import `WidthNoListening`, and show `<WidthNoListening />` instead.
+
+▶ **What you see.** It shows a number, like `width when this appeared: 1280px`. Now make the browser window narrower or
+wider. **The number doesn't change.**
+
+🔎 **What just happened.** The window's width belongs to the browser, not to any component. The browser changes it
+*without telling React*, so `useState` copied it once and never heard about it again. No parent component can own it
+either. The only way to stay up to date is to **listen** for the event the browser fires when it changes (`resize`).
+Lesson 7's `useWindowWidth` does exactly that.
+
+**This is the router's situation.** The address belongs to the browser, and the Back and Forward buttons change it
+without telling React. The code that changes it, `navigate`, is also called from all over the site: the header, the
+cards, the footer, the phone menu. So the router needs a hook that **listens**, just like `useWindowWidth`.
+
+In Stages 1 to 4 below, the counter **pretends** to be a value like that. It lives outside React and only announces
+its changes with an event. That way you practise the router's exact pattern on something tiny.
 
 ### Stage 1 · A value outside React (and why the screen doesn't change)
 
@@ -1075,36 +1104,95 @@ event (Lesson 6) is for.
 
 ### Before Stage 3 · Your own events
 
-The browser fires its own events, like `click`, `resize` and `popstate`. But you can also **make up an event** and fire it
-yourself. You need three things:
+The browser fires its own events, like `click`, `resize` and `popstate`. But you can also **make up an event** and fire
+it yourself. You need three things:
 
-- **A name.** Any text you choose, like `'countchange'`. The name is the only thing that connects the code that rings
-  the bell to the code that listens for it. It must match exactly, including upper and lower case.
-- **A place to ring it.** `window` is one object that every file on the page can reach, so it works like a notice board:
-  anything can listen on it, and anything can ring on it.
-- **The event itself.** `new Event('countchange')` makes an event with that name, and `window.dispatchEvent(...)` rings it.
+- **A name.** Any text you choose, like `'hello'`. The name is the only thing that connects the code that rings the
+  bell to the code that listens for it. It must match exactly, including upper and lower case.
+- **A place to ring it.** `window` is one object that every file on the page can reach, so it works like a notice
+  board: anything can listen on it, and anything can ring on it.
+- **The event itself.** `new Event('hello')` makes an event with that name, and `window.dispatchEvent(...)` rings it.
 
-When you call `dispatchEvent`, the browser **immediately** calls every function that was added with `addEventListener`
-for that name, one after another, *before* `dispatchEvent` finishes. Then your code carries on with the next line.
+When you call `dispatchEvent`, the browser **immediately** calls every function that was added with
+`addEventListener` for that name, one after another, *before* `dispatchEvent` finishes. Then your code carries on
+with the next line.
 
-🔬 **Try it in the console** (F12), one line at a time:
+📁 Create `src/playground/HelloEvent.tsx`:
 
-```js
-window.addEventListener('hello', () => console.log('someone said hello'));
+```tsx
+import { useEffect, useState } from 'react';
 
-console.log('before');
-window.dispatchEvent(new Event('hello'));
-console.log('after');
-// before
-// someone said hello      ← the listener ran right away, in the middle
-// after
+// Rings the 'hello' bell. The two logs show WHEN the listeners run.
+function ringHello(): void {
+  console.log('before ringing');
+  window.dispatchEvent(new Event('hello'));
+  console.log('after ringing');
+}
 
-window.dispatchEvent(new Event('Hello'));
-// prints nothing: 'Hello' is a different name
+// Listens for 'hello' and counts how many times it heard it.
+export function HelloListener({ label }: { label: string }) {
+  const [heard, setHeard] = useState(0);
+
+  useEffect(() => {
+    const onHello = () => {
+      console.log(label, 'heard hello');
+      // The function form, because this listener was made in the first render (Build-along 1, Hard).
+      setHeard((current) => current + 1);
+    };
+    window.addEventListener('hello', onHello);
+    return () => window.removeEventListener('hello', onHello);
+  }, []);
+
+  return (
+    <p>
+      {label} heard hello {heard} times
+    </p>
+  );
+}
+
+// One button rings the right name, the other rings a name that is spelled differently.
+export function HelloButtons() {
+  return (
+    <div>
+      <button onClick={ringHello}>ring 'hello'</button>
+      <button onClick={() => window.dispatchEvent(new Event('Hello'))}>ring 'Hello'</button>
+    </div>
+  );
+}
 ```
 
+🧩 In `Playground.tsx`, add `import { HelloButtons, HelloListener } from './HelloEvent';` at the top, and show:
+
+```tsx
+<HelloListener label="first" />
+<HelloListener label="second" />
+<HelloButtons />
+```
+
+▶ **What you see.** Both lines start at `heard hello 0 times`. Click **ring 'hello'**: both go to 1, and the console shows:
+
+```text
+before ringing
+first heard hello
+second heard hello
+after ringing
+```
+
+Click **ring 'Hello'** (capital H): nothing happens at all, on the screen or in the console.
+
+🔎 **What just happened.**
+
+- **The listeners never knew about the button,** and the button never knew about the listeners. The only thing they share
+  is the name `'hello'` and the notice board, `window`.
+- **The listeners ran in the middle,** between `before ringing` and `after ringing`. `dispatchEvent` calls them all
+  right away, then returns.
+- **`'Hello'` is a different name,** so nobody was listening for it.
+- **Each listener calls its own `setHeard`.** That's allowed, because it happens inside a listener, not in the body
+  (Build-along 1). It's also how the counter's displays will update in Stage 3.
+
 That's all a home-made event is: a name you made up, rung with `dispatchEvent` and heard with `addEventListener`.
-There's nothing to register or set up first. Lesson 6 did the same thing with the browser's own name, `new PopStateEvent('popstate')`.
+There's nothing to register or set up first. Lesson 6 did the same thing with the browser's own name,
+`new PopStateEvent('popstate')`.
 
 ### Stage 3 · Ring a bell, and listen for it
 
