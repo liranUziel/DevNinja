@@ -5,6 +5,7 @@ These lessons teach the ideas behind them first, so you know *why* each line is 
 
 Read the lessons **before** the step they belong to:
 
+- First, for everything: **Lesson 0** (the JavaScript and TypeScript you'll see)
 - Before **B1 · content.ts**: Lessons 1, 2, 3
 - Before **C1 · router.tsx**: Lessons 4, 5, 6, then 🔧 Build-along 1, then Lessons 7, 8, then 🔧 Build-along 2
 - Before **C2 · App.tsx uses the router**: Lesson 9, then 🔧 Build-along 3
@@ -186,6 +187,235 @@ at the top, the same way. Sometimes it's several lines, like two displays and a 
 
 The playground isn't part of your site: `npm run build` ignores it. When you've finished the lessons, you can delete
 `playground.html` and the `src/playground/` folder.
+
+---
+
+## Lesson 0: The JavaScript and TypeScript you'll see
+
+🎯 **You need this for:** every homework. Each piece of syntax below is used in at least one task. When a task's
+**🧰 Uses** line mentions one, this is where it's explained.
+
+### Part A · JavaScript shortcuts
+
+Try each one in the browser console (F12). The line under each example is what the console shows.
+
+**Template strings.** Backticks (`` ` ``) instead of quotes let you put values inside text with `${ }`:
+
+```js
+const id = 'my-post';
+`/blog/${id}`          // '/blog/my-post'
+'/blog/' + id          // '/blog/my-post'  (the same thing, written the old way)
+```
+
+**Arrow functions.** A short way to write a function:
+
+```js
+const double = (n) => n * 2;           // same as: function double(n) { return n * 2; }
+double(4)                              // 8
+const sayHi = () => console.log('hi'); // no parameters: empty ()
+```
+
+**Handing over a function vs calling it.** A function's name *without* `()` is the function itself, which you can
+hand to someone to call later. *With* `()`, you call it right now:
+
+```js
+const later = sayHi;    // hands over the function: nothing printed yet
+later()                 // prints 'hi' now
+const now = sayHi();    // calls it immediately: prints 'hi', and now is undefined
+```
+
+This matters in several places:
+
+- `.sort(newestFirst)` gives `sort` the function, for `sort` to call.
+- `useState(readSaved)` gives React the function, so React calls it once.
+- `onClick={handleClick}` gives the button the function, for the click to call.
+- `onBack={() => navigate('/blog')}` gives a small *new* function that calls `navigate` later, when the button is clicked.
+
+Writing `onBack={navigate('/blog')}` would call `navigate` immediately, while the page is still drawing.
+
+**The `? :` choice (ternary).** `condition ? valueIfTrue : valueIfFalse`, an `if` that gives back a value:
+
+```js
+const n = 3;
+n % 2 === 0 ? 'even' : 'odd'   // 'odd'
+```
+
+**Truthy and falsy.** In an `if`, or with `!`, `&&` and `||`, these count as *false*: `''` (empty text), `0`,
+`null`, `undefined` and `false`. Everything else counts as *true*:
+
+```js
+Boolean('')          // false
+Boolean('blog')      // true
+Boolean(undefined)   // false
+!undefined           // true  (! flips it, so `!id` means "there is no id")
+```
+
+**`&&` (and), `||` (or).**
+
+```js
+true && 'yes'            // 'yes'      (both must be true)
+false && 'yes'           // false
+undefined || 'default'   // 'default'  (either one; it gives back the first truthy value)
+```
+
+So `section === 'blog' && id` is only truthy when the section is `'blog'` *and* there is an `id`.
+
+**`??` (fall back only on undefined or null).**
+
+```js
+let section;          // undefined
+section ?? ''         // ''      (left side is undefined, so use the right side)
+'blog' ?? ''          // 'blog'
+'' ?? 'x'             // ''      (empty text is not undefined, so it stays)
+```
+
+**`?.()` (call it only if it exists).**
+
+```js
+let onClick;          // undefined: nobody gave us a function
+onClick?.()           // undefined, and nothing happens
+onClick()             // TypeError: onClick is not a function
+```
+
+**Destructuring.** Take values out of a list, or out of an object, by name:
+
+```js
+const [first, second] = ['blog', 'my-post'];       // first = 'blog', second = 'my-post'
+const [a, b] = [];                                 // a and b are undefined
+const { label, to } = { label: 'Blog', to: '/blog' };  // label = 'Blog', to = '/blog'
+```
+
+`const [count, setCount] = useState(0)` is list destructuring: `useState` gives back a list of two things.
+Props are object destructuring (Part B).
+
+**`try` / `catch`.** Run something that might fail, without crashing:
+
+```js
+try {
+  JSON.parse('not json');      // this throws an error...
+  console.log('never printed');
+} catch {
+  console.log('it failed, but the page keeps running');
+}
+console.log('next line runs');
+// it failed, but the page keeps running
+// next line runs
+```
+
+### Part B · TypeScript types
+
+TypeScript lets you write down what kind of value something is. Then `npm run typecheck` tells you when the code
+doesn't match. These are all the kinds of types the homework asks you to write:
+
+| You write | It means |
+| --- | --- |
+| `function add(a: number, b: number): number` | `a` and `b` are numbers, and it gives back a number |
+| `function log(text: string): void` | it gives back nothing (`void`) |
+| `string[]`, `ProjectItem[]` | a list of strings, a list of projects |
+| `'light' \| 'dark'` | exactly one of these two words |
+| `string \| undefined` | a string, or nothing |
+| `{ updatedAt: string }` | any object that has an `updatedAt` text field |
+| `type Size = 'small' \| 'large';` | gives a type a name, so you can reuse it |
+| `let page: Page = 'home';` | a variable of that type (`let` because it may change later; `const` can't) |
+| `() => void` | a function that takes nothing and gives back nothing |
+| `useState<FontSize>('small')`, `MouseEvent<HTMLAnchorElement>` | angle brackets fill in the type something works with: a state holding a `FontSize`, a mouse event on an `<a>` |
+
+**Interfaces, and optional fields.** An `interface` names the shape of an object. A `?` after a field name means
+"this field may be left out":
+
+```ts
+interface ButtonProps {
+  label: string;
+  onClick?: () => void; // optional
+}
+```
+
+**Typed props.** A component gets its props as one object. You destructure it, and give it an interface:
+
+```tsx
+import type { ReactNode } from 'react';
+
+interface BoxProps {
+  title: string;
+  excited?: boolean; // optional
+  children: ReactNode; // whatever is written between <Box> and </Box>
+}
+
+export function Box({ title, excited, children }: BoxProps) {
+  return (
+    <div>
+      <h2>
+        {title}
+        {excited ? '!' : ''}
+      </h2>
+      {children}
+    </div>
+  );
+}
+```
+
+`<Box title="Hello" excited><p>inside the box</p></Box>` hands `Box` the object
+`{ title: 'Hello', excited: true, children: <p>inside the box</p> }`. It shows **Hello!** with the paragraph under it.
+`<Box title="Calm">…</Box>` leaves `excited` out, so it's `undefined` and shows **Calm** without the `!`.
+To see it, put it in `src/playground/Box.tsx` and show both in the playground.
+
+#### 🔬 Try it: make TypeScript complain
+
+📁 Create `src/playground/types-practice.ts`, paste this in, and run `npm run typecheck`:
+
+```ts
+// 1. Parameter types and a return type
+function add(a: number, b: number): number {
+  return a + b;
+}
+add(2, 3);
+add('2', 3);
+
+// 2. void: the function gives nothing back
+function logTwice(text: string): void {
+  console.log(text);
+  console.log(text);
+}
+logTwice('hi');
+
+// 3. A list, and a choice between exact words
+const sizes: string[] = ['small', 'large'];
+type Size = 'small' | 'large';
+const good: Size = 'small';
+const bad: Size = 'medium';
+
+// 4. "Something, or undefined"
+function findName(id: string): string | undefined {
+  return id === 'a' ? 'Alice' : undefined;
+}
+const found = findName('b');
+console.log(found.length);
+if (found) console.log(found.length);
+
+// 5. An object shape, with an optional field
+interface ButtonProps {
+  label: string;
+  onClick?: () => void;
+}
+const p1: ButtonProps = { label: 'OK' };
+const p2: ButtonProps = { label: 'OK', onClick: () => console.log('clicked') };
+const p3: ButtonProps = { onClick: () => console.log('clicked') };
+
+console.log(sizes, good, bad, p1, p2, p3);
+```
+
+▶ **What you see.** Exactly four errors, one for each mistake:
+
+```text
+types-practice.ts(6,5): Argument of type 'string' is not assignable to parameter of type 'number'.
+types-practice.ts(19,7): Type '"medium"' is not assignable to type 'Size'.
+types-practice.ts(26,13): 'found' is possibly 'undefined'.
+types-practice.ts(36,7): Property 'label' is missing in type '{ onClick: () => void; }' but required in type 'ButtonProps'.
+```
+
+The numbers in brackets are (line, column). Every other line is fine. `p1` is allowed to leave out `onClick`, because
+it's optional, but `p3` can't leave out `label`. **Delete `types-practice.ts` afterwards**, or `npm run typecheck`
+will keep showing these four errors.
 
 ---
 
@@ -377,6 +607,8 @@ so that no other file ever imports the raw data lists.
 
 ### Task 1 · Imports and types
 
+🧰 **Uses:** `import`, `import type` and `export type` (Lesson 1).
+
 At the top of `content.ts`, import the three data lists `PROJECTS`, `BLOG_POSTS` and `ABOUT_MASONRY`
 from `./portfolioData`. From the same file, import the three types `ProjectItem`, `BlogPost` and
 `MasonryBlock` as *types only*. Then export those same three types again from `content.ts`, so any other file can get
@@ -390,6 +622,8 @@ import type { BlogPost, ProjectItem } from './data/content';
 ```
 
 ### Task 2 · `newestFirst(a, b)`
+
+🧰 **Uses:** typed parameters and the object shape `{ updatedAt: string }` (Lesson 0, Part B); `localeCompare` and compare functions (Lesson 2).
 
 Write a function named `newestFirst` that `.sort()` can use to put items in newest-first order.
 It takes two items, `a` and `b`. Each item can be anything that has an `updatedAt` field holding a date
@@ -409,6 +643,8 @@ newestFirst({ updatedAt: '2026-05-12' }, { updatedAt: '2026-05-12' }); // 0   (s
 
 ### Task 3 · `getProjects()` and `getPosts()`
 
+🧰 **Uses:** return types like `ProjectItem[]` (Lesson 0, Part B); copying with `[...list]`, and `.sort` with a compare function you hand over without `()` (Lesson 2; Lesson 0, Part A).
+
 Write and export two functions that return a whole list, newest first. `getProjects` takes nothing and
 returns every project, sorted with `newestFirst`. Its return type is `ProjectItem[]`. `getPosts` does the
 same for the blog posts and returns a `BlogPost[]`. Neither function may change the order of the original
@@ -426,6 +662,8 @@ getPosts()[0].id;      // 'modular-architecture-in-full-stack-systems'  (2026-09
 
 ### Task 4 · `getProject(id)` and `getPost(id)`
 
+🧰 **Uses:** `.find` and `| undefined` (Lesson 3); arrow functions (Lesson 0, Part A).
+
 Write and export two functions that find one item by its id. `getProject` takes one `string`, `id`,
 and returns the project whose `id` is exactly that text. When no project has that id, it returns `undefined`,
 so its return type is `ProjectItem | undefined`. `getPost` does the same for the blog posts, with the return type
@@ -442,6 +680,8 @@ getPost('nope');                             // undefined
 
 ### Task 5 · `getAboutBlocks()`
 
+🧰 **Uses:** a return type (Lesson 0, Part B).
+
 Write and export a function named `getAboutBlocks` that takes nothing and returns the About blocks,
 `ABOUT_MASONRY`, with the return type `MasonryBlock[]`.
 
@@ -453,6 +693,8 @@ getAboutBlocks()[0].id;   // 'bio-lead'
 ```
 
 ### Task 6 · Make `App.tsx` use the data door
+
+🧰 **Uses:** `import` and `import type` (Lesson 1).
 
 Change `src/App.tsx` so it gets all of its data through `content.ts`:
 
@@ -489,6 +731,10 @@ The address in the browser's address bar has parts, and JavaScript can read each
 ![The parts of an address: host, pathname, search, hash](img/lessons/L4-url.jpg)
 
 The router only cares about the **pathname**: the part that says *which page*.
+
+**A link that is only a hash**, like `<a href="#comments">`, doesn't load anything. The browser just scrolls to the
+element whose `id` is `comments` on the same page, and adds `#comments` to the address. That's how the home page's
+**Contact Me** button will jump to the contact box (`id="section-contact"`).
 
 ### 🔬 Try it
 
@@ -536,6 +782,23 @@ history.pushState(null, '', '/hello')
 3. Press **Forward**: the address is `/hello` again, and this time **the 404 page appears**.
    Why now and not in step 1? Because the Forward button fires an event, and today's `App.tsx`
    listens for it (that's its `syncStateFromUrl`). Lesson 6 is about exactly that.
+
+### Scrolling to the top
+
+A real page load always starts at the top of the new page. `pushState` doesn't load anything, so the page stays
+scrolled exactly where it was. To jump to the top yourself, call:
+
+```js
+window.scrollTo(0, 0)
+```
+
+The two numbers are the position to scroll to, in pixels: how far from the left, and how far from the top.
+`(0, 0)` is the top-left corner. Your site turns on smooth scrolling in `index.css`
+(`scroll-behavior: smooth`), so it glides up instead of jumping.
+
+🔬 **Try it.** On your site's home page, scroll halfway down. In the console, run
+`history.pushState(null, '', '/hello')`: the address changes, but the page stays where it is.
+Then run `window.scrollTo(0, 0)`: the page glides back to the top.
 
 ---
 
@@ -862,15 +1125,17 @@ Lessons 4 and 6 have both answers.
 
 ### 🔬 Try it (optional)
 
-In the playground (see Setup at the top), create `src/playground/WidthBadge.tsx` with `useWindowWidth` from above and this tiny component:
+In the playground (see Setup at the top), create `src/playground/WidthBadge.tsx`. Put `import { useEffect, useState } from 'react';`
+at the top, then `useWindowWidth` from above, then this tiny component:
 
 ```tsx
-function WidthBadge() {
+export function WidthBadge() {
   return <div className="fixed bottom-2 right-2 z-50 font-mono text-xs">{useWindowWidth()}px</div>;
 }
 ```
 
-Show `<WidthBadge />` in the playground, then resize the browser window and watch the number change.
+Show `<WidthBadge />` in the playground (import it with `import { WidthBadge } from './WidthBadge';`), then resize
+the browser window and watch the number in the bottom-right corner change.
 
 ### ⚠️ Common mistakes
 
@@ -940,6 +1205,49 @@ So give `Link` an optional `onClick` prop too, and call it first thing inside yo
 
 Create `src/playground/LoggingLink.tsx` with the example above, and show `<LoggingLink href="/about">test link</LoggingLink>`
 in the playground. A plain click prints to the console and stays put; Ctrl+click opens `/about` in a new tab.
+
+### A click also reaches the parents: `stopPropagation`
+
+When you click something, the click goes to that element first, and then to **every element around it**, one after
+another, up to the top of the page. This is called *bubbling*. So if a clickable button sits inside a clickable box,
+one click runs **both** `onClick`s: the button's first, then the box's.
+
+`e.stopPropagation()` stops the click from going any further up. It's a different thing from `e.preventDefault()`:
+
+- `preventDefault()` stops the **browser's own action** (for a link: loading the page).
+- `stopPropagation()` stops the click from reaching the **parent elements' `onClick`s**.
+
+📁 Create `src/playground/ClickTravels.tsx`:
+
+```tsx
+export function ClickTravels() {
+  return (
+    <div className="border p-4" onClick={() => console.log('box clicked')}>
+      <p>the box</p>
+      <button onClick={() => console.log('normal button clicked')}>normal button</button>
+      <button
+        onClick={(e) => {
+          e.stopPropagation(); // the click stops here, so the box never hears it
+          console.log('quiet button clicked');
+        }}
+      >
+        quiet button
+      </button>
+    </div>
+  );
+}
+```
+
+Show `<ClickTravels />` in the playground (import it from `./ClickTravels`).
+
+▶ **What you see.**
+
+- Click **normal button**: the console says `normal button clicked`, then `box clicked`.
+- Click **quiet button**: only `quiet button clicked`.
+- Click the box itself, around the buttons: only `box clicked`.
+
+Your site has this exact situation. Each blog row on the home page is clickable, and inside it is a **Read Article**
+link. The link's click calls `e.stopPropagation()`, so the row doesn't *also* react to the same click.
 
 ---
 
@@ -1136,7 +1444,7 @@ export function HelloListener({ label }: { label: string }) {
   useEffect(() => {
     const onHello = () => {
       console.log(label, 'heard hello');
-      // The function form, because this listener was made in the first render (Build-along 1, Hard).
+      // The function form: React passes in the newest count (explained under the code).
       setHeard((current) => current + 1);
     };
     window.addEventListener('hello', onHello);
@@ -1168,6 +1476,12 @@ export function HelloButtons() {
 <HelloListener label="second" />
 <HelloButtons />
 ```
+
+**Why `setHeard((current) => current + 1)` and not `setHeard(heard + 1)`?** The listener `onHello` is created once,
+in the first render, when `heard` was 0, and it keeps seeing *that* 0 forever. So `setHeard(heard + 1)` would always mean
+"set it to 0 + 1". Giving `setHeard` a *function* instead asks React to call it with the **newest** value: React
+passes the current count in as `current`, and you give back `current + 1`. If you want to see the bug, change that line to
+`setHeard(heard + 1)` and ring three times: it stays at `1`. Then change it back.
 
 ▶ **What you see.** Both lines start at `heard hello 0 times`. Click **ring 'hello'**: both go to 1, and the console shows:
 
@@ -1462,6 +1776,8 @@ This is how the three pieces you're about to write pass a click along:
 
 ### Task 1 · `usePath()`
 
+🧰 **Uses:** `window.location.pathname` (Lesson 4); `useState`, `useEffect` with `[]` and a cleanup (Build-along 1, Lesson 7); `addEventListener` / `removeEventListener` with the same function (Lesson 6); the whole shape (Build-along 2, `useCount`); the return type `: string` (Lesson 0, Part B).
+
 Write and export a custom hook named `usePath`. It takes nothing and returns the path part of the current
 address as a `string`, like `'/blog/my-post'` (Lesson 4 shows where to read it from). The hook keeps the path
 in a `useState` whose starting value is the browser's current path. It also listens for the `'popstate'` event
@@ -1484,6 +1800,8 @@ function WhereAmI() {
 
 ### Task 2 · `navigate(to)`
 
+🧰 **Uses:** `history.pushState` and `window.scrollTo(0, 0)` (Lesson 5, including "Scrolling to the top"); `dispatchEvent` with `new PopStateEvent('popstate')` (Lesson 6); the return type `: void` (Lesson 0, Part B).
+
 Write and export a function named `navigate`. It takes one `string`, `to`, the address to go to (like `'/about'`),
 and returns nothing (`void`). It does three things, in this order:
 
@@ -1502,6 +1820,8 @@ navigate('/about');
 ```
 
 ### Task 3 · `<Link>`
+
+🧰 **Uses:** an `interface` with optional `?` fields, the function type `() => void`, `ReactNode`, and typed, destructured props (Lesson 0, Part B); `MouseEvent<HTMLAnchorElement>`, `e.button` and the key checks, and `e.preventDefault()` (Lesson 8); `onClick?.()` (Lesson 0, Part A; Build-along 2, Stage 4).
 
 Write and export a component named `Link`. It looks and acts like a normal link, but it switches pages with
 `navigate` instead of making the browser reload. First write an interface `LinkProps` for its four props:
@@ -1537,10 +1857,13 @@ Lesson 8's `LoggingLink` handles clicks in exactly this way, and Build-along 2's
 
 ### Task 4 · Test your router
 
+🧰 **Uses:** a small component that calls a hook at its top (Build-along 1, Lesson 7).
+
 At the bottom of `App.tsx`, write a temporary component named `RouterTest`. It shows the result of `usePath()`,
 and next to it a `<Link>` to `/about` with the text `go`. Give its outer `<div>` the classes
 `fixed bottom-2 right-2 z-50 font-mono text-xs` so it sits in the bottom-right corner. Import `usePath` and `Link`
-into `App.tsx`. Then render `<RouterTest />` just before the footer, and check:
+into `App.tsx`. Then render `<RouterTest />` just before the footer: search `App.tsx` for the comment `{/* Clean Classic Editorial Footer */}`
+and put `<RouterTest />` on the line above it. Check:
 
 - It shows `/` on the home page.
 - Type `console.log('still here')` in the browser console, then click **go**. The address and the text both change
@@ -1713,6 +2036,49 @@ because it's calculated again from the one real value every time.
 That's why Homework C2 deletes `activePage`, `selectedProject` and `selectedBlogPost` from state. The old `App`
 kept them as copies of the address and had to update them by hand (`syncStateFromUrl`).
 
+### Stage 3 · A list from an array: `.map` and `key`
+
+Menus are lists, and in React you build a list from an array with `.map`. `.map` turns every item of the array into a
+piece of JSX, and React draws them all.
+
+📁 Create `src/playground/LinkList.tsx`:
+
+```tsx
+const LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'About', to: '/about' },
+];
+
+// Shows every link, and marks the one whose address is `current`.
+export function LinkList({ current }: { current: string }) {
+  return (
+    <ul>
+      {LINKS.map((link) => (
+        <li key={link.to} className={`py-1 ${link.to === current ? 'font-bold underline' : ''}`}>
+          {link.label} → {link.to}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Show `<LinkList current="/about" />` in the playground (import it from `./LinkList`).
+
+▶ **What you see.** Three lines, `Home → /`, `Blog → /blog` and `About → /about`, and only **About** is bold and underlined.
+Change `current` to `"/blog"`, and Blog becomes the marked one.
+
+🔎 **What just happened.**
+
+- `LINKS.map((link) => ( ... ))` runs the arrow function once per item, and React shows every `<li>` it gives back.
+- **`key`** is a label that's different for every item. React uses it to tell the items apart when the list changes.
+  Use something unique that never changes, like the address. Remove `key={link.to}`, and the console prints a red
+  warning: `Each child in a list should have a unique "key" prop.`
+- **The `className` is a template string** (Lesson 0). It always has `py-1`, then the `${ }` part adds
+  `font-bold underline` only for the current link, and nothing (`''`) for the others. Homework C2's menus use exactly
+  this to mark the page you're on.
+
 ### 📌 Cheat sheet
 
 ```tsx
@@ -1832,6 +2198,8 @@ the page out from it. Every button or link that changes the page becomes a `<Lin
 
 ### Task 1 · The menu list
 
+🧰 **Uses:** a list of objects (Lesson 0, Part A).
+
 Import `Link`, `navigate` and `usePath` from `./router`. Then, just above `export default function App()`
 (line 40), create a constant named `NAV_ITEMS` that lists the four menu entries. Each entry is an object with a
 `label` (the text shown in the menu) and a `to` (the address it opens). The entries, in this order, are:
@@ -1849,6 +2217,8 @@ NAV_ITEMS[2];      // { label: 'Blog', to: '/blog' }
 ```
 
 ### Task 2 · Work out the page from the address
+
+🧰 **Uses:** `split`, `filter(Boolean)` and `const [section, id]` (Lesson 9); `&&`, `!`, truthy values and `? :` (Lesson 0, Part A); `let` with a type, like `let activePage: ActivePage` (Lesson 0, Part B).
 
 Find `// Page & View State` (line 50). Delete the three `useState`s under it that hold `activePage`,
 `selectedProject` and `selectedBlogPost`, and in the same place work out those three values from the address
@@ -1873,6 +2243,8 @@ Your values must match this table. Each row is one address, with the values your
 
 ### Task 3 · Delete the old way of switching pages
 
+🧰 **Uses:** nothing new.
+
 Delete the `useEffect` that starts with the comment `// Parse URL (` (lines 73 to 130). Then delete the three
 functions after it, `openBlogPostPage`, `openProjectPage` and `switchPage` (lines 132 to 177).
 
@@ -1881,12 +2253,18 @@ functions. Task 4 fixes them all.
 
 ### Task 4 · Replace every page switch
 
+🧰 **Uses:** `<Link>` (Homework C1); arrow functions that call `navigate` later, like `() => navigate('/blog')` (Lesson 0, "Handing over a function vs calling it"); template strings like `` `/blog/${post.id}` `` and `??` (Lesson 0, Part A); `.map` with `key`, and a `className` that marks the current item (Build-along 3, Stage 3); `#hash` links (Lesson 4); `e.stopPropagation()` (Lesson 8).
+
 Fix each place using one of these three rules:
 
 - **Rule 1 (`<Link>`):** an element whose only job is to open another page becomes a `<Link>` with the right `to`.
   Remove its `type`, `href` and `onClick`. Keep its `className` and everything inside it.
-- **Rule 2 (`navigate`):** where the code needs a *function*, call `navigate` with the address instead.
-  That's the `onBack`, `onSelectProject`, `onSelectPost` and `onGoHome` props, and the `onClick` of a card or row.
+- **Rule 2 (`navigate`):** where the code needs a *function*, give it a small arrow function that calls `navigate`
+  with the address, like `onBack={() => navigate('/projects')}`. Not `onBack={navigate('/projects')}`: that calls it right
+  away, while the page is still drawing (Lesson 0, "Handing over a function vs calling it"). This rule is for the `onBack`,
+  `onSelectProject`, `onSelectPost` and `onGoHome` props, and the `onClick` of a card or row. `onSelectProject` and
+  `onSelectPost` hand your function the chosen project or post, so theirs take one parameter:
+  `(project) => navigate(...)`.
 - **Rule 3 (plain `<a>`):** **Contact Me** only scrolls down the same page. It becomes a plain `<a>` with
   `href="#section-contact"`.
 
@@ -1922,6 +2300,8 @@ These are all the places, from the top of the file to the bottom:
   and **/404** to `/404`.
 
 ### Task 5 · The breadcrumb text
+
+🧰 **Uses:** nothing new.
 
 In `BlogDetailView.tsx`, line 59 shows the post's address above the title. Make it show the new address,
 `/blog/` followed by the post's id, instead of `/blogs?blog_id=` followed by the id.
@@ -2110,6 +2490,32 @@ In `Settings`, change `useState<FontSize>(readSavedFontSize)` to `useState<FontS
 ignores that result after the first render, so the reading is wasted work. Without `()`, you hand React the function,
 and React calls it only once. Change it back before you continue.
 
+### Stage 3 · Don't save every value: stop the effect early
+
+Sometimes one value must *not* be remembered, like the theme homework's terminal. An effect can stop early, just
+like any function: `return;` leaves it straight away, and the lines after it don't run. (Returning nothing is fine;
+it only means there's no cleanup.)
+
+📁 In `Settings.tsx`, add one line at the top of the effect, to pretend that `'large'` is only a preview that must never
+be saved:
+
+```tsx
+useEffect(() => {
+  if (fontSize === 'large') return; // stop here: 'large' is never saved
+  console.log('saving', fontSize);
+  try {
+    localStorage.setItem('fontSize', fontSize);
+  } catch {
+    // Can't save: the setting just won't be remembered.
+  }
+}, [fontSize]);
+```
+
+▶ **What you see.** Click the button so it says `large`: the console prints **no** `saving` line, and Local Storage
+still says `small`. Refresh: the page starts as `small` again, the last value that *was* saved.
+
+Remove that line again before the practice.
+
 ### 📌 Cheat sheet
 
 ```tsx
@@ -2221,6 +2627,8 @@ they open it or refresh.
 
 ### Task 1 · `readSavedTheme()`
 
+🧰 **Uses:** `localStorage.getItem`, and checking what you read (Lesson 10); `try` / `catch`, `===` and `||` (Lesson 0, Part A); the return type `: ThemeMode` (Lesson 0, Part B).
+
 Above `export default function App()`, write a function named `readSavedTheme`. It takes nothing and returns
 a `ThemeMode`: the theme saved in the browser, or `'dark'` when there isn't a valid one. It reads the text stored
 in `localStorage` under the key `'theme'`:
@@ -2243,6 +2651,8 @@ Lesson 10's `readSavedFontSize` is this same function for a different setting.
 
 ### Task 2 · Start with the saved theme
 
+🧰 **Uses:** handing `useState` the function without `()` (Lesson 10; Build-along 4, Stage 2; Lesson 0, Part A).
+
 The `theme` state (search `useState<ThemeMode>('dark')`) must start with the value `readSavedTheme` gives.
 React must call `readSavedTheme` only once, when `App` first appears, not on every render.
 Lesson 10 shows the difference between passing the function and calling it.
@@ -2250,6 +2660,8 @@ Lesson 10 shows the difference between passing the function and calling it.
 **Example:** you chose Light Mode, then refreshed. The site starts in Light Mode.
 
 ### Task 3 · Save every change, except the terminal
+
+🧰 **Uses:** `localStorage.setItem` in an effect that runs on every change (Build-along 4, Stage 1); stopping an effect early with `return;` (Build-along 4, Stage 3).
 
 Find the `useEffect` that adds or removes the `dark` class (search `classList.toggle`). After that line, save the
 current theme in `localStorage` under the key `'theme'`. This effect already runs every time `theme` changes.
