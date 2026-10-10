@@ -3267,22 +3267,61 @@ export function Link({ to, className, children, onClick }: LinkProps) {
 
 ### 📖 The idea
 
-**Splitting the path into parts.** `'/blog/my-post'.split('/')` cuts the text at every `/`.
-Because the path *starts* with `/`, the first piece is an empty string.
-`.filter(Boolean)` throws away the empty pieces. Then **array destructuring**,
-`const [section, id] = parts`, gives the first two parts names. Missing parts become `undefined`.
+`usePath()` gives you the address as one piece of text, like `'/blog/my-post'`. To pick a page, you need its two
+parts: the **section** (`'blog'`) and the **id** (`'my-post'`). It takes three small tools.
+
+**1. `.split('/')` cuts text into a list.** It cuts at every `/`, and gives back the pieces in a list:
+
+```js
+'/blog/my-post'.split('/')   // ['', 'blog', 'my-post']
+'/'.split('/')               // ['', '']
+```
+
+Because the path *starts* with `/`, there's nothing before the first cut, so the first piece is an empty text `''`.
+
+**2. `.filter(test)` keeps only some items.** It calls your test with each item, and makes a new list with only the
+items where the test said yes (anything truthy):
+
+```js
+[3, 8, 1, 10].filter((n) => n > 2)                         // [3, 8, 10]
+['', 'blog', 'my-post'].filter((piece) => piece !== '')    // ['blog', 'my-post']
+['', 'blog', 'my-post'].filter(Boolean)                    // ['blog', 'my-post']   (the same, shorter)
+```
+
+`Boolean` is a built-in function that answers "is this truthy?" (Lesson 0). Handing it to `filter` (without `()`)
+means "keep only the truthy pieces", and since `''` is falsy, the empty pieces are thrown away.
+
+**3. List destructuring gives the parts names** (Lesson 0). The first piece goes into the first name, the second into
+the second. Missing pieces become `undefined`:
+
+| The list | `section` | `id` |
+| --- | --- | --- |
+| `['blog', 'my-post']` | `'blog'` | `'my-post'` |
+| `['about']` | `'about'` | `undefined` |
+| `[]` (the home page, `/`) | `undefined` | `undefined` |
+
+All three in one line:
+
+```js
+const [section, id] = path.split('/').filter(Boolean);
+```
 
 ![From '/blog/my-post' to section and id, step by step](img/lessons/L9-split.jpg)
 
-**Don't store what you can work out.** The old `App.tsx` kept three pieces of state
-(`activePage`, `selectedProject`, `selectedBlogPost`) *and* the address. It needed a whole function,
-`syncStateFromUrl`, to keep them agreeing with each other, and every bug in that area came from them not agreeing.
+**Don't store what you can work out.** The old `App.tsx` kept three pieces of state (`activePage`,
+`selectedProject`, `selectedBlogPost`) *and* the address. It needed a whole function, `syncStateFromUrl`, to keep them
+agreeing with each other, and every bug in that area came from them not agreeing.
 
-The new way: the **address is the only truth**. Every time App draws, it *works out* the page from
-the address. A worked-out value can never be out of date, because it's recalculated every time.
-This is called **derived state**.
+The new way: the **address is the only truth**. Every time `App` draws, it *works out* the page from the address. A
+worked-out value can never be out of date, because it's worked out again on every render. This is called **derived
+state**. (Build-along 3, Stage 2, shows what goes wrong when you store a copy instead.)
 
 ### 🧪 Example: a shop
+
+There are two common ways to write "pick one answer from several cases". Both give the same results.
+
+**Way 1: a function with early `return`s** (Lesson 0). Each `return` ends the function, so the first case that
+matches wins:
 
 ```ts
 function describe(path: string): string {
@@ -3300,10 +3339,35 @@ describe('/shop/42');   // 'product 42'
 describe('/about');     // 'not found'
 ```
 
-The order of the `if`s matters: the most specific checks come first, and anything that matches
-nothing falls through to "not found" at the end.
+**Way 2: a `let` and an `if / else if` chain.** Start the variable with the "nothing matched" answer, then overwrite it
+in the first case that matches. `else if` means "only check this when the cases above it didn't match":
+
+```ts
+const [section, id] = path.split('/').filter(Boolean);
+
+let page = 'not found';
+if (!section) page = 'the front page';
+else if (section === 'shop' && !id) page = 'the list of all products';
+else if (section === 'shop') page = `product ${id}`;
+```
+
+Way 2 is what `App` uses in Homework C2, because `App` is a component: it can't `return` early with a page name,
+since its `return` has to give back the whole JSX at the end.
+
+🔎 **Line by line** (the same for both ways):
+
+- `!section`: there is no section, so the address is just `/`.
+- `section === 'shop' && !id`: the section is `shop` *and* there's no id, so it's exactly `/shop`.
+- `section === 'shop'`: the section is `shop`. We only get here when the case above didn't match, so there *is* an id,
+  like `/shop/42`.
+- Anything else (`/about`, `/shop-old`, `/x/y/z`) matches nothing, so it's "not found".
+
+**The order matters:** the most specific checks come first. If `section === 'shop'` came before
+`section === 'shop' && !id`, then `/shop` would match it and say `product undefined`.
 
 ### 🔬 Try it
+
+In the console:
 
 ```js
 '/blog/my-post'.split('/')                   // ['', 'blog', 'my-post']
@@ -3314,20 +3378,25 @@ section   // 'shop'
 id        // 'shoes'
 ```
 
-Paste the `describe` function too, and try your own paths.
+Paste the `describe` function too, and try your own paths, like `describe('/shop/')` (it gives
+`'the list of all products'`: the empty piece after the last `/` is thrown away too).
 
 ### ⚠️ Common mistakes
 
-- Forgetting `filter(Boolean)`. Then `section` is always `''` (the empty first piece).
-- Keeping the old state *and* adding the new path. Now there are two truths again. Delete the old state.
+- **Forgetting `filter(Boolean)`.** Then `section` is always `''` (the empty first piece), and every address looks like
+  the front page.
+- **Checking the general case before the specific one** (see "The order matters").
+- **Keeping the old state *and* adding the new path.** Now there are two truths again. Delete the old state.
 
 ---
 
 ## 🔧 Build-along 3: Working out what to show
 
 🎯 **After this you can:** write a component that decides what to show from a value it reads, instead of keeping a
-second copy of that decision in state. That's how `App` will pick the page from the address in Homework C2.
-📋 **You need:** Build-along 2 (you'll reuse `counter.tsx`), and Lesson 9.
+second copy of that decision in state; build a menu from a list; and put it all on top of your router. That's exactly
+what `App` will do in Homework C2.
+📋 **You need:** Build-along 2 (you'll reuse `counter.tsx`), Homework C1 (Stage 4 uses your `router.tsx`), and
+Lesson 9.
 
 ### Stage 1 · Pick what to show from the count
 
@@ -3346,7 +3415,14 @@ export function Screen() {
 }
 ```
 
-In `Playground.tsx`, import `Screen` (from `./Screen`) and `IncrementButton` (from `./counter`), and show:
+🔎 **Line by line.**
+
+- `const count = useCount();` reads the shared count (Build-along 2). When the count changes, `Screen` renders again.
+- The `if`s pick a message from the count, Lesson 9's "Way 1". Here a component *can* return early, because each
+  `return` gives back a whole piece of JSX.
+- `{10 - count}` works out how many are left.
+
+🧩 In `Playground.tsx`, import `Screen` (from `./Screen`) and `IncrementButton` (from `./counter`), and show:
 
 ```tsx
 <Screen />
@@ -3362,7 +3438,8 @@ In `Playground.tsx`, import `Screen` (from `./Screen`) and `IncrementButton` (fr
 - Click **+5** again: `You won!`.
 
 🔎 **What just happened.** `Screen` never stores which message it's showing. Every time the count changes, React
-runs `Screen` again, and the `if`s pick the message from the count. The first `if` that matches wins, so the order matters.
+runs `Screen` again, and the `if`s pick the message from the count. The first `if` that matches wins, so the order
+matters.
 
 This is `App` in Homework C2: `usePath()` instead of `useCount()`, and whole pages instead of messages.
 
@@ -3401,7 +3478,15 @@ export function MedalStored() {
 }
 ```
 
-In `Playground.tsx`:
+🔎 **Line by line.**
+
+- `medalFor(count)` is a plain function that works out a medal from a count.
+- `MedalWorkedOut` calls `medalFor(count)` on every render. It stores nothing.
+- `MedalStored` keeps the medal in its own state, `medal`, and only changes it when *its own* button is clicked (with
+  the button's extra `onClick`, Build-along 2, Stage 4). It works out `count + 1` because the count hasn't changed yet
+  when the extra `onClick` runs: it runs *before* `increment`.
+
+🧩 In `Playground.tsx`, import `MedalWorkedOut` and `MedalStored` (from `./Medal`), and show:
 
 ```tsx
 <MedalWorkedOut />
@@ -3409,20 +3494,20 @@ In `Playground.tsx`:
 <IncrementButton by={5}>+5</IncrementButton>
 ```
 
-▶ **What you see.** Click **+1 (also updates the stored medal)** once, then **+5** twice. The count is now 11.
-The screen says `worked out: gold`, but `stored: none`.
+▶ **What you see.** Click **+1 (also updates the stored medal)** once, then **+5** twice. The count is now 11. The
+screen says `worked out: gold`, but `stored: none`.
 
-🔎 **What just happened.** The stored copy only changes when someone remembers to update it. The **+5** button
-doesn't know `MedalStored` exists, so the stored medal went out of date. The worked-out medal can't go out of date,
-because it's calculated again from the one real value every time.
+🔎 **What just happened.** The stored copy only changes when someone remembers to update it. The **+5** button doesn't
+know `MedalStored` exists, so the stored medal went out of date. The worked-out medal can't go out of date, because
+it's calculated again from the one real value every time.
 
-That's why Homework C2 deletes `activePage`, `selectedProject` and `selectedBlogPost` from state. The old `App`
-kept them as copies of the address and had to update them by hand (`syncStateFromUrl`).
+That's why Homework C2 deletes `activePage`, `selectedProject` and `selectedBlogPost` from state. The old `App` kept
+them as copies of the address and had to update them by hand (`syncStateFromUrl`, `switchPage` and friends).
 
 ### Stage 3 · A list from an array: `.map` and `key`
 
 Menus are lists, and in React you build a list from an array with `.map`. `.map` turns every item of the array into a
-piece of JSX, and React draws them all.
+piece of JSX (Lesson 2 used it to turn movies into titles), and React draws them all.
 
 📁 Create `src/playground/LinkList.tsx`:
 
@@ -3447,14 +3532,22 @@ export function LinkList({ current }: { current: string }) {
 }
 ```
 
-Show `<LinkList current="/about" />` in the playground (import it from `./LinkList`).
+🔎 **Line by line.**
 
-▶ **What you see.** Three lines, `Home → /`, `Blog → /blog` and `About → /about`, and only **About** is bold and underlined.
-Change `current` to `"/blog"`, and Blog becomes the marked one.
+- `LINKS` is a list of objects (Lesson 0), written outside the component because it never changes.
+- `{ current }: { current: string }` is the props, typed right there instead of with a separate interface.
+- `LINKS.map((link) => ( ... ))` runs the arrow function once per item, with that item as `link`, and React shows
+  every `<li>` it gives back. The `( )` after `=>` lets the JSX span several lines (Lesson 0).
+- `key={link.to}` gives each `<li>` a label that's different for every item (below).
+- `{link.label} → {link.to}` shows the item's two fields.
+
+🧩 Show `<LinkList current="/about" />` in the playground (import it from `./LinkList`).
+
+▶ **What you see.** Three lines, `Home → /`, `Blog → /blog` and `About → /about`, and only **About** is bold and
+underlined. Change `current` to `"/blog"`, and Blog becomes the marked one.
 
 🔎 **What just happened.**
 
-- `LINKS.map((link) => ( ... ))` runs the arrow function once per item, and React shows every `<li>` it gives back.
 - **`key`** is a label that's different for every item. React uses it to tell the items apart when the list changes.
   Use something unique that never changes, like the address. Remove `key={link.to}`, and the console prints a red
   warning: `Each child in a list should have a unique "key" prop.`
@@ -3462,16 +3555,132 @@ Change `current` to `"/blog"`, and Blog becomes the marked one.
   `font-bold underline` only for the current link, and nothing (`''`) for the others. Homework C2's menus use exactly
   this to mark the page you're on.
 
+### Stage 4 · The whole shape: a mini site on top of your router
+
+This stage puts Stages 1 and 3 together with your real router from Homework C1. It's Homework C2 in miniature: read
+the address, split it, work out the page, and build a menu of `Link`s that marks the current section.
+
+📁 Create `src/playground/MiniShop.tsx`:
+
+```tsx
+import { Link, usePath } from '../router';
+
+const SHOP_LINKS = [
+  { label: 'Front page', to: '/' },
+  { label: 'Shop', to: '/shop' },
+  { label: 'Hats', to: '/shop/hats' },
+  { label: 'Nowhere', to: '/nowhere' },
+];
+
+// A tiny site on top of your router: it works out what to show from the address, on every render.
+export function MiniShop() {
+  // 1. The one real value: the address.
+  const path = usePath();
+
+  // 2. Split it into its parts (Lesson 9).
+  const [section, id] = path.split('/').filter(Boolean);
+
+  // 3. Work out the page from the parts. Nothing is stored.
+  let page = 'not found';
+  if (!section) page = 'the front page';
+  else if (section === 'shop' && !id) page = 'the list of all products';
+  else if (section === 'shop') page = `product ${id}`;
+
+  return (
+    <div className="space-y-2 border p-3">
+      {/* 4. The menu: one Link per item, and the current section is marked */}
+      <nav className="flex gap-4">
+        {SHOP_LINKS.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className={link.to === '/' + (section ?? '') ? 'font-bold underline' : ''}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <p>address: {path}</p>
+      <p>section: {String(section)}, id: {String(id)}</p>
+      <p>showing: {page}</p>
+    </div>
+  );
+}
+```
+
+🔎 **Line by line.**
+
+- `import { Link, usePath } from '../router';` gets two of your C1 exports. `../` goes up from `src/playground/` to
+  `src/`, where `router.tsx` is.
+- `usePath()` gives the address, and the component renders again whenever it changes (Homework C1).
+- The split line and the `let page` chain are Lesson 9, exactly.
+- `SHOP_LINKS.map(...)` builds one `<Link>` per item (Stage 3), with `key` and `to` both set to the item's address.
+- `link.to === '/' + (section ?? '')` is the "is this the current section?" check:
+  - `section ?? ''` is the section, or `''` when there is none (Lesson 0, `??`);
+  - `'/' + ...` turns it back into an address: `'/shop'`, or just `'/'` on the front page;
+  - comparing that with the link's `to` marks **Shop** on `/shop` *and* on `/shop/hats`, because both have the section
+    `shop`.
+- `String(section)` turns `undefined` into the text `undefined`, so you can see it on the screen.
+
+🧩 In `Playground.tsx`, add `import { MiniShop } from './MiniShop';`, and show `<MiniShop />`.
+
+▶ **What you see.** First:
+
+```text
+Front page   Shop   Hats   Nowhere
+address: /playground.html
+section: playground.html, id: undefined
+showing: not found
+```
+
+That's right: the address is `/playground.html`, which this mini shop doesn't know. Now click the links, one at a time:
+
+| Click | address | section, id | showing | marked in the menu |
+| --- | --- | --- | --- | --- |
+| **Front page** | `/` | `undefined`, `undefined` | the front page | Front page |
+| **Shop** | `/shop` | `shop`, `undefined` | the list of all products | Shop |
+| **Hats** | `/shop/hats` | `shop`, `hats` | product hats | **Shop** (same section) |
+| **Nowhere** | `/nowhere` | `nowhere`, `undefined` | not found | Nowhere |
+
+Then press the browser's **Back** button: it goes back to `/shop/hats`, and everything follows. None of these clicks
+reloads the page (try the reload test from Homework C1 if you like).
+
+⚠️ **Don't refresh the page while you're on one of these addresses.** A refresh asks the dev server for `/shop`, which
+answers with your *site's* `index.html` (Lesson 4), not the playground. To come back, open
+`http://localhost:5173/playground.html` again.
+
+🔎 **What just happened.** Follow one click on **Hats**:
+
+1. Your `Link` called `navigate('/shop/hats')`, which changed the address and rang the `popstate` bell.
+2. `usePath`'s listener heard it, and `MiniShop` rendered again.
+3. This render, `usePath()` gave `'/shop/hats'`. The split gave `section = 'shop'` and `id = 'hats'`.
+4. The chain worked out `page = 'product hats'`, and the menu check marked **Shop**.
+
+Nothing was stored anywhere except the address itself. That's the whole of Homework C2: `App` does the same, with
+real pages instead of the `showing:` line.
+
 ### 📌 Cheat sheet
 
 ```tsx
 function Picker() {
-  const source = useSource(); // the ONE real value (useCount, usePath, ...)
-  const detail = workOut(source); // worked out on every render, never stored
+  const path = usePath(); // the ONE real value
+  const [section, id] = path.split('/').filter(Boolean); // worked out on every render, never stored
 
-  if (/* most specific case first */) return <FirstThing />;
-  if (/* next case */) return <SecondThing />;
-  return <Fallback />; // everything else, like a 404 page
+  let page = 'notfound'; // the "nothing matched" answer
+  if (!section) page = 'home';
+  else if (section === 'things' && !id) page = 'list';
+  // ...more cases, most specific first
+
+  return (
+    <div>
+      {ITEMS.map((item) => (
+        <Link key={item.to} to={item.to} className={item.to === '/' + (section ?? '') ? 'active' : ''}>
+          {item.label}
+        </Link>
+      ))}
+      {page === 'home' ? <Home /> : page === 'list' ? <List /> : <NotFound />}
+    </div>
+  );
 }
 ```
 
@@ -3529,11 +3738,15 @@ export function MedalWorkedOut() {
 }
 ```
 
+`for (const goal of [5, 10, 20]) { ... }` is a **loop**: it runs the code inside `{ }` once for each item of the list,
+with that item in `goal`. The `return` inside ends the whole function at the first goal that's still ahead. If the
+loop finishes without returning, every goal is reached, so the function gives back `null`.
+
 </details>
 
-**Hard · debug it.** For this one you need the `reset()` function from Build-along 2's medium challenge.
-Click **+5** twice and the scoreboard says `You won!`. Then click **reset**: the count goes back to 0, but it still
-says `You won!`. Fix it *without* adding any code that listens for resets.
+**Hard · debug it.** For this one you need the `reset()` function from Build-along 2's medium challenge. Click **+5**
+twice and the scoreboard says `You won!`. Then click **reset**: the count goes back to 0, but it still says
+`You won!`. Fix it *without* adding any code that listens for resets.
 
 ```tsx
 import { useState } from 'react';
