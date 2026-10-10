@@ -1415,12 +1415,30 @@ And both `ABOUT_MASONRY.map(` become `getAboutBlocks().map(`.
 
 ### 📖 The idea
 
-The address in the browser's address bar has parts, and JavaScript can read each one from
-`window.location` (or just `location`).
+**`window` is the browser tab, as a JavaScript object.** Everything about the tab hangs off it: its address
+(`window.location`), its history (`window.history`), its size (`window.innerWidth`), its events. Every file on the
+page can reach `window`. You can also leave the `window.` off: `location` is the same thing as `window.location`.
+
+**An address has parts**, and JavaScript can read each one from `window.location`:
 
 ![The parts of an address: host, pathname, search, hash](img/lessons/L4-url.jpg)
 
-The router only cares about the **pathname**: the part that says *which page*.
+For `http://localhost:5173/about?ref=home#comments`:
+
+| Part | Value | What it's for |
+| --- | --- | --- |
+| `location.host` | `'localhost:5173'` | which computer, and which port on it |
+| `location.pathname` | `'/about'` | **which page** |
+| `location.search` | `'?ref=home'` | extra settings for the page (the old site used this for `?blog_id=...`) |
+| `location.hash` | `'#comments'` | a spot to jump to on the page |
+
+The router only cares about the **pathname**: the part that says *which page*. `/` is the home page, `/blog` the blog
+list, `/blog/my-post` one post.
+
+**Why typing `/about` still opens your site.** Your site is one single page, `index.html`. While `npm run dev` runs,
+the dev server answers **every** address (`/about`, `/blog/anything`, `/whatever`) with that same `index.html`. So
+React always starts, and it's the React code's job to look at the pathname and decide what to show. That's what the
+router does. (When you put the site online, the hosting needs the same setting. We'll do that when we get there.)
 
 **A link that is only a hash**, like `<a href="#comments">`, doesn't load anything. The browser just scrolls to the
 element whose `id` is `comments` on the same page, and adds `#comments` to the address. That's how the home page's
@@ -1435,7 +1453,15 @@ location.pathname   // '/about'
 location.search     // '?ref=home'
 location.hash       // '#comments'
 location.host       // 'localhost:5173'
+window.location.pathname === location.pathname   // true   (two names for the same thing)
 ```
+
+### ⚠️ Common mistakes
+
+- Reading `location.href` (the whole address) and then trying to cut the page out of it. `pathname` already is that
+  part.
+- Expecting `pathname` to change by itself while the page stays the same. It only changes when the address changes,
+  and Lesson 5 shows how to change it without loading a page.
 
 ---
 
@@ -1445,19 +1471,26 @@ location.host       // 'localhost:5173'
 
 ### 📖 The idea
 
-When you click a normal link, the browser throws the page away and asks the server for a new one.
-For a React site that means everything starts over: the screen flashes, and any state (like Light Mode) is lost.
+When you click a normal link, the browser throws the page away and asks the server for a new one. For a React site
+that means everything starts over: the screen flashes, and any state (like Light Mode, or what you typed in a box) is
+lost.
 
-The browser keeps a **history pile**: one card per address you visited.
-Back and Forward move up and down the pile.
+The browser keeps a **history pile** for each tab: one card per address you visited. **Back** and **Forward** move up
+and down the pile.
 
-`history.pushState(null, '', '/about')` adds a card to the pile and changes the address bar,
-**but loads nothing and tells nobody**. The page stays exactly as it is.
-That's what we want: the address changes, then *we* decide what to show.
+`history.pushState(null, '', '/about')` adds a card to the pile and changes the address bar, **but loads nothing and
+tells nobody**. The page stays exactly as it is. That's what a router wants: the address changes, and then *your* code
+decides what to show.
 
 ![The history pile: pushState adds a card silently; Back and Forward move and fire popstate](img/lessons/L5-history.jpg)
 
-(The `null` and `''` are two old arguments almost nobody uses. Always pass them like that.)
+`pushState` takes three arguments:
+
+1. `null`: a value to store on the card. We don't need one.
+2. `''`: a title. Browsers ignore it.
+3. `'/about'`: the new address. This is the only one that matters.
+
+So always pass `null` and `''` first, exactly like that.
 
 ### 🔬 Try it
 
@@ -1469,9 +1502,9 @@ history.pushState(null, '', '/hello')
 
 1. Look at the address bar: it says `/hello`. The page didn't change at all. **pushState is silent.**
 2. Press the browser's **Back** button: the address goes back to `/`.
-3. Press **Forward**: the address is `/hello` again, and this time **the 404 page appears**.
-   Why now and not in step 1? Because the Forward button fires an event, and today's `App.tsx`
-   listens for it (that's its `syncStateFromUrl`). Lesson 6 is about exactly that.
+3. Press **Forward**: the address is `/hello` again, and this time **the 404 page appears**. Why now and not in step 1?
+   Because the Forward button *fires an event*, and today's `App.tsx` listens for it (that's its `syncStateFromUrl`).
+   Lesson 6 is about exactly that.
 
 ### Scrolling to the top
 
@@ -1482,13 +1515,19 @@ scrolled exactly where it was. To jump to the top yourself, call:
 window.scrollTo(0, 0)
 ```
 
-The two numbers are the position to scroll to, in pixels: how far from the left, and how far from the top.
-`(0, 0)` is the top-left corner. Your site turns on smooth scrolling in `index.css`
-(`scroll-behavior: smooth`), so it glides up instead of jumping.
+The two numbers are the position to scroll to, in pixels: how far from the left, and how far from the top. `(0, 0)` is
+the top-left corner. Your site turns on smooth scrolling in `index.css` (`scroll-behavior: smooth`), so it glides up
+instead of jumping.
 
 🔬 **Try it.** On your site's home page, scroll halfway down. In the console, run
-`history.pushState(null, '', '/hello')`: the address changes, but the page stays where it is.
-Then run `window.scrollTo(0, 0)`: the page glides back to the top.
+`history.pushState(null, '', '/hello')`: the address changes, but the page stays where it is. Then run
+`window.scrollTo(0, 0)`: the page glides back to the top.
+
+### ⚠️ Common mistakes
+
+- Expecting the page to change after `pushState`. It never does by itself. Something has to notice the new address
+  (Lesson 6).
+- Writing `history.pushState('/about')` with just the address. The address is the *third* argument.
 
 ---
 
@@ -1498,24 +1537,33 @@ Then run `window.scrollTo(0, 0)`: the page glides back to the top.
 
 ### 📖 The idea
 
-An **event** is the browser saying "something just happened". You can ask to be told:
+An **event** is the browser saying "something just happened": a click, a key press, the window changing size, the
+Back button. Every event has a **name**, like `'click'`, `'resize'` or `'popstate'`. You can ask to be told when one
+happens. Think of it as a **bell**: when it rings, everyone who asked to be told hears it.
 
 ```js
-window.addEventListener('popstate', myFunction);   // "call myFunction whenever popstate happens"
+window.addEventListener('popstate', myFunction);    // "call myFunction whenever popstate happens"
 window.removeEventListener('popstate', myFunction); // "stop calling it"
 ```
 
-The Back and Forward buttons fire an event called **`popstate`** on `window`.
-`pushState` fires **nothing** (Lesson 5).
+- The function you hand over is called a **listener**. You hand it over *without* `()` (Lesson 0), and the browser
+  calls it each time the bell rings.
+- To stop listening, you must hand `removeEventListener` the **same** function you gave `addEventListener`. Not one
+  that looks the same: the very same one, kept in a variable.
 
-The trick for the router: after `pushState`, **ring the bell yourself**:
+**The Back and Forward buttons ring a bell called `popstate`** on `window`. `pushState` rings **nothing** (Lesson 5).
+
+**The trick for the router:** after `pushState`, **ring the bell yourself**:
 
 ```js
 window.dispatchEvent(new PopStateEvent('popstate'));
 ```
 
-Everyone listening for `popstate` hears it, exactly as if Back had been pressed.
-So one listener handles all three cases: Back, Forward, and your own `navigate`.
+- `new PopStateEvent('popstate')` makes a `popstate` event: the same kind the Back button makes.
+- `window.dispatchEvent(...)` rings it on `window`.
+
+Everyone listening for `popstate` hears it, exactly as if Back had been pressed. So one listener handles all three
+cases: Back, Forward, and your own `navigate`.
 
 ![Back/Forward and dispatchEvent ring the popstate bell; pushState never does; listeners hear it](img/lessons/L6-events.jpg)
 
@@ -1543,20 +1591,38 @@ history.forward();
 // nothing printed by onPop any more (it stopped listening)
 ```
 
+🔎 **What just happened.**
+
+- `onPop` is a listener, kept in a constant so you can remove it later.
+- `pushState` changed the address, and nobody heard anything.
+- `dispatchEvent` rang the bell: `onPop` ran and printed the new address. Today's `App.tsx` also has a `popstate`
+  listener, so it switched to the 404 page (it doesn't know `/one`).
+- `history.back()` is the Back button, from code. It rang the bell by itself.
+- After `removeEventListener`, `onPop` was gone, so `history.forward()` printed nothing from it.
+
 ### ⚠️ Common mistakes
 
-- **Removing with a new function.** `removeEventListener('popstate', () => ...)` does nothing,
-  because that arrow is a *different* function from the one you added. Keep the function in a variable
-  (like `onPop`) and pass that same variable to both.
-- Forgetting to remove a listener. It keeps running even after the thing that added it is gone.
+- **Removing with a new function.** `removeEventListener('popstate', () => ...)` does nothing, because that arrow is a
+  *different* function from the one you added. Keep the function in a variable (like `onPop`) and pass that same
+  variable to both.
+- **Forgetting to remove a listener.** It keeps running even after the thing that added it is gone.
+- **A typo in the event name.** `'popState'` is a different name from `'popstate'`, and nothing ever rings it. No error
+  is shown; the listener just never runs.
 
 ---
 
 ## 🔧 Build-along 1: How React runs your component
 
-🎯 **After this you can:** say, line by line, when a component's code runs: when it first appears, after a click,
-and when it disappears. You'll also know the one thing you must never write in a component's body.
-📋 **You need:** the playground page (Setup above), and Lesson 6.
+🎯 **After this you can:** say, line by line, when a component's code runs: when it first appears, after a click, and
+when it disappears. You'll also know the one thing you must never write in a component's body.
+📋 **You need:** the playground page (Setup above), Lesson 0, and Lesson 6.
+
+Some words first:
+
+- A **component** is a function that gives back JSX (Lesson 0, Part C).
+- A **render** is one call of that function. React calls it to find out what to draw.
+- **State** is a value React remembers for a component between renders. You get it from `useState`.
+- An **effect** is code you ask React to run *after* it has drawn, with `useEffect`.
 
 ![How React runs your component: call your function, draw, run effects; later an event calls setX and your function runs again](img/lessons/BA1-run-order.jpg)
 
@@ -1591,7 +1657,20 @@ export function RunOrderDemo() {
 }
 ```
 
-At the top of `Playground.tsx`, add `import { RunOrderDemo } from './RunOrderDemo';`. Then put `<RunOrderDemo />`
+🔎 **Line by line.**
+
+- `const [count, setCount] = useState(0);` gives back two things (list destructuring, Lesson 0): the current value,
+  `count`, and a function to change it, `setCount`. The names are up to you; `x` and `setX` is the habit.
+- `console.log('render: ...')` sits directly in the body, so it runs on every render.
+- `useEffect(() => { ... }, [])` takes two things: a function to run after drawing, and a list. The empty list `[]`
+  means "only after the first render".
+- `return () => console.log('cleanup: ...')` inside the effect hands React a second function, the **cleanup**, for
+  React to run when the component is removed.
+- `handleClick` is a function kept in a constant. It's handed to the button with `onClick={handleClick}`, so it runs on
+  each click.
+- `setCount(count + 1)` doesn't change `count` on the spot. It asks React to render again with the new value.
+
+🧩 At the top of `Playground.tsx`, add `import { RunOrderDemo } from './RunOrderDemo';`. Then put `<RunOrderDemo />`
 where the comment says "the demo goes here".
 
 ▶ **What you see.** When the page loads:
@@ -1620,8 +1699,8 @@ effect: runs once, after the first render
 
 🔎 **What just happened.** Follow along with the picture:
 
-- **A component is just a function.** React calls it to find out what to draw; that call is a **render**.
-  Every line in the body runs on every render.
+- **A component is just a function.** React calls it to find out what to draw; that call is a **render**. Every line
+  in the body runs on every render.
 - **`useState(0)` is not "set count to 0".** The `0` is only the *starting* value. React keeps the value between
   renders and hands back the newest one each time.
 - **The effect ran once.** It ran after the first draw, and not on the clicks, because of the empty `[]`.
@@ -1630,9 +1709,20 @@ effect: runs once, after the first render
 - **Hiding the demo removed the component**, so React ran the function the effect *returned*: the cleanup.
 - **Showing it again made a brand-new component.** The count is back to 0, and the effect ran again.
 
+**The list at the end of `useEffect`** decides when the effect runs:
+
+| You write | The effect runs |
+| --- | --- |
+| `useEffect(fn)` (no list) | after **every** render |
+| `useEffect(fn, [])` | once, after the **first** render |
+| `useEffect(fn, [x])` | after the first render, and again **whenever `x` changed** (Build-along 4) |
+
+Before each new run, and when the component is removed, React runs the cleanup from the previous run (if there is
+one).
+
 ### Stage 2 · The one rule: never change state in the body
 
-📁 Add this to the same file:
+📁 Add this to the same file, `RunOrderDemo.tsx`:
 
 ```tsx
 export function BrokenDemo() {
@@ -1642,7 +1732,8 @@ export function BrokenDemo() {
 }
 ```
 
-In `Playground.tsx`, import `BrokenDemo` and show it instead of `<RunOrderDemo />`.
+🧩 In `Playground.tsx`, change the import to `import { BrokenDemo, RunOrderDemo } from './RunOrderDemo';`, and show
+`<BrokenDemo />` instead of `<RunOrderDemo />`.
 
 ▶ **What you see.** The page goes blank, and the console says:
 
@@ -1684,8 +1775,8 @@ function MyComponent() {
 
 ### 🏋 Practice
 
-**Easy · fix it.** This component prints `cleanup` and `effect` again on every click. It should print `effect` only once.
-Find what's missing, and fix it.
+**Easy · fix it.** This component prints `cleanup` and `effect` again on every click. It should print `effect` only
+once. Find what's missing, and fix it.
 
 ```tsx
 export function Chatty() {
@@ -1702,9 +1793,9 @@ export function Chatty() {
 <details>
 <summary>Answer</summary>
 
-The `useEffect` has no second argument. Without it, the effect runs after *every* render, and React runs the
-previous cleanup first each time. Add `[]` as the second argument (`}, []);`). After the fix, a click prints only
-`render: ...`.
+The `useEffect` has no second argument. Without it, the effect runs after *every* render, and React runs the previous
+cleanup first each time (see the table in Stage 1). Add `[]` as the second argument (`}, []);`). After the fix, a click
+prints only `render: ...`.
 
 </details>
 
@@ -1713,7 +1804,8 @@ previous cleanup first each time. Add `[]` as the second argument (`}, []);`). A
 - a second button, **−1**, that lowers the count;
 - a line under the buttons that says, for example, `3 is odd` or `4 is even`.
 
-Work out "even" or "odd" from `count` in the body. Don't store it in a second state. Hint: `count % 2 === 0` is `true` for even numbers.
+Work out "even" or "odd" from `count` in the body. Don't store it in a second state. Hint: `count % 2 === 0` is `true`
+for even numbers (Lesson 0).
 
 <details>
 <summary>Answer</summary>
@@ -1755,9 +1847,9 @@ export function PlusTwo() {
 <details>
 <summary>Answer</summary>
 
-During one click, `n` is the value from the render the button belongs to, say `0`. Both lines ask React for
-"0 + 1", so the result is 1. To build on the newest value, pass `setN` a *function*: `setN((current) => current + 1)`.
-React runs those functions one after the other, 0 → 1 → 2, so writing that line twice adds 2.
+During one click, `n` is the value from the render the button belongs to, say `0`. Both lines ask React for "0 + 1",
+so the result is 1. To build on the newest value, pass `setN` a *function*: `setN((current) => current + 1)`. React
+runs those functions one after the other, 0 → 1 → 2, so writing that line twice adds 2.
 
 </details>
 
