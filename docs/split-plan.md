@@ -761,7 +761,7 @@ export function usePath(): string {
 }
 
 // Go to a new path without reloading the page.
-export function navigate(to: string) {
+export function navigate(to: string): void {
   window.history.pushState(null, '', to);
   // pushState is silent, so announce the change the same way the Back button does.
   window.dispatchEvent(new PopStateEvent('popstate'));

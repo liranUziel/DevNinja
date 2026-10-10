@@ -233,6 +233,14 @@ This matters in several places:
 
 Writing `onBack={navigate('/blog')}` would call `navigate` immediately, while the page is still drawing.
 
+**`===` (equal) and `!==` (not equal).** `!==` is the opposite of `===`:
+
+```js
+2 === 2      // true
+2 !== 2      // false
+1 !== 0      // true   (1 is not equal to 0)
+```
+
 **The `? :` choice (ternary).** `condition ? valueIfTrue : valueIfFalse`, an `if` that gives back a value:
 
 ```js
@@ -256,6 +264,7 @@ Boolean(undefined)   // false
 true && 'yes'            // 'yes'      (both must be true)
 false && 'yes'           // false
 undefined || 'default'   // 'default'  (either one; it gives back the first truthy value)
+false || false || true   // true       (with several, one true one is enough)
 ```
 
 So `section === 'blog' && id` is only truthy when the section is `'blog'` *and* there is an `id`.
@@ -276,6 +285,20 @@ let onClick;          // undefined: nobody gave us a function
 onClick?.()           // undefined, and nothing happens
 onClick()             // TypeError: onClick is not a function
 ```
+
+**`return;` part-way through (leave early).** `return` ends a function straight away, even in the middle. The
+lines below it don't run:
+
+```js
+function greet(name) {
+  if (!name) return;           // no name? leave now
+  console.log('hello', name);  // only reached when there is a name
+}
+greet('Sam')   // prints: hello Sam
+greet('')      // prints nothing
+```
+
+(After each call the console also shows `undefined`. That's what the function gave back: nothing.)
 
 **Destructuring.** Take values out of a list, or out of an object, by name:
 
@@ -1195,6 +1218,25 @@ export function LoggingLink({ href, children }: LoggingLinkProps) {
 }
 ```
 
+### 🔎 The example, line by line
+
+- **`e` is the click itself.** When someone clicks, React calls your click function and hands it one argument: an
+  **event object** that describes the click. It's named `e` by habit; any name works. It holds facts about the click,
+  like `e.button` (which mouse button) and `e.ctrlKey` (was Ctrl held?), and functions that act on the click, like
+  `e.preventDefault()`.
+- **`e: MouseEvent<HTMLAnchorElement>`** gives `e` its type: a mouse event that happened on an `<a>`.
+  `HTMLAnchorElement` is the browser's name for an `<a>` element (a `<button>` is `HTMLButtonElement`). `MouseEvent`
+  comes from the `import type` line at the top. Leave it out of that import, and `npm run typecheck` says
+  `Type 'MouseEvent' is not generic.` That's because the browser has its own type with the same name, and that one
+  doesn't take `<...>`.
+- **The `if` line** says: if the button is not the left one (`e.button !== 0`), *or* Ctrl is held, *or* Cmd is held,
+  *or* Shift, *or* Alt, then `return;`, which leaves `handleClick` straight away. The two lines below it don't run, so
+  the browser does its normal thing. (`!==`, `||` and `return;` are all in Lesson 0, Part A.)
+- **`e.preventDefault()`** is only reached on a plain left click. From here on, the browser won't load the `href`
+  page: the click is yours.
+- **`onClick={handleClick}`** hands the function to the `<a>`, with no `()` (Lesson 0, "Handing over a function vs
+  calling it"). React calls it on every click of that `<a>`, and passes the event object in as `e`.
+
 Your `Link` is the same idea, except it calls `navigate(to)` instead of `console.log`,
 and passes `className` on to the `<a>` so it can be styled.
 
@@ -1239,6 +1281,11 @@ export function ClickTravels() {
 ```
 
 Show `<ClickTravels />` in the playground (import it from `./ClickTravels`).
+
+**Why `(e) =>` with no type here?** The function is written right inside `onClick={...}`, so TypeScript can see where
+it goes and works out `e`'s type by itself. A function made separately, in a constant like `LoggingLink`'s
+`handleClick`, needs the type written out. Without it, `npm run typecheck` says
+`Parameter 'e' implicitly has an 'any' type.`
 
 ▶ **What you see.**
 
@@ -1761,120 +1808,335 @@ export function useCount(): number {
 
 ## 📝 Homework C1: The router
 
-**Goal:** write three exports that let the site change pages without the browser reloading:
+**Goal:** write three exports in `src/router.tsx` that let the site change pages without the browser reloading:
 
-- a **hook** that tells any component what the current address is,
-- a **function** that goes to a new address,
-- a **link component** that uses that function.
+- `usePath()`, a **hook** that tells any component what the current address is;
+- `navigate(to)`, a **function** that goes to a new address;
+- `<Link>`, a **link component** that calls `navigate` when it's clicked.
 
-📁 **File:** [src/router.tsx](../src/router.tsx) (you've already created it; it's empty)
-📚 **You'll need:** Lessons 4 to 8, and 🔧 Build-alongs 1 and 2
+📁 **Files:** [src/router.tsx](../src/router.tsx) for the three exports, and [src/App.tsx](../src/App.tsx) for a small
+test box that you delete again at the end
+📚 **You'll need:** Lesson 0, Lessons 4 to 8, and 🔧 Build-alongs 1 and 2
 
-This is how the three pieces you're about to write pass a click along:
+This is how the three pieces pass a click along:
 
 ![A click goes: Link, then navigate, then the popstate event, then usePath, then React re-draws, then App shows the page](img/lessons/HW-router-flow.jpg)
 
-### Task 1 · `usePath()`
+**How to work.** Do the tasks in order. Each one ends with a ✅ **Check**: do exactly what it says, and only go on
+when you see what it describes. Task 1 makes a small box in the corner of your site, and each later task adds
+something to it:
 
-🧰 **Uses:** `window.location.pathname` (Lesson 4); `useState`, `useEffect` with `[]` and a cleanup (Build-along 1, Lesson 7); `addEventListener` / `removeEventListener` with the same function (Lesson 6); the whole shape (Build-along 2, `useCount`); the return type `: string` (Lesson 0, Part B).
+![The test box after each task: "router test", then "/", then "/ navigate", then "/ navigate go"](img/lessons/C1-test-box.jpg)
 
-Write and export a custom hook named `usePath`. It takes nothing and returns the path part of the current
-address as a `string`, like `'/blog/my-post'` (Lesson 4 shows where to read it from). The hook keeps the path
-in a `useState` whose starting value is the browser's current path. It also listens for the `'popstate'` event
-on `window`. Every time that event fires, it puts the browser's current path into the state, so the component
-that called `usePath` re-renders with the new value. Set the listener up inside a `useEffect` that runs only once.
-That `useEffect` must return a cleanup function that removes the *same* listener (Lesson 6, "Common mistakes").
-Build-along 2's `useCount` is exactly this hook for a different value and a different event: use it as your
-model (the table "From the counter to the router" lines them up). Import `useState` and `useEffect` from `'react'` at the top of the file.
+**Already started `router.tsx`?** Keep what you have, but still go through every task in order. Compare your code
+with each task's text and fix anything that's different. The ✅ Checks show you what still needs work.
 
-**Example:**
+### 🔎 The reload test
+
+Several checks ask whether the page reloaded. The screen can look the same either way, so test it like this:
+
+1. Before you click, type `window.stillHere = true` in the browser console and press Enter.
+2. Do the click the check asks for.
+3. Type `window.stillHere` and press Enter.
+
+- `true` means the page did **not** reload: the value you put on `window` is still there.
+- `undefined` means the page **reloaded**: a page load starts with a brand-new `window`, so the value is gone.
+
+### Task 1 · A test box in the corner
+
+🧰 **Uses:** a component with no props that returns JSX, like `RunOrderDemo` (Build-along 1), shown with
+`<RouterTest />`.
+
+**Write it.** Go to the very end of `App.tsx`, below the `}` that closes the `App` function. Write a new function
+component named `RouterTest`. It takes no props, and it returns one `<div>` with the text `router test` inside. Give
+that `<div>` this `className`:
+
+```text
+fixed bottom-2 right-2 z-50 flex gap-2 border border-line bg-surface px-2 py-1 font-mono text-xs
+```
+
+What the classes do:
+
+- `fixed bottom-2 right-2` pins the box to the bottom-right corner of the window, even when you scroll.
+- `z-50` keeps it on top of the rest of the page.
+- `flex gap-2` puts the things inside it in a row, with a small gap between them.
+- `border border-line bg-surface px-2 py-1` gives it a border, a background and a little space inside, so it's easy
+  to read.
+- `font-mono text-xs` makes the text small and code-style.
+
+Don't `export` it: nothing outside `App.tsx` uses it.
+
+**Show it.** Search `App.tsx` for the comment `{/* Clean Classic Editorial Footer */}` (around line 1147). Add a new
+line just **above** it, with the same indentation, and write `<RouterTest />` on it.
+
+✅ **Check:**
+
+- A small box with the text `router test` sits in the bottom-right corner of your site.
+- Scroll down the page: the box stays in the corner.
+
+### Task 2 · `usePath()`
+
+🧰 **Uses:** `window.location.pathname` (Lesson 4); `useState`, and `useEffect` with `[]` and a cleanup
+(Build-along 1, Lesson 7); `addEventListener` and `removeEventListener` with the same function (Lesson 6); the whole
+shape (Build-along 2: `useCount`, and the "Recipe"); the return type `: string` (Lesson 0, Part B).
+
+**Write it.** In `router.tsx`:
+
+1. On the first line, import `useEffect` and `useState` from `'react'`.
+2. Write and export a function named `usePath`. It takes nothing, and its return type is `string`.
+3. Its first line is a `useState`. Name the pair `path` and `setPath`. The starting value is
+   `window.location.pathname`: the path in the address bar right now.
+4. Next comes a `useEffect` with an empty dependency list, `[]`, so it runs once, after the first render. Inside it,
+   write these three things, in this order:
+   - a constant named `update`: an arrow function with no parameters that calls `setPath` with
+     `window.location.pathname`;
+   - a call to `window.addEventListener` with `'popstate'` and `update`, so `update` runs every time the `popstate`
+     bell rings;
+   - a `return` of the cleanup function: an arrow function that calls `window.removeEventListener` with
+     `'popstate'` and the same `update`.
+5. The last line of `usePath` returns `path`.
+
+Don't call `setPath` anywhere else. This is Build-along 2's `useCount`, with `window.location.pathname` instead of
+`count`, and `'popstate'` instead of `'countchange'`.
+
+**Use it.** In `App.tsx`:
+
+1. Below the line that imports from `'./data/content'` (line 36), add `import { usePath } from './router';`
+2. In `RouterTest`, above the `return`, add `const path = usePath();`
+3. Inside the `<div>`, replace the text `router test` with `{path}`. The curly braces put the *value* of the variable
+   `path` on the screen, like `/`. Without them, you'd see the word "path".
+
+✅ **Check:**
+
+- On the home page, the box shows `/`.
+- In the browser console, run `history.pushState(null, '', '/test')`. The address bar now says `/test`, but the box
+  still shows `/`, and the page doesn't change. `pushState` rings no bell (Lesson 5).
+- Now run `window.dispatchEvent(new PopStateEvent('popstate'))`. That rings the bell, and the box changes to `/test`.
+  The old `App` heard the bell too, so the site switches to its 404 page.
+- Press the browser's **Back** button. The box shows `/` again, and the home page is back. The browser rings
+  `popstate` by itself on Back (Lesson 6).
+- Click **Blog** in the site's top menu. The Blog page opens and the address becomes `/blogs`, but **the box still
+  shows `/`**. That's expected for now: the old menu calls `pushState` without ringing the bell. Homework C2 replaces
+  it with your `Link`.
+- `npm run typecheck` shows no errors.
+
+### Task 3 · `navigate(to)`
+
+🧰 **Uses:** `history.pushState` and `window.scrollTo(0, 0)` (Lesson 5, with "Scrolling to the top");
+`dispatchEvent` with `new PopStateEvent('popstate')` (Lesson 6); the parameter type `to: string` and the return type
+`: void` (Lesson 0, Part B); `onClick={() => navigate('/about')}` (Lesson 0, "Handing over a function vs calling it").
+
+**Write it.** In `router.tsx`, below `usePath`, write and export a function named `navigate`. It has one parameter,
+`to`, of type `string`: the address to go to, like `'/about'`. Its return type is `void`. Its body is three calls, in
+this order:
+
+1. Call `window.history.pushState` with three arguments: `null`, `''` and `to`. This changes the address bar to `to`
+   without loading anything (Lesson 5).
+2. Call `window.dispatchEvent` with `new PopStateEvent('popstate')`. This rings the bell, so every `usePath` hears
+   about the new address. It's the second line you ran in the console in Task 2.
+3. Call `window.scrollTo` with `0` and `0`, so the new page starts at the top (Lesson 5, "Scrolling to the top").
+
+This is Build-along 2's `increment`: change the value, then ring the bell.
+
+**Use it.** In `App.tsx`:
+
+1. Change the router import to `import { navigate, usePath } from './router';`
+2. In `RouterTest`'s `<div>`, after `{path}`, add this button:
+
+   ```tsx
+   <button className="underline" onClick={() => navigate('/about')}>navigate</button>
+   ```
+
+   The arrow function makes the click call `navigate` later. `onClick={navigate('/about')}` would call it straight
+   away, while the box is being drawn (Lesson 0).
+
+✅ **Check:**
+
+- The box shows `/` and an underlined **navigate**.
+- Scroll halfway down the home page. Then do the reload test: run `window.stillHere = true`, click **navigate**, and
+  run `window.stillHere`. You should see all of this:
+  - the address bar and the box both show `/about`;
+  - the About page is showing, from its top;
+  - `window.stillHere` is `true`, so nothing reloaded.
+- Press **Back**: the box shows `/`, and the home page is back.
+- `npm run typecheck` shows no errors.
+
+The old `App` is still the one that picks the page: it switched to About because it heard your bell. In Homework C2,
+`App` uses your `usePath` instead.
+
+### Task 4 · `<Link>`
+
+`Link` is a component that works like a normal link, `<a href>`, except that a plain click switches pages with
+`navigate`, with no reload. You'll build it in four small steps. After each step, you try the **go** link in the test
+box. This is what a click on it does after each step:
+
+| After step | A plain click on **go** | Ctrl+click on **go** |
+| --- | --- | --- |
+| 4.1 · A plain link | opens `/about`, but **reloads** the whole site ❌ | opens `/about` in a new tab ✓ |
+| 4.2 · Switch pages without reloading | opens `/about` with no reload ✓ | switches *this* tab, no new tab ❌ |
+| 4.3 · Leave the other clicks to the browser | opens `/about` with no reload ✓ | opens `/about` in a new tab ✓ |
+| 4.4 · An extra `onClick` | runs the extra code, then opens `/about` with no reload ✓ | runs the extra code, then opens a new tab ✓ |
+
+On a Mac, Ctrl+click is Cmd+click.
+
+#### Step 4.1 · A plain link
+
+🧰 **Uses:** `import type` (Lesson 1); an `interface` with an optional `?` field, `ReactNode`, and typed,
+destructured props (Lesson 0, Part B, the `Box` example).
+
+**Write it.** In `router.tsx`:
+
+1. Under the first import line, add a second import, for types: `import type { ReactNode } from 'react';`. Plain
+   `import` is for things your code runs, like `useState`. `import type` is for types, which only TypeScript reads
+   (Lesson 1).
+2. Below `navigate`, write an interface named `LinkProps` with three fields:
+   - `to`: a `string`, the address the link goes to;
+   - `className`: an **optional** `string`, the Tailwind classes for the link;
+   - `children`: a `ReactNode`, whatever is written between `<Link>` and `</Link>`.
+
+   Don't export it: only `Link` uses it.
+3. Below the interface, write and export a function component named `Link`. Its one parameter is the props object:
+   destructure `to`, `className` and `children` from it, and give it the type `LinkProps`, the same way `Box` does in
+   Lesson 0.
+4. `Link` returns an `<a>` element:
+   - its `href` is `{to}`;
+   - its `className` is `{className}`;
+   - between `<a>` and `</a>` goes `{children}`.
+
+`href={to}`, in curly braces, sets `href` to the *value* of the variable `to`, like `/about`. `href="to"`, in quotes,
+would set it to the word "to". When nobody passes a `className`, it's `undefined`, and React leaves the class
+attribute off the `<a>`.
+
+**Try it.** In `App.tsx`, change the router import to `import { Link, navigate, usePath } from './router';`. In
+`RouterTest`'s `<div>`, after the button, add:
 
 ```tsx
-function WhereAmI() {
-  const path = usePath();
-  return <p>{path}</p>;
-}
-// On the About page this shows "/about".
-// After you press the browser's Back button, it shows the previous page's path on its own.
+<Link to="/about" className="underline">go</Link>
 ```
 
-### Task 2 · `navigate(to)`
+✅ **Check.** It's still a normal link, so a reload is expected:
 
-🧰 **Uses:** `history.pushState` and `window.scrollTo(0, 0)` (Lesson 5, including "Scrolling to the top"); `dispatchEvent` with `new PopStateEvent('popstate')` (Lesson 6); the return type `: void` (Lesson 0, Part B).
+- The box shows `/`, **navigate**, and an underlined **go**. The underline means your `className` reached the `<a>`.
+- Do the reload test with a plain click on **go**. The About page appears, but `window.stillHere` is `undefined`: the
+  browser **reloaded** the whole site, as it does for any normal link. Step 4.2 fixes that.
+- Go back to the home page and Ctrl+click **go**. `/about` opens in a new tab, and this tab stays on the home page.
+- `npm run typecheck` shows no errors.
 
-Write and export a function named `navigate`. It takes one `string`, `to`, the address to go to (like `'/about'`),
-and returns nothing (`void`). It does three things, in this order:
+#### Step 4.2 · Switch pages without reloading
 
-1. It changes the address in the address bar to `to` without loading a page, using `history.pushState` (Lesson 5).
-2. It fires a `'popstate'` event on `window` itself, so every `usePath` in the site hears about the change.
-   Lesson 6 shows how to fire it with `dispatchEvent`. Build-along 2's `increment` does the same: change the value, then ring the bell.
-3. It scrolls the window back to the top.
+🧰 **Uses:** the event object `e`, its type `MouseEvent<HTMLAnchorElement>`, and `e.preventDefault()` (Lesson 8,
+"The example, line by line"); an arrow function in a constant (Lesson 0, Part A); `onClick={handleClick}` with no
+`()` (Lesson 0, "Handing over a function vs calling it").
 
-**Example:**
+**Write it.** In `router.tsx`:
 
-```ts
-navigate('/about');
-// The address bar now shows /about, and nothing reloaded.
-// Every usePath() now returns '/about'.
-// The page is scrolled to the top.
-```
+1. Add `MouseEvent` to the type import, so it reads `import type { MouseEvent, ReactNode } from 'react';`.
+2. Inside `Link`, above its `return`, make a constant named `handleClick`: an arrow function with one parameter, `e`,
+   of type `MouseEvent<HTMLAnchorElement>`. Its body is two calls, in this order:
+   - call `e.preventDefault()`, so the browser doesn't load the `href` page;
+   - call `navigate(to)`, which changes the address and rings the bell instead.
+3. On the `<a>`, add `onClick={handleClick}`. Don't put `()` after `handleClick`: React calls it for you, on every
+   click.
 
-### Task 3 · `<Link>`
+If you skip step 1, `npm run typecheck` says `Type 'MouseEvent' is not generic.` (Lesson 8 explains why.)
 
-🧰 **Uses:** an `interface` with optional `?` fields, the function type `() => void`, `ReactNode`, and typed, destructured props (Lesson 0, Part B); `MouseEvent<HTMLAnchorElement>`, `e.button` and the key checks, and `e.preventDefault()` (Lesson 8); `onClick?.()` (Lesson 0, Part A; Build-along 2, Stage 4).
+✅ **Check:**
 
-Write and export a component named `Link`. It looks and acts like a normal link, but it switches pages with
-`navigate` instead of making the browser reload. First write an interface `LinkProps` for its four props:
+- Do the reload test with a plain click on **go**. The box and the address bar show `/about`, the About page shows,
+  and `window.stillHere` is `true`. No reload!
+- Go back to the home page and Ctrl+click **go**. **No new tab opens.** This tab switches to `/about` instead. That's
+  the bug step 4.3 fixes: `handleClick` runs on *every* click, Ctrl+click too, and its `preventDefault()` cancelled
+  the new tab.
+- `npm run typecheck` shows no errors.
 
-- `to`: the address, a `string`.
-- `className`: an optional `string`.
-- `children`: what's shown inside the link, of type `ReactNode`.
-- `onClick`: an optional function that takes nothing and returns nothing.
+#### Step 4.3 · Leave the other clicks to the browser
 
-**What it renders.** `Link` renders a real `<a>` element with `href` set to `to`, the given `className`, and the
-children inside.
+🧰 **Uses:** `e.button`, `e.ctrlKey`, `e.metaKey`, `e.shiftKey` and `e.altKey` (Lesson 8); `!==`, `||`, and leaving
+early with `return;` (Lesson 0, Part A).
 
-**What a click does.** First, it calls `onClick` if one was given. Then:
+**Write it.** In `handleClick`, add one new line **above** `e.preventDefault()`. It's an `if`. Its condition is
+these five checks, joined with `||`, and its action is `return;`:
 
-- On a **plain left click** (the left mouse button, with Ctrl, Cmd, Shift and Alt all *not* held), it stops the
-  browser's normal page load and calls `navigate(to)`.
-- On **any other click** (middle button, Ctrl+click and so on), it does nothing more, so the browser opens a new
-  tab or window as usual.
+- `e.button !== 0`: a mouse button other than the left one;
+- `e.ctrlKey`: Ctrl is held;
+- `e.metaKey`: Cmd is held (on a Mac);
+- `e.shiftKey`: Shift is held;
+- `e.altKey`: Alt is held.
 
-Lesson 8's `LoggingLink` handles clicks in exactly this way, and Build-along 2's `IncrementButton` shows the `onClick?.()` part. Import the types `MouseEvent` and `ReactNode` from
-`'react'`. `MouseEvent<HTMLAnchorElement>` is the type of the click event on an `<a>`.
+So if *any* of them is true, `handleClick` stops right there. `preventDefault()` never runs, and the browser does
+its normal thing, like opening a new tab. It's the same line as in Lesson 8's `LoggingLink`.
 
-**Example:**
+✅ **Check:**
+
+- Ctrl+click **go** on the home page. `/about` opens in a new tab again, and this tab stays on the home page.
+- A plain click on **go** still opens `/about` with no reload (the reload test gives `true`).
+- `npm run typecheck` shows no errors.
+
+#### Step 4.4 · An extra `onClick`, for whoever uses the link
+
+🧰 **Uses:** an optional field and the function type `() => void` (Lesson 0, Part B); `onClick?.()` (Lesson 0,
+Part A; Build-along 2, Stage 4, `IncrementButton`).
+
+The code that *uses* a `Link` sometimes needs to run something of its own when it's clicked. In split-plan step E2,
+the phone menu passes a function that closes the menu. So `Link` gets one more prop, and it's optional.
+
+**Write it.** In `router.tsx`:
+
+1. In `LinkProps`, add a fourth field: `onClick`, **optional**, of type `() => void` (a function that takes nothing
+   and gives back nothing).
+2. In `Link`'s parameter, add `onClick` to the names you destructure: `{ to, className, children, onClick }`.
+3. Make `onClick?.()` the **first** line of `handleClick`, above the `if`. The `?.` calls it only if one was passed
+   (Lesson 0). It goes above the `if` because the `if`'s `return;` would skip it on a Ctrl+click, and the extra code
+   must run on every click.
+
+⚠️ **Now two different things are called `onClick`.** Don't mix them up:
+
+- **The prop `onClick`** is the function someone hands to your `Link`, as in `<Link to="/" onClick={closeMenu}>`.
+  Inside `Link` it's the variable `onClick`, and you call it with `onClick?.()`.
+- **The `onClick` attribute on the `<a>`** tells React what to run when the `<a>` is clicked. It stays
+  `onClick={handleClick}`. If you change it to `onClick={onClick}`, `handleClick` never runs, and every click reloads
+  the page again.
+
+`IncrementButton` in Build-along 2, Stage 4 is built the same way: its `onClick` prop is called inside its
+`handleClick`, and the `<button>` gets `onClick={handleClick}`.
+
+**Try it.** In `RouterTest`, give the link an `onClick` too:
 
 ```tsx
-<Link to="/blog" className="hover:underline">Blog</Link>
-<Link to="/about" onClick={() => console.log('menu closed')}>About</Link>
+<Link to="/about" className="underline" onClick={() => console.log('extra click code ran')}>
+  go
+</Link>
 ```
 
-- Clicking **Blog** switches to `/blog` without a reload.
-- Ctrl+clicking **Blog** opens `/blog` in a new tab.
-- Clicking **About** prints `menu closed` in the console, then switches to `/about`.
+✅ **Check:**
 
-### Task 4 · Test your router
+- A plain click on **go**: the console shows `extra click code ran`, and the page switches to `/about` with no reload.
+- Back on the home page, Ctrl+click **go**: the console shows `extra click code ran` again, and `/about` opens in a
+  new tab.
+- `npm run typecheck` shows no errors.
 
-🧰 **Uses:** a small component that calls a hook at its top (Build-along 1, Lesson 7).
+### Task 5 · Clean up
 
-At the bottom of `App.tsx`, write a temporary component named `RouterTest`. It shows the result of `usePath()`,
-and next to it a `<Link>` to `/about` with the text `go`. Give its outer `<div>` the classes
-`fixed bottom-2 right-2 z-50 font-mono text-xs` so it sits in the bottom-right corner. Import `usePath` and `Link`
-into `App.tsx`. Then render `<RouterTest />` just before the footer: search `App.tsx` for the comment `{/* Clean Classic Editorial Footer */}`
-and put `<RouterTest />` on the line above it. Check:
+🧰 **Uses:** nothing new.
 
-- It shows `/` on the home page.
-- Type `console.log('still here')` in the browser console, then click **go**. The address and the text both change
-  to `/about`, the page switches to About, and your console message is still there. (A real reload would clear it.)
-- Press the browser's **Back** button: the text shows `/` again.
-- Ctrl+click **go**: `/about` opens in a new tab.
-- `npm run typecheck` is clean.
+In `App.tsx`:
 
-When everything passes, delete `RouterTest` and `<RouterTest />`.
+1. Delete the whole `RouterTest` function at the end of the file.
+2. Delete the `<RouterTest />` line above the footer comment.
+3. Delete the line `import { Link, navigate, usePath } from './router';`. Nothing in `App.tsx` uses them yet.
+   Homework C2 adds the import back.
 
-🔍 Then compare with the box at the end of **C1** in split-plan.md.
+`router.tsx` stays as it is.
+
+### ✅ Done when
+
+- `router.tsx` exports exactly three things: `usePath`, `navigate` and `Link`.
+- Every ✅ Check above passed.
+- `App.tsx` is back to how it was before Task 1: `git diff src/App.tsx` prints nothing. (If it shows a leftover empty
+  line, delete that line too.)
+- `npm run typecheck` shows no errors.
+
+🔍 Then compare your `router.tsx` with the box at the end of **C1** in split-plan.md.
 
 ---
 
@@ -2310,8 +2572,8 @@ In `BlogDetailView.tsx`, line 59 shows the post's address above the title. Make 
 
 - `npm run typecheck` is clean.
 - Every link works: the logo, the four menu links, project cards, blog rows, **Full Portfolio**, **All Articles**,
-  the footer links, and Previous/Next on a post. Each opens the right page with no reload. Use the console trick
-  from C1 Task 4 to be sure.
+  the footer links, and Previous/Next on a post. Each opens the right page with no reload. Use the reload test
+  from Homework C1 to be sure.
 - The menu underlines the current section, also on a project page and on a blog post.
 - Refreshing the browser on `/blog/zero-allocation-state-machines` opens that post.
 - `/blog/nope`, `/projects/nope` and `/whatever` all show the 404 page.
