@@ -2713,6 +2713,30 @@ line just **above** it, with the same indentation, and write `<RouterTest />` on
 - A small box with the text `router test` sits in the bottom-right corner of your site.
 - Scroll down the page: the box stays in the corner.
 
+<details>
+<summary>💡 Solution</summary>
+
+At the very end of `App.tsx`, after the `}` that closes `App`:
+
+```tsx
+function RouterTest() {
+  return (
+    <div className="fixed bottom-2 right-2 z-50 flex gap-2 border border-line bg-surface px-2 py-1 font-mono text-xs">
+      router test
+    </div>
+  );
+}
+```
+
+And above the footer comment:
+
+```tsx
+      <RouterTest />
+      {/* Clean Classic Editorial Footer */}
+```
+
+</details>
+
 ### Task 2 · `usePath()`
 
 🧰 **Uses:** `window.location.pathname` (Lesson 4); `useState`, and `useEffect` with `[]` and a cleanup
@@ -2759,6 +2783,53 @@ Don't call `setPath` anywhere else. This is Build-along 2's `useCount`, with `wi
   it with your `Link`.
 - `npm run typecheck` shows no errors.
 
+<details>
+<summary>💡 Solution</summary>
+
+`src/router.tsx` so far:
+
+```tsx
+import { useEffect, useState } from 'react';
+
+export function usePath(): string {
+  const [path, setPath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const update = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', update);
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+
+  return path;
+}
+```
+
+In `App.tsx`, the new import (below the `'./data/content'` import):
+
+```tsx
+import { usePath } from './router';
+```
+
+And `RouterTest`:
+
+```tsx
+function RouterTest() {
+  const path = usePath();
+  return (
+    <div className="fixed bottom-2 right-2 z-50 flex gap-2 border border-line bg-surface px-2 py-1 font-mono text-xs">
+      {path}
+    </div>
+  );
+}
+```
+
+- `useState(window.location.pathname)` starts the state with the address as it is right now.
+- `update` reads the address again and puts it into the state. It only runs when the `popstate` bell rings, so
+  calling `setPath` there is allowed.
+- The cleanup removes the same `update`, so a component that goes away leaves no listener behind.
+
+</details>
+
 ### Task 3 · `navigate(to)`
 
 🧰 **Uses:** `history.pushState` and `window.scrollTo(0, 0)` (Lesson 5, with "Scrolling to the top");
@@ -2802,6 +2873,40 @@ This is Build-along 2's `increment`: change the value, then ring the bell.
 
 The old `App` is still the one that picks the page: it switched to About because it heard your bell. In Homework C2,
 `App` uses your `usePath` instead.
+
+<details>
+<summary>💡 Solution</summary>
+
+Below `usePath` in `router.tsx`:
+
+```tsx
+export function navigate(to: string): void {
+  window.history.pushState(null, '', to);
+  // pushState doesn't announce anything, so ring the bell ourselves.
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.scrollTo(0, 0);
+}
+```
+
+In `App.tsx`:
+
+```tsx
+import { navigate, usePath } from './router';
+```
+
+```tsx
+function RouterTest() {
+  const path = usePath();
+  return (
+    <div className="fixed bottom-2 right-2 z-50 flex gap-2 border border-line bg-surface px-2 py-1 font-mono text-xs">
+      {path}
+      <button className="underline" onClick={() => navigate('/about')}>navigate</button>
+    </div>
+  );
+}
+```
+
+</details>
 
 ### Task 4 · `<Link>`
 
@@ -2861,6 +2966,45 @@ attribute off the `<a>`.
 - Go back to the home page and Ctrl+click **go**. `/about` opens in a new tab, and this tab stays on the home page.
 - `npm run typecheck` shows no errors.
 
+<details>
+<summary>💡 Solution</summary>
+
+The top of `router.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+```
+
+Below `navigate`:
+
+```tsx
+interface LinkProps {
+  to: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Link({ to, className, children }: LinkProps) {
+  return (
+    <a href={to} className={className}>
+      {children}
+    </a>
+  );
+}
+```
+
+In `App.tsx`, the import becomes `import { Link, navigate, usePath } from './router';`, and `RouterTest`'s `<div>`
+holds:
+
+```tsx
+      {path}
+      <button className="underline" onClick={() => navigate('/about')}>navigate</button>
+      <Link to="/about" className="underline">go</Link>
+```
+
+</details>
+
 #### Step 4.2 · Switch pages without reloading
 
 🧰 **Uses:** the event object `e`, its type `MouseEvent<HTMLAnchorElement>`, and `e.preventDefault()` (Lesson 8,
@@ -2888,6 +3032,30 @@ If you skip step 1, `npm run typecheck` says `Type 'MouseEvent' is not generic.`
   the new tab.
 - `npm run typecheck` shows no errors.
 
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+import type { MouseEvent, ReactNode } from 'react';
+```
+
+```tsx
+export function Link({ to, className, children }: LinkProps) {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    navigate(to);
+  };
+
+  return (
+    <a href={to} className={className} onClick={handleClick}>
+      {children}
+    </a>
+  );
+}
+```
+
+</details>
+
 #### Step 4.3 · Leave the other clicks to the browser
 
 🧰 **Uses:** `e.button`, `e.ctrlKey`, `e.metaKey`, `e.shiftKey` and `e.altKey` (Lesson 8); `!==`, `||`, and leaving
@@ -2910,6 +3078,21 @@ its normal thing, like opening a new tab. It's the same line as in Lesson 8's `L
 - Ctrl+click **go** on the home page. `/about` opens in a new tab again, and this tab stays on the home page.
 - A plain click on **go** still opens `/about` with no reload (the reload test gives `true`).
 - `npm run typecheck` shows no errors.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(to);
+  };
+```
+
+Read the `if` line out loud: "if it's not the left button, or Ctrl, Cmd, Shift or Alt is held, leave now".
+
+</details>
 
 #### Step 4.4 · An extra `onClick`, for whoever uses the link
 
@@ -2963,6 +3146,43 @@ export function IncrementButton({ by, children, onClick }: IncrementButtonProps)
   new tab.
 - `npm run typecheck` shows no errors.
 
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+interface LinkProps {
+  to: string;
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
+}
+
+export function Link({ to, className, children, onClick }: LinkProps) {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.();
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(to);
+  };
+
+  return (
+    <a href={to} className={className} onClick={handleClick}>
+      {children}
+    </a>
+  );
+}
+```
+
+And in `RouterTest`:
+
+```tsx
+      <Link to="/about" className="underline" onClick={() => console.log('extra click code ran')}>
+        go
+      </Link>
+```
+
+</details>
+
 ### Task 5 · Clean up
 
 🧰 **Uses:** nothing new.
@@ -2975,6 +3195,59 @@ In `App.tsx`:
    Homework C2 adds the import back.
 
 `router.tsx` stays as it is.
+
+<details>
+<summary>💡 Solution</summary>
+
+After the clean-up, `App.tsx` is exactly as it was before Task 1, and this is the whole of `src/router.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+
+export function usePath(): string {
+  const [path, setPath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const update = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', update);
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+
+  return path;
+}
+
+export function navigate(to: string): void {
+  window.history.pushState(null, '', to);
+  // pushState doesn't announce anything, so ring the bell ourselves.
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.scrollTo(0, 0);
+}
+
+interface LinkProps {
+  to: string;
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
+}
+
+export function Link({ to, className, children, onClick }: LinkProps) {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.();
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(to);
+  };
+
+  return (
+    <a href={to} className={className} onClick={handleClick}>
+      {children}
+    </a>
+  );
+}
+```
+
+</details>
 
 ### ✅ Done when
 
