@@ -1,46 +1,130 @@
 # Lessons: the parts you write yourself
 
-Some steps in [split-plan.md](split-plan.md) are yours to write from scratch, not cut and paste.
-These lessons teach the ideas behind them first, so you know *why* each line is there.
+Some steps in [split-plan.md](split-plan.md) are yours to write from scratch, not cut and paste. This file teaches
+everything those steps need, from the very first JavaScript shortcut to the last homework. Nothing in a homework
+uses something that wasn't taught here first. Every homework task says where its pieces were taught, on its
+**🧰 Uses** line.
 
-Read the lessons **before** the step they belong to:
+## How this file works
 
-- First, for everything: **Lesson 0** (the JavaScript and TypeScript you'll see)
-- Before **B1 · content.ts**: Lessons 1, 2, 3
-- Before **C1 · router.tsx**: Lessons 4, 5, 6, then 🔧 Build-along 1, then Lessons 7, 8, then 🔧 Build-along 2
-- Before **C2 · App.tsx uses the router**: Lesson 9, then 🔧 Build-along 3
-- For **"Your turn: remember the theme"** (end of step 1 in [walkthrough.md](walkthrough.md)): Lesson 10, then 🔧 Build-along 4
+### The reading order
 
-The 🔧 **build-alongs** are a different kind of lesson. You type a small example into a playground page and
-build it up stage by stage, watching the console as you go. They show how the separate pieces from the other
-lessons join into one working program, which is exactly what the homework then asks you to do with your own code.
-Each ends with a cheat sheet and three practice challenges (easy fix, medium add-on, hard debugging), with folded answers.
+Read from the top. If you only want to get ready for one step of split-plan.md, this is what each step needs:
 
-The other lessons each have the same parts:
+| Before this step | Read these, in this order |
+| --- | --- |
+| Anything at all | **Setup** (the playground page) and **Lesson 0** (the JavaScript, TypeScript and JSX you'll see) |
+| **B1 · content.ts** | Lessons 1, 2 and 3, then 📝 Homework B1 |
+| **C1 · router.tsx** | Lessons 4, 5 and 6, 🔧 Build-along 1, Lessons 7 and 8, 🔧 Build-along 2, then 📝 Homework C1 |
+| **C2 · App.tsx uses the router** | Lesson 9, 🔧 Build-along 3, then 📝 Homework C2 |
+| **"Your turn: remember the theme"** (end of step 1 in [walkthrough.md](walkthrough.md)) | Lesson 10, 🔧 Build-along 4, then 📝 Homework: remember the theme |
 
+### The three kinds of section
+
+**Lessons** teach one idea each. They have the same parts every time:
+
+- 🎯 **You need this for:** which homework uses it.
 - 📖 **The idea**, in plain words.
-- 🖼 **A picture.**
-- 🧪 **An example** that is *not* about your site, so you learn the idea and not just the answer.
-- 🔬 **Try it**: small experiments you type into the browser console.
-- ⚠️ **Common mistakes.**
+- 🖼 **A picture** of the idea.
+- 🧪 **An example** that is *not* about your site, so you learn the idea and not just one answer.
+- 🔎 **Line by line**: what each line of the example does.
+- 🔬 **Try it**: small experiments to type into the browser console or the playground.
+- ⚠️ **Common mistakes**, and what you see when you make them.
 
-After each group of lessons there's a 📝 **Homework**, built like a school assignment: a goal, then numbered
-**tasks**. Each task says what to build: its name, what it takes, what it gives back, what it must do, and an
-**example** of it in use with the expected result. The lessons show the syntax. Each homework ends with
-**Done when** checks, then points you to my version, so you can compare once you're finished.
+🔧 **Build-alongs** show how the separate ideas join into one working program. You type a small example into the
+playground page (see Setup) and grow it stage by stage, watching the screen and the console as you go. Some stages
+are broken on purpose, so you see what goes wrong and why. Each build-along ends with a 📌 cheat sheet and three
+🏋 practice challenges (an easy fix, a medium add-on, a hard bug hunt), with hidden answers.
 
-## How to open the browser console
+📝 **Homework** is where you write real code for your site. Each homework has:
 
-Run `npm run dev` and open the site (usually `http://localhost:5173`).
-Press **F12**, then click the **Console** tab. You can type JavaScript there and press Enter to run it.
-The result shows on the next line.
+- a **Goal**: what your site can do when you're finished;
+- 📁 the **files** you change, and 📚 the lessons you need;
+- numbered **Tasks**. Each task has:
+  - 🧰 **Uses**: every piece of syntax and every idea the task needs, and the lesson that taught it;
+  - **Write it**: numbered steps that say exactly what to write and where;
+  - ✅ **Check**: what you should see when the task works, and how to test it;
+  - 💡 **Solution**: my answer, hidden. Click the ▶ in front of it to open it.
+- ✅ **Done when**: the final checks for the whole homework.
+
+**How to use the hidden solutions.** Try the task first. Open the solution when you've finished (to compare), or
+when you've been stuck for a while (to unblock yourself). If you open it early, close it again, write the code
+yourself without looking, and only then compare. Copying it straight in teaches you nothing.
+
+### The signs used in the steps
+
+| Sign | Means |
+| --- | --- |
+| 📁 | Create a file, or open one to change it. The path is always given. |
+| 🧩 | Change `Playground.tsx` so it shows a demo (see Setup, Step 5). |
+| ▶ **What you see** | Exactly what should appear on the screen or in the console. If you see something else, stop and compare your code with the lesson's. |
+| 🔎 **What just happened** | Why you saw that. |
+
+---
+
+## Tools you'll use
+
+### The browser console
+
+The console is a box in the browser where you can type JavaScript and see the result straight away. Many lessons ask
+you to "try it in the console".
+
+1. Run `npm run dev` in the terminal (see the next section), and open your site in the browser. It's usually
+   `http://localhost:5173`.
+2. Press **F12**. (Or right-click anywhere on the page → **Inspect**.) A panel opens: the developer tools.
+3. Click the **Console** tab at the top of that panel.
+4. Click in the empty line at the bottom of the console, type `1 + 1`, and press **Enter**. The console shows `2` on
+   the next line.
+
+Things that are good to know:
+
+- **The first time you paste**, Chrome and Edge refuse and show a warning that ends with
+  *"Please type 'allow pasting' below and press Enter to allow pasting."* That's a safety guard against scams. Type
+  `allow pasting`, press Enter, then paste again. You only need to do this once.
+- **Several lines at once:** pasting several lines works. To type a new line yourself without running anything yet,
+  press **Shift+Enter**.
+- **`undefined` after a line** is normal. The console always shows what a line *gives back*, and many lines (like
+  `console.log(...)`, or `let x = 5`) give back nothing, which is `undefined`.
+- **Red text is an error.** The first line of it says what went wrong. On the right, a link like `App.tsx:42` takes you
+  to the line that caused it.
+- **Clearing:** press **Ctrl+L**, or click the 🚫 icon at the top of the console.
+- **`console.log(...)` in your code** prints into this same console. That's how the build-alongs show you when each
+  line runs.
+
+### The terminal, and `npm run typecheck`
+
+The terminal is where you run commands. In VS Code: menu **Terminal → New Terminal** (or press **Ctrl+`**, the key
+under Esc). It opens at the bottom, already in your project folder.
+
+- `npm run dev` starts your site at `http://localhost:5173`. It keeps running; leave that terminal open. To stop it,
+  click in the terminal and press **Ctrl+C**.
+- `npm run typecheck` checks all your TypeScript for mistakes, without starting anything. Run it in a *second*
+  terminal (click the **+** at the top right of the terminal panel), so the site can keep running in the first one.
+
+When everything is fine, `npm run typecheck` prints only these two lines and stops:
+
+```text
+> dev-ninja@0.1.0 typecheck
+> tsc --noEmit
+```
+
+That's what **"`npm run typecheck` is clean"** means in every ✅ Check. When something is wrong, it prints one line
+per mistake, like this:
+
+```text
+src/App.tsx(42,7): error TS2304: Cannot find name 'navigat'.
+```
+
+Read it as: in the file `src/App.tsx`, at line 42, column 7, there's a mistake, and the text at the end says what it
+is. Here, `navigat` is a typo: no such name exists. In VS Code, the same mistakes are also underlined in red right in
+the file.
 
 ---
 
 ## Setup: a playground page
 
-**What you're making:** a second page, separate from your site, where you run the 🔧 build-along examples.
-It's 3 new files. You don't change any file you already have.
+**What you're making:** a second page, separate from your site, where you run the 🔧 build-along examples. It's 3 new
+files. You don't change any file you already have.
 
 > **"But there's already a `main.tsx`!"** Yes, and you leave it alone. Every HTML page has one `<script src="...">`
 > line that says which file to start. Your site's `index.html` starts `src/main.tsx`. The new `playground.html` will
@@ -67,10 +151,14 @@ Dev-Ninja-React/
       Playground.tsx      ← new, step 3
 ```
 
+**Creating files and folders in VS Code:** in the Explorer on the left, right-click the folder that should hold the new
+item, then choose **New File…** or **New Folder…**, type the name, and press Enter.
+
 ### Step 1 · Create `playground.html`
 
 📁 **File:** `playground.html`, in the `Dev-Ninja-React` folder itself: the same folder as `index.html` and
-`package.json`. Not inside `src`.
+`package.json`. Not inside `src`. (Right-click the empty space at the bottom of the Explorer to create a file at the top
+level.)
 
 **What it is:** the page you'll open in the browser. Its `<script>` line tells the browser to start
 `src/playground/main.tsx` (step 2).
@@ -91,6 +179,15 @@ Copy this into it:
 </html>
 ```
 
+🔎 **Line by line.**
+
+- `<!doctype html>` says "this is a normal, modern web page".
+- `class="dark"` on `<html>` switches on your site's dark colours, the same way your site's own `index.html` does.
+- `<title>Playground</title>` is the text on the browser tab.
+- `<div id="root"></div>` is an empty box. React will draw the whole playground inside it.
+- `<script type="module" src="/src/playground/main.tsx">` starts the playground's code. Vite (the tool behind
+  `npm run dev`) turns the `.tsx` into plain JavaScript on the fly.
+
 ### Step 2 · Create `src/playground/main.tsx`
 
 📁 **File:** first create a new folder `playground` inside `src`. Then create `main.tsx` inside that new folder.
@@ -107,6 +204,17 @@ import { Playground } from './Playground';
 
 createRoot(document.getElementById('root')!).render(<Playground />);
 ```
+
+🔎 **Line by line.**
+
+- `import { createRoot } from 'react-dom/client';` gets React's function that takes over a box on the page.
+- `import '../index.css';` loads your site's styles, so Tailwind classes like `font-mono` and your colours work here
+  too. The `../` means "go up one folder": from `src/playground/` up to `src/`.
+- `import { Playground } from './Playground';` gets the component from step 3. The `./` means "in this same folder".
+- `document.getElementById('root')` finds the `<div id="root">` from step 1.
+- The `!` after it tells TypeScript "trust me, this box exists". Without it, TypeScript worries that `getElementById`
+  could find nothing (`null`) and refuses to continue.
+- `createRoot(...).render(<Playground />)` tells React: draw `Playground` inside that box, and keep it up to date.
 
 ### Step 3 · Create `src/playground/Playground.tsx`
 
@@ -139,6 +247,15 @@ export function Playground() {
   );
 }
 ```
+
+🔎 **Line by line.** You don't need to understand all of this yet. Lesson 0 and Build-along 1 explain every piece.
+
+- `const [show, setShow] = useState(true);` keeps one remembered value, `show`, which starts as `true`.
+- `<style>{'button { ... }'}</style>` gives every button a thin border. Your site's styles remove the borders from
+  buttons, and in the playground you want to see them.
+- The button's text is `hide the demo` while `show` is `true`, and `show the demo` while it's `false`
+  (`show ? 'hide' : 'show'`, Lesson 0). Clicking it flips `show` (`setShow(!show)`).
+- `{show && ( ... )}` draws the box with the demo **only while `show` is `true`** (Lesson 0, Part C).
 
 The **hide / show** button is there on purpose. Hiding the demo removes its components from the page, so the
 build-alongs can show you what happens when a component goes away.
@@ -184,39 +301,124 @@ The build-alongs say things like "show `<RunOrderDemo />` in the playground". Ev
 
 When a later stage says to show something else, change what's inside that `<div className="space-y-2">`, and the import
 at the top, the same way. Sometimes it's several lines, like two displays and a button; they all go inside that same `<div>`.
+Old imports you no longer use can stay; they don't hurt.
 
 The playground isn't part of your site: `npm run build` ignores it. When you've finished the lessons, you can delete
 `playground.html` and the `src/playground/` folder.
 
 ---
 
-## Lesson 0: The JavaScript and TypeScript you'll see
+## Lesson 0: The JavaScript, TypeScript and JSX you'll see
 
 🎯 **You need this for:** every homework. Each piece of syntax below is used in at least one task. When a task's
 **🧰 Uses** line mentions one, this is where it's explained.
 
-### Part A · JavaScript shortcuts
+This lesson has three parts:
 
-Try each one in the browser console (F12). The line under each example is what the console shows.
+- **Part A · JavaScript**: the language itself. Try every example in the browser console.
+- **Part B · TypeScript**: writing down what *kind* of value something is, so mistakes are caught before the page runs.
+- **Part C · JSX**: the HTML-like part of a component.
 
-**Template strings.** Backticks (`` ` ``) instead of quotes let you put values inside text with `${ }`:
+### Part A · JavaScript
+
+Try each example in the browser console. The comment after each line (`// ...`) is what the console shows for it.
+
+#### `const` and `let`: naming a value
+
+`const` gives a value a name that can't be pointed at anything else later. `let` gives a name that can:
+
+```js
+const site = 'Dev Ninja';
+site = 'Other';      // TypeError: Assignment to constant variable.
+let score = 1;
+score = 2;           // fine: let can change
+score                // 2
+```
+
+Use `const` unless you know the value will change. A `const` list can still have its *contents* changed, though:
+
+```js
+const list = [];
+list.push('a');      // adds 'a' to the end of the list
+list                 // ['a']   (the name still points at the same list; only what's inside changed)
+```
+
+That matters in Lesson 2.
+
+#### Numbers: `+=` and `%`
+
+```js
+let count = 0;
+count += 5;          // the same as: count = count + 5
+count                // 5
+7 % 2                // 1   (% is the remainder: 7 divided by 2 is 3, remainder 1)
+8 % 2                // 0   (no remainder, so 8 is even)
+```
+
+`n % 2 === 0` is the usual way to ask "is `n` even?".
+
+#### Objects and lists
+
+An **object** groups named values together, inside `{ }`. Each `name: value` pair is called a **field** (or
+property). Read a field with a dot:
+
+```js
+const item = { label: 'Blog', to: '/blog' };
+item.label           // 'Blog'
+item.to              // '/blog'
+item.color           // undefined   (no such field)
+```
+
+A **list** (an *array*) holds values in order, inside `[ ]`. Count them with `.length`, and read one with its
+position in `[ ]`. Positions start at **0**:
+
+```js
+const items = [
+  { label: 'Home', to: '/' },
+  { label: 'Blog', to: '/blog' },
+];
+items.length         // 2
+items[0]             // { label: 'Home', to: '/' }   (the FIRST item is number 0)
+items[1].label       // 'Blog'
+items[5]             // undefined   (there's no item at position 5)
+```
+
+A list of objects, like `items`, is how the site describes its menu, its projects and its blog posts.
+
+#### Template strings
+
+Backticks (`` ` ``) instead of quotes let you put values inside text with `${ }`:
 
 ```js
 const id = 'my-post';
 `/blog/${id}`          // '/blog/my-post'
-'/blog/' + id          // '/blog/my-post'  (the same thing, written the old way)
+'/blog/' + id          // '/blog/my-post'  (the same thing, written the old way, with +)
+`2 + 2 = ${2 + 2}`     // '2 + 2 = 4'      (any JavaScript can go inside ${ })
 ```
 
-**Arrow functions.** A short way to write a function:
+#### Arrow functions
+
+A short way to write a function. The part before `=>` lists the parameters; the part after is what it does:
 
 ```js
-const double = (n) => n * 2;           // same as: function double(n) { return n * 2; }
-double(4)                              // 8
-const sayHi = () => console.log('hi'); // no parameters: empty ()
+const double = (n) => n * 2;              // one expression: its value is given back automatically
+const triple = (n) => { return n * 3; };  // with { }, you must write return yourself
+const broken = (n) => { n * 3; };         // with { } and no return: it gives back nothing
+double(4)                                  // 8
+triple(4)                                  // 12
+broken(4)                                  // undefined
+const sayHi = () => console.log('hi');     // no parameters: empty ()
 ```
 
-**Handing over a function vs calling it.** A function's name *without* `()` is the function itself, which you can
-hand to someone to call later. *With* `()`, you call it right now:
+All three are the same as the long form, `function double(n) { return n * 2; }`.
+
+When the thing an arrow function gives back is long, wrap it in `( )` so it can spread over several lines. You'll see
+this with JSX: `(link) => ( <li>...</li> )` gives back the `<li>`.
+
+#### Handing over a function vs calling it
+
+A function's name *without* `()` is the function itself, which you can hand to someone to call later. *With* `()`,
+you call it right now:
 
 ```js
 const later = sayHi;    // hands over the function: nothing printed yet
@@ -226,39 +428,59 @@ const now = sayHi();    // calls it immediately: prints 'hi', and now is undefin
 
 This matters in several places:
 
-- `.sort(newestFirst)` gives `sort` the function, for `sort` to call.
-- `useState(readSaved)` gives React the function, so React calls it once.
+- `.sort(newestFirst)` gives `sort` the function, for `sort` to call (Lesson 2).
+- `useState(readSaved)` gives React the function, so React calls it once (Lesson 10).
 - `onClick={handleClick}` gives the button the function, for the click to call.
 - `onBack={() => navigate('/blog')}` gives a small *new* function that calls `navigate` later, when the button is clicked.
 
 Writing `onBack={navigate('/blog')}` would call `navigate` immediately, while the page is still drawing.
 
-**`===` (equal) and `!==` (not equal).** `!==` is the opposite of `===`:
+#### `===` (equal) and `!==` (not equal)
 
 ```js
 2 === 2      // true
-2 !== 2      // false
-1 !== 0      // true   (1 is not equal to 0)
+2 !== 2      // false   (!== is "not equal", the opposite of ===)
+1 !== 0      // true    (1 is not equal to 0)
+2 === '2'    // false   (a number is never equal to text)
+2 == '2'     // true    (== with two signs converts first: avoid it)
 ```
 
-**The `? :` choice (ternary).** `condition ? valueIfTrue : valueIfFalse`, an `if` that gives back a value:
+Always use the three-sign versions, `===` and `!==`.
+
+#### The `? :` choice (ternary)
+
+`condition ? valueIfTrue : valueIfFalse` is an `if` that gives back a value:
 
 ```js
 const n = 3;
 n % 2 === 0 ? 'even' : 'odd'   // 'odd'
 ```
 
-**Truthy and falsy.** In an `if`, or with `!`, `&&` and `||`, these count as *false*: `''` (empty text), `0`,
-`null`, `undefined` and `false`. Everything else counts as *true*:
+You can chain them. Read a chain from left to right, and stop at the first condition that's true:
+
+```js
+const stage = 'playing';
+stage === 'won' ? 'You won!' : stage === 'playing' ? 'Keep going' : 'Press +5'
+// 'Keep going'   (not 'won', but 'playing', so the middle value)
+```
+
+#### Truthy and falsy
+
+In an `if`, or with `!`, `&&` and `||`, these count as *false*: `''` (empty text), `0`, `null`, `undefined` and
+`false`. Everything else counts as *true*:
 
 ```js
 Boolean('')          // false
 Boolean('blog')      // true
 Boolean(undefined)   // false
+Boolean(0)           // false
 !undefined           // true  (! flips it, so `!id` means "there is no id")
 ```
 
-**`&&` (and), `||` (or).**
+`Boolean(x)` is a built-in function that answers "does `x` count as true?". Lesson 9 hands this same function to
+`.filter`.
+
+#### `&&` (and), `||` (or)
 
 ```js
 true && 'yes'            // 'yes'      (both must be true)
@@ -269,7 +491,7 @@ false || false || true   // true       (with several, one true one is enough)
 
 So `section === 'blog' && id` is only truthy when the section is `'blog'` *and* there is an `id`.
 
-**`??` (fall back only on undefined or null).**
+#### `??` (fall back only on undefined or null)
 
 ```js
 let section;          // undefined
@@ -278,7 +500,7 @@ section ?? ''         // ''      (left side is undefined, so use the right side)
 '' ?? 'x'             // ''      (empty text is not undefined, so it stays)
 ```
 
-**`?.()` (call it only if it exists).**
+#### `?.()` (call it only if it exists)
 
 ```js
 let onClick;          // undefined: nobody gave us a function
@@ -286,8 +508,9 @@ onClick?.()           // undefined, and nothing happens
 onClick()             // TypeError: onClick is not a function
 ```
 
-**`return;` part-way through (leave early).** `return` ends a function straight away, even in the middle. The
-lines below it don't run:
+#### `return;` part-way through (leave early)
+
+`return` ends a function straight away, even in the middle. The lines below it don't run:
 
 ```js
 function greet(name) {
@@ -300,7 +523,9 @@ greet('')      // prints nothing
 
 (After each call the console also shows `undefined`. That's what the function gave back: nothing.)
 
-**Destructuring.** Take values out of a list, or out of an object, by name:
+#### Destructuring
+
+Take values out of a list, or out of an object, by name:
 
 ```js
 const [first, second] = ['blog', 'my-post'];       // first = 'blog', second = 'my-post'
@@ -308,10 +533,15 @@ const [a, b] = [];                                 // a and b are undefined
 const { label, to } = { label: 'Blog', to: '/blog' };  // label = 'Blog', to = '/blog'
 ```
 
+- With `[ ]`, the names are given **by position**: the first name gets the first item, and so on.
+- With `{ }`, the names must **match the field names**: `label` gets the `label` field.
+
 `const [count, setCount] = useState(0)` is list destructuring: `useState` gives back a list of two things.
 Props are object destructuring (Part B).
 
-**`try` / `catch`.** Run something that might fail, without crashing:
+#### `try` / `catch`
+
+Run something that might fail, without crashing:
 
 ```js
 try {
@@ -325,17 +555,30 @@ console.log('next line runs');
 // next line runs
 ```
 
+When a line inside `try { }` fails, JavaScript jumps straight to `catch { }`. Without the `try`, the error would stop
+everything after it.
+
 ### Part B · TypeScript types
 
-TypeScript lets you write down what kind of value something is. Then `npm run typecheck` tells you when the code
-doesn't match. These are all the kinds of types the homework asks you to write:
+TypeScript is JavaScript plus **types**: notes that say what kind of value something is. Then `npm run typecheck`
+tells you when the code doesn't match, before you even open the browser.
+
+You don't have to write a type everywhere. TypeScript works most of them out: after `const n = 3`, it already knows
+`n` is a number. You write types in these places:
+
+- after a function's **parameters**, as in `(text: string)`;
+- after the `)` of a function, for what it **gives back**, as in `): number`;
+- in **interfaces** and **type** names, which describe shapes;
+- sometimes on a variable, as in `let page: Page`.
+
+These are all the kinds of types the homework asks you to write:
 
 | You write | It means |
 | --- | --- |
 | `function add(a: number, b: number): number` | `a` and `b` are numbers, and it gives back a number |
 | `function log(text: string): void` | it gives back nothing (`void`) |
 | `string[]`, `ProjectItem[]` | a list of strings, a list of projects |
-| `'light' \| 'dark'` | exactly one of these two words |
+| `'light' \| 'dark'` | exactly one of these two words (the `\|` means "or") |
 | `string \| undefined` | a string, or nothing |
 | `{ updatedAt: string }` | any object that has an `updatedAt` text field |
 | `type Size = 'small' \| 'large';` | gives a type a name, so you can reuse it |
@@ -352,6 +595,9 @@ interface ButtonProps {
   onClick?: () => void; // optional
 }
 ```
+
+`interface` and `type` can both name an object's shape. This file uses `interface` for props and `type` for choices
+like `'small' | 'large'`.
 
 **Typed props.** A component gets its props as one object. You destructure it, and give it an interface:
 
@@ -377,10 +623,22 @@ export function Box({ title, excited, children }: BoxProps) {
 }
 ```
 
+🔎 **Line by line.**
+
+- `import type { ReactNode } from 'react';` gets the type `ReactNode`: "anything React can draw" (text, a number,
+  JSX, or nothing).
+- `interface BoxProps` lists the props `Box` accepts: a `title` (text), an optional `excited` (true or false), and
+  `children`.
+- `{ title, excited, children }: BoxProps` destructures the props object into three names, and says the object has
+  the shape `BoxProps`.
+- `{excited ? '!' : ''}` adds a `!` only when `excited` is true.
+- `{children}` draws whatever was written between `<Box>` and `</Box>`.
+
 `<Box title="Hello" excited><p>inside the box</p></Box>` hands `Box` the object
-`{ title: 'Hello', excited: true, children: <p>inside the box</p> }`. It shows **Hello!** with the paragraph under it.
-`<Box title="Calm">…</Box>` leaves `excited` out, so it's `undefined` and shows **Calm** without the `!`.
-To see it, put it in `src/playground/Box.tsx` and show both in the playground.
+`{ title: 'Hello', excited: true, children: <p>inside the box</p> }`. (Writing `excited` with no value means
+`excited={true}`.) It shows **Hello!** with the paragraph under it. `<Box title="Calm">…</Box>` leaves `excited` out,
+so it's `undefined` and shows **Calm** without the `!`. To see it, put it in `src/playground/Box.tsx` and show both in
+the playground.
 
 #### 🔬 Try it: make TypeScript complain
 
@@ -436,9 +694,101 @@ types-practice.ts(26,13): 'found' is possibly 'undefined'.
 types-practice.ts(36,7): Property 'label' is missing in type '{ onClick: () => void; }' but required in type 'ButtonProps'.
 ```
 
-The numbers in brackets are (line, column). Every other line is fine. `p1` is allowed to leave out `onClick`, because
-it's optional, but `p3` can't leave out `label`. **Delete `types-practice.ts` afterwards**, or `npm run typecheck`
-will keep showing these four errors.
+🔎 **What just happened.** The numbers in brackets are (line, column):
+
+- **Line 6:** `add` wants numbers, and `'2'` (in quotes) is text.
+- **Line 19:** `Size` allows only `'small'` or `'large'`.
+- **Line 26:** `findName` may give back `undefined`, and `undefined` has no `.length`. Line 27 is fine: inside
+  `if (found)`, TypeScript knows `found` is a string.
+- **Line 36:** `label` isn't optional, so it can't be left out. `p1` is fine: it leaves out `onClick`, which *is*
+  optional.
+
+**Delete `types-practice.ts` afterwards**, or `npm run typecheck` will keep showing these four errors.
+
+### Part C · JSX: the HTML-like part
+
+A **component** is a function whose name starts with a capital letter and that gives back **JSX**: the HTML-like code
+after its `return`. React calls the function and draws what it gives back. JSX looks like HTML, with a few
+differences:
+
+- **`className`, not `class`.** `class` is a reserved word in JavaScript, so JSX uses `className` for CSS classes.
+- **Every tag must be closed.** A tag with nothing inside closes itself with `/>`: `<RouterTest />`, `<img ... />`.
+- **One outer element.** A component gives back one element; everything else goes inside it.
+- **`{ }` means "JavaScript here".** Inside the text, `{name}` shows the *value* of `name`. In an attribute,
+  `href={to}` uses the value of `to`, while `href="to"` (in quotes) is the fixed text "to".
+- **Comments** are written `{/* like this */}`.
+- **Show something only sometimes:** `{show && <p>...</p>}` draws the `<p>` only while `show` is truthy.
+- **Pick one of two things:** `{show ? <A /> : <B />}`, or with text, `{show ? 'yes' : 'no'}`.
+- **Events:** `onClick={handleClick}` hands the button a function to call on each click (Part A, "Handing over a
+  function vs calling it").
+
+#### 🔬 Try it: JSX in the playground
+
+📁 Create `src/playground/JsxBasics.tsx`:
+
+```tsx
+import { useState } from 'react';
+
+export function JsxBasics() {
+  const name = 'Sam';
+  const count = 3;
+  const [show, setShow] = useState(true);
+
+  return (
+    <div className="space-y-2 border p-3">
+      {/* 1. Braces put a JavaScript value into the text */}
+      <p>Hello, {name}! You have {count} messages.</p>
+      <p>Tomorrow you'll have {count + 1}.</p>
+      <p>Hello, name!</p>
+
+      {/* 2. In an attribute: quotes are fixed text, braces are a value */}
+      <p className="underline">always underlined</p>
+      <p className={count > 2 ? 'font-bold' : ''}>bold only when count is more than 2</p>
+
+      {/* 3. Show something only when a condition is true */}
+      <button onClick={() => setShow(!show)}>show / hide the secret</button>
+      {show && <p>the secret: 42</p>}
+
+      {/* 4. Pick one of two things */}
+      <p>{show ? 'The secret is showing.' : 'The secret is hidden.'}</p>
+    </div>
+  );
+}
+```
+
+🧩 In `Playground.tsx`, add `import { JsxBasics } from './JsxBasics';` at the top, and show `<JsxBasics />`.
+
+▶ **What you see.**
+
+```text
+Hello, Sam! You have 3 messages.
+Tomorrow you'll have 4.
+Hello, name!
+always underlined                        (underlined)
+bold only when count is more than 2      (bold)
+[show / hide the secret]
+the secret: 42
+The secret is showing.
+```
+
+Click **show / hide the secret**: the line `the secret: 42` disappears, and the last line changes to
+`The secret is hidden.`. Click again and both come back.
+
+🔎 **What just happened.**
+
+- `{name}` and `{count + 1}` were worked out and shown as values. `Hello, name!` has no braces, so it's just text.
+- `className={count > 2 ? 'font-bold' : ''}` worked out the class: `count` is 3, so the class is `font-bold`.
+- `{show && <p>...</p>}`: while `show` is `true`, the `<p>` is drawn. While it's `false`, nothing is drawn there.
+- The click called `setShow(!show)`, React drew the component again, and both `show` lines changed with it.
+  Build-along 1 shows exactly how that redraw works.
+
+⚠️ **Common mistakes.**
+
+- Writing `class=` instead of `className=`. `npm run typecheck` says
+  `Property 'class' does not exist on type ... Did you mean 'className'?`
+- Forgetting the braces: `<p>Hello, name!</p>` shows the word "name", not its value.
+- Forgetting to close a tag, like `<RouterTest>` without `/>`. The file stops working, and VS Code underlines the
+  rest of it in red.
 
 ---
 
