@@ -1557,11 +1557,12 @@ There's nothing to register or set up first. Lesson 6 did the same thing with th
 
 ### Stage 3 · Ring a bell, and listen for it
 
-📁 Replace `counter.tsx` with this version. The comments are numbered to match the picture above. There's no button
-component in it yet: Stage 4 adds `IncrementButton` to this same file.
+📁 Replace **everything** in `counter.tsx` with this version. It's the whole file: the hook, the function, the button
+component and the display. The numbered comments match the six boxes in the picture above.
 
 ```tsx
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 
 let count = 0;
 
@@ -1591,6 +1592,22 @@ export function increment(by: number): void {
   window.dispatchEvent(new Event('countchange'));
 }
 
+interface IncrementButtonProps {
+  by: number;
+  children: ReactNode; // whatever is written between <IncrementButton> and </IncrementButton>
+  onClick?: () => void; // optional: something extra to run first (Stage 4 uses it)
+}
+
+// 1. A button that adds `by` to the shared count.
+export function IncrementButton({ by, children, onClick }: IncrementButtonProps) {
+  // 2. Runs on every click of the button.
+  const handleClick = () => {
+    onClick?.(); // run the extra function, but only if one was passed
+    increment(by); // then change the shared value, which rings the bell
+  };
+  return <button onClick={handleClick}>{children}</button>;
+}
+
 export function CountDisplay({ label }: { label: string }) {
   const value = useCount();
   return (
@@ -1601,12 +1618,13 @@ export function CountDisplay({ label }: { label: string }) {
 }
 ```
 
-In `Playground.tsx`, show two displays and the button:
+In `Playground.tsx`, import `CountDisplay` and `IncrementButton` from `./counter`, and show two displays and one
+button:
 
 ```tsx
 <CountDisplay label="first" />
 <CountDisplay label="second" />
-<button onClick={() => increment(1)}>+1</button>
+<IncrementButton by={1}>+1</IncrementButton>
 ```
 
 ▶ **What you see.**
@@ -1616,50 +1634,49 @@ In `Playground.tsx`, show two displays and the button:
 - Click **hide the demo**: `stop listening` twice.
 - Click **show the demo**: `start listening` twice, and both displays show the current count, not 0.
 
-🔎 **What just happened.** Follow one click through the picture:
+🔎 **What just happened.** Follow one click through the six boxes of the picture:
 
-1. `increment(1)` adds 1 to `count`, then rings the `'countchange'` bell with `dispatchEvent`.
-2. Each `useCount` set up a listener when its component first appeared (its effect), so both hear the bell.
-3. Each listener calls `setValue(count)` with the new number. That's allowed: it's inside a listener, not the body.
-4. React re-runs both `CountDisplay` components, and their `useState` now returns the new value.
-5. When a component is removed, its cleanup removes its listener. Nothing is left listening for a component that no longer exists.
-6. When a component appears again, `useState(count)` starts it with whatever `count` is *at that moment*.
+1. You click **+1**, which is an `<IncrementButton by={1}>`. React runs the `handleClick` you gave its `<button>`.
+2. `handleClick` calls `onClick?.()`. Nobody passed an `onClick` here, so it's `undefined`, and nothing happens
+   (Lesson 0). Then it calls `increment(1)`.
+3. `increment(1)` adds 1 to `count`, then rings the `'countchange'` bell with `dispatchEvent`.
+4. Each `useCount` set up a listener when its component first appeared (its effect), so both hear the bell. Each
+   listener calls `setValue(count)` with the new number. That's allowed: it's inside a listener, not the body.
+5. React re-runs both `CountDisplay` components, and their `useState` now returns the new value.
+6. Both displays show the same number.
+
+And when components come and go:
+
+- When a component is removed, its cleanup removes its listener. Nothing is left listening for a component that no
+  longer exists.
+- When a component appears again, `useState(count)` starts it with whatever `count` is *at that moment*.
 
 `'countchange'` is a name we made up. You can make up any event name, as long as the listener and the bell use
 exactly the same text.
 
-### Stage 4 · A button component that uses the function
+### Stage 4 · The button's extra `onClick`
 
-📁 In `counter.tsx`, add `import type { ReactNode } from 'react';` at the top, and add this component:
-
-```tsx
-interface IncrementButtonProps {
-  by: number;
-  children: ReactNode; // whatever is written between <IncrementButton> and </IncrementButton>
-  onClick?: () => void; // optional: something extra to run first
-}
-
-// A button that adds `by` to the shared count.
-export function IncrementButton({ by, children, onClick }: IncrementButtonProps) {
-  const handleClick = () => {
-    onClick?.(); // 2. run the extra function, but only if one was passed
-    increment(by); // then change the shared value, which rings the bell
-  };
-  return <button onClick={handleClick}>{children}</button>;
-}
-```
-
-In `Playground.tsx`:
+`IncrementButton` already has an optional `onClick` prop (it's in the Stage 3 file). Now use it. In `Playground.tsx`,
+below the **+1** button, add a second button:
 
 ```tsx
-<CountDisplay label="first" />
-<IncrementButton by={1}>+1</IncrementButton>
 <IncrementButton by={5} onClick={() => console.log('big jump!')}>+5</IncrementButton>
 ```
 
-▶ **What you see.** **+1** adds 1. **+5** prints `big jump!` in the console, then adds 5.
+▶ **What you see.** **+1** adds 1 and prints nothing. **+5** prints `big jump!` in the console, then adds 5.
 
-🔎 **What just happened.** Notice who knows about whom:
+🔎 **What just happened.**
+
+- **Two different things are called `onClick` in `IncrementButton`:**
+  - the **prop** `onClick` is the function you pass in, as in `<IncrementButton onClick={...}>`. Inside the
+    component it's the variable `onClick`, and `handleClick` calls it with `onClick?.()`;
+  - the **attribute** `onClick` on the `<button>` tells React what to run when the button is clicked. It's always
+    `handleClick`.
+- **On +5** the prop is your arrow function, so `onClick?.()` runs it and prints `big jump!`. Then `increment(5)`
+  runs.
+- **On +1** nobody passed the prop, so `onClick?.()` does nothing, and only `increment(1)` runs.
+
+Notice who knows about whom:
 
 - `IncrementButton` doesn't know who *shows* the count. It only calls `increment`.
 - `CountDisplay` doesn't know who *changed* the count. It only listens.
