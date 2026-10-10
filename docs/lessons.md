@@ -798,19 +798,24 @@ Click **show / hide the secret**: the line `the secret: 42` disappears, and the 
 
 ### 📖 The idea
 
-Every `.ts` file is a **module**: a little room of its own. Things inside it are private,
-unless you put `export` in front of them. Other files can only use what's exported.
+Every `.ts` and `.tsx` file is a **module**: a little room of its own. Things inside it are private, unless you put
+`export` in front of them. Other files can only use what's exported, and they get it with `import`.
 
-Think of a library. Visitors don't walk into the back room and dig through the shelves.
-They ask at the **desk**: "can I have the book called Dune?" The desk goes and gets it.
+Think of a library. Visitors don't walk into the back room and dig through the shelves. They ask at the **desk**:
+"can I have the book called Dune?" The desk goes and gets it.
 
-If one day the books move to a warehouse across town, the visitors don't notice.
-They still ask the same desk the same question.
+If one day the books move to a warehouse across town, the visitors don't notice. They still ask the same desk the
+same question.
 
 ![Visitors ask the desk; the desk fetches from the back room, later from a warehouse](img/lessons/L1-door.jpg)
 
-That's exactly what `content.ts` is for. Pages are the visitors. `portfolioData.ts` is the back room.
-Later the "warehouse" is Sanity, and the pages never change, because they only ever talked to the desk.
+That's exactly what `content.ts` is for:
+
+- The **pages** (`App.tsx` and the components) are the visitors.
+- `portfolioData.ts`, where the projects and posts are written out, is the **back room**.
+- `content.ts` is the **desk**: a few functions like `getProjects()` that hand the data out.
+- Later the "warehouse" is Sanity. Then only the desk changes, and the pages never notice, because they only ever
+  talked to the desk.
 
 ### 🧪 Example
 
@@ -833,16 +838,43 @@ export function getBooks(): Book[] {
 }
 ```
 
-```ts
-// shelf-page.ts
+```tsx
+// Shelf.tsx
 import { getBooks } from './books';
 
-const books = getBooks(); // works
-// BOOKS                  // error: BOOKS isn't exported, so this file can't see it
+export function Shelf() {
+  const books = getBooks();
+  return (
+    <p>
+      {books.length} books. The first one is {books[0].title}.
+    </p>
+  );
+}
 ```
 
-**Passing a type through the desk.** Sometimes the desk file gets a type from somewhere else and
-wants to hand it on, so visitors only need one import:
+🔎 **Line by line.**
+
+- `export interface Book` describes one book, and `export` lets other files use the name `Book` too.
+- `const BOOKS: Book[] = [...]` is the list itself. It has **no** `export`, so it stays private to `books.ts`.
+- `export function getBooks(): Book[]` is the desk. It's exported, and it gives back the list.
+- In `Shelf.tsx`, `import { getBooks } from './books';` asks for the desk by name. The names inside `{ }` must be
+  exactly the exported names.
+- `'./books'` is the path to the file: `./` means "the same folder", and you leave off the `.ts` at the end.
+
+### Kinds of import and export
+
+| In the file that shares | In the file that uses it | Notes |
+| --- | --- | --- |
+| `export function getBooks() {...}` | `import { getBooks } from './books';` | A **named** export. The name in `{ }` must match. |
+| `export interface Book {...}` | `import type { Book } from './books';` | A type. `import type` brings only the type (Part B of Lesson 0), never any code. |
+| `export default function App() {...}` | `import App from './App';` | The **default** export: one per file, imported *without* `{ }`. Your `App.tsx` uses this. |
+| `export type { Book };` | `import type { Book } from './desk';` | Passes on a type that this file imported from somewhere else (below). |
+
+Paths: `./` is "this folder", and `../` is "one folder up". `'react'`, with no `./`, means a package installed in
+`node_modules`.
+
+**Passing a type through the desk.** Sometimes the desk file gets a type from somewhere else and wants to hand it on,
+so visitors only need one import:
 
 ```ts
 // desk.ts
@@ -850,40 +882,77 @@ import type { Book } from './books';
 export type { Book }; // "anyone who imports from me can have Book too"
 ```
 
+Now a page can write `import type { Book } from './desk';` and never needs to know about `books.ts`.
 `import type` / `export type` move only the *type* (the shape). No code is copied.
+
+### 🔬 Try it
+
+1. 📁 Create `src/playground/books.ts` and `src/playground/Shelf.tsx` with the two files from the example.
+2. 🧩 In `Playground.tsx`, add `import { Shelf } from './Shelf';` at the top, and show `<Shelf />`.
+
+▶ **What you see.** `2 books. The first one is Dune.`
+
+3. Now break it on purpose. In `Shelf.tsx`, change the import to `import { BOOKS } from './books';` and run
+   `npm run typecheck`:
+
+   ```text
+   src/playground/Shelf.tsx(1,10): error TS2724: '"./books"' has no exported member named 'BOOKS'. Did you mean 'Book'?
+   ```
+
+   `BOOKS` isn't exported, so `Shelf.tsx` can't have it. (TypeScript also guesses that you meant a name that looks
+   similar, `Book`. Ignore the guess.) Change the import back.
+
+4. One more: in `Playground.tsx`, change the import to `import Shelf from './Shelf';` (no `{ }`). The typecheck says
+   `... has no default export. Did you mean to use 'import { Shelf } from ...' instead?` `Shelf` is a named export, so
+   it needs the `{ }`. Change it back.
 
 ### ⚠️ Common mistakes
 
-- Exporting the raw list "just in case". Then some page will use it directly, and the desk stops
-  being the only way in.
-- Forgetting `export` on a function, then getting "has no exported member" in another file.
+- Exporting the raw list "just in case". Then some page will use it directly, and the desk stops being the only way
+  in.
+- Forgetting `export` on a function, then getting "has no exported member" in the other file.
+- Mixing up named and default: `{ }` for named exports, no `{ }` for the default one.
 
 ---
 
 ## Lesson 2: Sorting without breaking the original
 
-🎯 **You need this for:** B1 (`getProjects`, `getPosts` return the newest first)
+🎯 **You need this for:** B1 (`getProjects`, `getPosts` give back the newest first)
 
 ### 📖 The idea
 
-`list.sort(compare)` puts the items in order. Two things to know:
+`list.sort(compare)` puts the items of a list in order. Two things to know:
 
-**1. `sort` changes the list itself.** It doesn't make a new list. If you sort the real data array,
-every other part of the site that uses that array sees it reordered too. So copy first:
-`[...list]` makes a new array with the same items (the `...` "spreads" them into a new `[ ]`).
+**1. `sort` changes the list itself.** It doesn't make a new list. If you sort the real data array, every other part
+of the site that uses that array sees it reordered too. So copy first: `[...list]` makes a new array with the same
+items. The `...` "spreads" the items out, and the `[ ]` around them collects them into a brand-new list.
 
-**2. You tell `sort` how to order things with a compare function.** `sort` keeps picking two
-items, `a` and `b`, and asks your function about them. Your function answers with a number:
+**2. You tell `sort` how to order things with a compare function.** `sort` keeps picking two items, calls them `a` and
+`b`, and asks your function about them. Your function answers with a number:
 
 ![Sort asks about two items at a time: less than 0 means a first, more than 0 means b first](img/lessons/L2-sort.jpg)
 
-For text, `x.localeCompare(y)` gives exactly that kind of number: negative if `x` comes before `y`
-alphabetically, positive if after, 0 if equal.
+- **less than 0**: put `a` first;
+- **more than 0**: put `b` first;
+- **0**: they're equal, keep them as they are.
 
-**Dates written as `'2026-09-30'` sort correctly as plain text**, because the biggest unit (the year)
-comes first, then month, then day. That's why the data uses that format.
+You never call the compare function yourself. You hand it to `sort` (without `()`, Lesson 0), and `sort` calls it as
+many times as it needs.
 
-`a.localeCompare(b)` gives oldest first. Swap them, `b.localeCompare(a)`, for **newest first**.
+**Comparing text.** `x.localeCompare(y)` gives exactly that kind of number for two pieces of text: negative if `x`
+comes before `y` alphabetically, positive if after, 0 if they're the same:
+
+```js
+'2009'.localeCompare('2017')   // -1   ('2009' comes first)
+'2017'.localeCompare('2009')   // 1
+'2017'.localeCompare('2017')   // 0
+```
+
+**Dates written as `'2026-09-30'` sort correctly as plain text**, because the biggest unit (the year) comes first,
+then the month, then the day. That's why the data uses that format.
+
+`a.year.localeCompare(b.year)` gives **oldest first**. Swap them, `b.year.localeCompare(a.year)`, for **newest
+first**: now a newer `a` gives a negative number, so `a` goes first.
 
 ### 🧪 Example
 
@@ -899,12 +968,27 @@ const newestFirst = [...movies].sort((a, b) => b.year.localeCompare(a.year));
 // movies:      still Up, Coco, Cars, because we sorted a copy
 ```
 
+🔎 **Line by line.**
+
+- `[...movies]` makes a new list with the same three movies.
+- `.sort((a, b) => b.year.localeCompare(a.year))` sorts that new list. The arrow function is the compare function:
+  given two movies, it compares their years, newest first.
+- The result goes into `newestFirst`. `movies` itself is untouched.
+
 The compare function can also live on its own with a name, which reads nicely:
-`function newestFirst(a, b) { return b.year.localeCompare(a.year); }` then `[...movies].sort(newestFirst)`.
+
+```js
+function newestFirst(a, b) {
+  return b.year.localeCompare(a.year);
+}
+[...movies].sort(newestFirst);   // the function itself, no () after newestFirst
+```
 
 ### 🔬 Try it
 
-Paste the `movies` list into the console, then run each line and look at the result:
+Paste the `movies` list into the console, then run each line and look at the result. `.map((m) => m.title)` makes a
+new list with just the titles, so the result is short and easy to read. (`.map` runs the function on every item and
+collects what it gives back. Build-along 3 uses it again.)
 
 ```js
 [...movies].sort((a, b) => b.year.localeCompare(a.year)).map((m) => m.title)
@@ -919,8 +1003,9 @@ movies.map((m) => m.title)
 
 ### ⚠️ Common mistakes
 
-- `PROJECTS.sort(...)` without the copy. It works, but it quietly reorders the real data.
-- Getting oldest-first by mistake: if the order looks backwards, swap `a` and `b`.
+- `PROJECTS.sort(...)` without the copy. It works, but it quietly reorders the real data for everyone.
+- Getting oldest-first by mistake. If the order looks backwards, swap `a` and `b`.
+- `.sort(newestFirst())` with `()`. That calls the function with no items, instead of handing it to `sort`.
 
 ---
 
@@ -930,18 +1015,28 @@ movies.map((m) => m.title)
 
 ### 📖 The idea
 
-`list.find(test)` walks along the list and returns the **first** item where your test is true.
-If nothing matches, it walks off the end and returns **`undefined`**.
+`list.find(test)` walks along the list, calls your `test` function with each item, and gives back the **first** item
+for which the test says `true`. If no item matches, it walks off the end and gives back **`undefined`**.
 
 ![find stops at the first match; with no match it returns undefined](img/lessons/L3-find.jpg)
 
-Because "nothing found" is a real possibility, the honest return type is `Movie | undefined`
-("a Movie, or undefined"). TypeScript then **makes the caller check** before using it.
-That's a good thing: it's how the site will know to show the 404 page instead of crashing.
+Because "nothing found" is a real possibility, the honest return type is `Movie | undefined` ("a Movie, or
+undefined"). TypeScript then **makes the caller check** before using it. That's a good thing: it's how the site will
+know to show the 404 page instead of crashing on an address like `/blog/nope`.
 
 ### 🧪 Example
 
 ```ts
+interface Movie {
+  title: string;
+  year: string;
+}
+
+const MOVIES: Movie[] = [
+  { title: 'Up', year: '2009' },
+  { title: 'Coco', year: '2017' },
+];
+
 function getMovie(title: string): Movie | undefined {
   return MOVIES.find((m) => m.title === title);
 }
@@ -951,9 +1046,20 @@ console.log(movie.year);              // ✗ TypeScript: 'movie' is possibly 'un
 if (movie) console.log(movie.year);   // ✓ inside the if, TypeScript knows it's a Movie
 ```
 
+🔎 **Line by line.**
+
+- `(m) => m.title === title` is the test. `find` calls it with each movie in turn (`m`). It answers `true` when that
+  movie's title is the one we're looking for.
+- `find` stops at the first `true` and gives back that movie. For `'Nemo'`, no movie matches, so it gives back
+  `undefined`.
+- `: Movie | undefined` says honestly that both can happen.
+- `movie.year` is refused by TypeScript, because `movie` might be `undefined`, which has no `.year`.
+- Inside `if (movie)`, TypeScript knows `movie` can't be `undefined` (that's falsy, Lesson 0), so `movie.year` is
+  allowed.
+
 ### 🔬 Try it
 
-With the `movies` list still in the console:
+With the `movies` list from Lesson 2 still in the console:
 
 ```js
 movies.find((m) => m.title === 'Coco')   // { title: 'Coco', year: '2017' }
@@ -962,131 +1068,342 @@ movies.find((m) => m.title === 'Nemo')   // undefined
 
 ### ⚠️ Common mistakes
 
-- Using `.filter()` instead. It returns a *list* (maybe empty), not one item.
-- Writing the return type as just `Movie`. Then TypeScript stops warning callers, and a wrong address crashes the page.
+- Using `.filter()` instead. It gives back a *list* of every match (maybe an empty one), not one item.
+- Writing the return type as just `Movie`. Then TypeScript stops warning the callers, and a wrong address crashes the
+  page.
 
 ---
 
 ## 📝 Homework B1: The data door
 
-**Goal:** write a file that hands out the site's projects, blog posts and About blocks through five small functions,
-so that no other file ever imports the raw data lists.
+**Goal:** a file, `content.ts`, that hands out the site's projects, blog posts and About blocks through five small
+functions, so that no other file ever imports the raw data lists.
 
-📁 **File:** create [src/data/content.ts](../src/data/content.ts)
-📚 **Lessons you'll need:** 1, 2 and 3
+📁 **Files:** create [src/data/content.ts](../src/data/content.ts) (Tasks 1 to 5), then change
+[src/App.tsx](../src/App.tsx) (Task 6)
+📚 **You'll need:** Lessons 1, 2 and 3
 
-> You've already done this homework. Go through the tasks and check your file against each one.
-> Tasks 2 and 3 contain the two improvements from my review.
+> **You've already done this homework.** Go through the tasks anyway, and compare your file with each one. Your
+> `content.ts` works, but it's missing two things the tasks ask for: the shared `newestFirst` function (Tasks 2 and 3),
+> and the return types (Tasks 3, 4 and 5). Your `App.tsx` still imports `ProjectItem` and `BlogPost` from
+> `./data/portfolioData` (Task 6).
+
+**What's in the data.** `src/data/portfolioData.ts` (the back room) exports three lists and their types:
+
+| List | Type of each item | Holds | Fields you'll use |
+| --- | --- | --- | --- |
+| `PROJECTS` | `ProjectItem` | the 6 projects | `id`, `updatedAt` |
+| `BLOG_POSTS` | `BlogPost` | the 7 blog posts | `id`, `updatedAt` |
+| `ABOUT_MASONRY` | `MasonryBlock` | the 6 boxes on the About page | none |
+
+`updatedAt` is the date the item was last changed, written as text like `'2026-09-28'`. `id` is a short unique name,
+like `'hyperion-raft-mesh'`.
 
 ### Task 1 · Imports and types
 
 🧰 **Uses:** `import`, `import type` and `export type` (Lesson 1).
 
-At the top of `content.ts`, import the three data lists `PROJECTS`, `BLOG_POSTS` and `ABOUT_MASONRY`
-from `./portfolioData`. From the same file, import the three types `ProjectItem`, `BlogPost` and
-`MasonryBlock` as *types only*. Then export those same three types again from `content.ts`, so any other file can get
-both the functions and the types from `content.ts` alone. Lesson 1, in the part "Passing a type through the desk",
-shows the two kinds of line you need.
+**Write it.**
 
-**Example:** when this task is done, another file can write this, and it works:
+1. Create the file `src/data/content.ts`, in the same folder as `portfolioData.ts`.
+2. On the first line, import the three lists `ABOUT_MASONRY`, `BLOG_POSTS` and `PROJECTS` from `'./portfolioData'`.
+3. On the second line, import the three types `BlogPost`, `MasonryBlock` and `ProjectItem` from `'./portfolioData'`,
+   with `import type`.
+4. On the third line, export those same three types again with `export type { ... };`, so any other file can get the
+   types from `content.ts` too (Lesson 1, "Passing a type through the desk").
+
+✅ **Check:** `npm run typecheck` is clean.
+
+<details>
+<summary>💡 Solution</summary>
 
 ```ts
-import type { BlogPost, ProjectItem } from './data/content';
+import { ABOUT_MASONRY, BLOG_POSTS, PROJECTS } from './portfolioData';
+import type { BlogPost, MasonryBlock, ProjectItem } from './portfolioData';
+
+export type { BlogPost, MasonryBlock, ProjectItem };
 ```
+
+- Line 1 brings in the three lists. They're data (real values), so it's a plain `import`.
+- Line 2 brings in the three types. Types aren't values, so it's `import type`.
+- Line 3 hands the three types on. Now `App.tsx` can write `import type { BlogPost } from './data/content';`.
+
+</details>
 
 ### Task 2 · `newestFirst(a, b)`
 
-🧰 **Uses:** typed parameters and the object shape `{ updatedAt: string }` (Lesson 0, Part B); `localeCompare` and compare functions (Lesson 2).
+🧰 **Uses:** typed parameters and the object shape `{ updatedAt: string }` (Lesson 0, Part B); `localeCompare` and
+compare functions (Lesson 2).
 
-Write a function named `newestFirst` that `.sort()` can use to put items in newest-first order.
-It takes two items, `a` and `b`. Each item can be anything that has an `updatedAt` field holding a date
-written as text, like `'2026-09-28'`. Give both parameters the type `{ updatedAt: string }`, so the
-same function works for projects and for posts. The function returns a negative number when `a` is newer
-than `b`, a positive number when `b` is newer than `a`, and `0` when both have the same date. Compare the two
-dates as text with `localeCompare`, the way Lesson 2 sorts its movies by year. Don't export this function:
-only `content.ts` uses it.
+This is the compare function that Task 3 hands to `.sort()`. Projects and posts are different types, but both have an
+`updatedAt` field, so one function can sort both.
 
-**Example:**
+**Write it.** Below the imports:
+
+1. Write a function named `newestFirst`. Don't export it: only `content.ts` uses it.
+2. It has two parameters, `a` and `b`. Give **both** the type `{ updatedAt: string }`: "any object that has an
+   `updatedAt` text field".
+3. Its body is one line: return `b.updatedAt.localeCompare(a.updatedAt)`. That's `b` first, then `a`, for newest
+   first (Lesson 2).
+
+✅ **Check:** at the very bottom of `content.ts`, add these three lines for a moment:
 
 ```ts
-newestFirst({ updatedAt: '2026-09-28' }, { updatedAt: '2026-08-01' }); // -1  (a is newer)
-newestFirst({ updatedAt: '2026-01-14' }, { updatedAt: '2026-06-22' }); // 1   (b is newer)
-newestFirst({ updatedAt: '2026-05-12' }, { updatedAt: '2026-05-12' }); // 0   (same date)
+console.log(newestFirst({ updatedAt: '2026-09-28' }, { updatedAt: '2026-08-01' }));
+console.log(newestFirst({ updatedAt: '2026-01-14' }, { updatedAt: '2026-06-22' }));
+console.log(newestFirst({ updatedAt: '2026-05-12' }, { updatedAt: '2026-05-12' }));
 ```
+
+Open your site with the console open. You should see `-1` (the first is newer, so it goes first), then `1` (the second
+is newer), then `0` (same date). Then delete the three lines.
+
+<details>
+<summary>💡 Solution</summary>
+
+```ts
+// For sort(): the item updated most recently comes first.
+function newestFirst(a: { updatedAt: string }, b: { updatedAt: string }) {
+  return b.updatedAt.localeCompare(a.updatedAt);
+}
+```
+
+When `a` is newer, `b.updatedAt` comes *before* `a.updatedAt` as text, so `localeCompare` gives a negative number, and
+`sort` puts `a` first.
+
+</details>
 
 ### Task 3 · `getProjects()` and `getPosts()`
 
-🧰 **Uses:** return types like `ProjectItem[]` (Lesson 0, Part B); copying with `[...list]`, and `.sort` with a compare function you hand over without `()` (Lesson 2; Lesson 0, Part A).
+🧰 **Uses:** return types like `ProjectItem[]` (Lesson 0, Part B); copying with `[...list]`, and `.sort` with a compare
+function you hand over without `()` (Lesson 2; Lesson 0, Part A).
 
-Write and export two functions that return a whole list, newest first. `getProjects` takes nothing and
-returns every project, sorted with `newestFirst`. Its return type is `ProjectItem[]`. `getPosts` does the
-same for the blog posts and returns a `BlogPost[]`. Neither function may change the order of the original
-`PROJECTS` or `BLOG_POSTS` arrays. Sort a copy, never the original. Lesson 2 shows how to make the copy, and
-what goes wrong without it.
+**Write it.**
 
-**Example:**
+1. Write and export a function named `getProjects`. It takes nothing, and its return type is `ProjectItem[]` (a list
+   of projects).
+2. Its body is one line: return a **copy** of `PROJECTS`, sorted with `newestFirst`. Make the copy with
+   `[...PROJECTS]`, then call `.sort` on it with `newestFirst` (no `()` after `newestFirst`).
+3. Write and export `getPosts` the same way, for `BLOG_POSTS`, with the return type `BlogPost[]`.
+
+> **Why sort at all, when the page looks the same?** The data in `portfolioData.ts` happens to be written newest
+> first already, so you won't see a difference on the home page. The sort makes sure that stays true when you add a
+> project in the wrong place, or when the data comes from Sanity in some other order.
+
+✅ **Check:** for a moment, add these lines at the bottom of `content.ts`, open the site, and look at the console:
 
 ```ts
-getProjects().length;  // 6
-getProjects()[0].id;   // 'hyperion-raft-mesh'  (updated 2026-09-28, the newest project)
-getPosts().length;     // 7
-getPosts()[0].id;      // 'modular-architecture-in-full-stack-systems'  (2026-09-30, the newest post)
+console.log(getProjects().length);
+console.log(getProjects()[0].id);
+console.log(getPosts().length);
+console.log(getPosts()[0].id);
+console.log(getProjects() !== PROJECTS);
 ```
+
+You should see:
+
+```text
+6
+hyperion-raft-mesh
+7
+modular-architecture-in-full-stack-systems
+true
+```
+
+The last line, `true`, means `getProjects()` gave back a *different* list from `PROJECTS`: a copy. If it says `false`,
+you sorted the original. Delete the five lines afterwards.
+
+<details>
+<summary>💡 Solution</summary>
+
+```ts
+export function getProjects(): ProjectItem[] {
+  return [...PROJECTS].sort(newestFirst);
+}
+
+export function getPosts(): BlogPost[] {
+  return [...BLOG_POSTS].sort(newestFirst);
+}
+```
+
+- `[...PROJECTS]` is the copy, so `sort` reorders the copy and not the real list.
+- `.sort(newestFirst)` hands `sort` the function (no `()`), and `sort` calls it for each pair it compares.
+- `sort` gives back the sorted list, so you can `return` its result straight away.
+
+</details>
 
 ### Task 4 · `getProject(id)` and `getPost(id)`
 
-🧰 **Uses:** `.find` and `| undefined` (Lesson 3); arrow functions (Lesson 0, Part A).
+🧰 **Uses:** `.find` and `| undefined` (Lesson 3); arrow functions and `===` (Lesson 0, Part A).
 
-Write and export two functions that find one item by its id. `getProject` takes one `string`, `id`,
-and returns the project whose `id` is exactly that text. When no project has that id, it returns `undefined`,
-so its return type is `ProjectItem | undefined`. `getPost` does the same for the blog posts, with the return type
-`BlogPost | undefined`. Use `.find`, as in Lesson 3. Don't sort anything here.
+**Write it.**
 
-**Example:**
+1. Write and export a function named `getProject`. It has one parameter, `id`, of type `string`. Its return type is
+   `ProjectItem | undefined` (a project, or nothing).
+2. Its body is one line: return the result of `PROJECTS.find(...)`. The test you give `find` is an arrow function with
+   one parameter, `project`, that is true when `project.id === id`.
+3. Write and export `getPost` the same way, for `BLOG_POSTS`, with the return type `BlogPost | undefined`. Call the
+   arrow function's parameter `post`.
+
+Don't sort anything here: `find` doesn't care about the order.
+
+✅ **Check:** for a moment, add these lines at the bottom of `content.ts`:
 
 ```ts
-getProject('hyperion-raft-mesh');            // the Hyperion project object
-getProject('nope');                          // undefined
-getPost('zero-allocation-state-machines');   // the post whose readTime is '7 min read'
-getPost('nope');                             // undefined
+console.log(getProject('hyperion-raft-mesh')?.title);
+console.log(getProject('nope'));
+console.log(getPost('zero-allocation-state-machines')?.readTime);
+console.log(getPost('nope'));
 ```
+
+(The `?.` before `title` reads the field only if something was found; Lesson 0 showed `?.()` for functions, and it
+works the same way for fields.) You should see:
+
+```text
+Hyperion Distributed Raft Mesh
+undefined
+7 min read
+undefined
+```
+
+Delete the lines afterwards.
+
+<details>
+<summary>💡 Solution</summary>
+
+```ts
+export function getProject(id: string): ProjectItem | undefined {
+  return PROJECTS.find((project) => project.id === id);
+}
+
+export function getPost(id: string): BlogPost | undefined {
+  return BLOG_POSTS.find((post) => post.id === id);
+}
+```
+
+`find` calls the arrow function with each project in turn and gives back the first one whose `id` matches, or
+`undefined` when none does.
+
+</details>
 
 ### Task 5 · `getAboutBlocks()`
 
 🧰 **Uses:** a return type (Lesson 0, Part B).
 
-Write and export a function named `getAboutBlocks` that takes nothing and returns the About blocks,
-`ABOUT_MASONRY`, with the return type `MasonryBlock[]`.
+**Write it.** Write and export a function named `getAboutBlocks`. It takes nothing, its return type is
+`MasonryBlock[]`, and it returns `ABOUT_MASONRY`. The About page shows the blocks in the order they're written, so
+there's nothing to sort.
 
-**Example:**
+✅ **Check:** for a moment, add `console.log(getAboutBlocks().length);` and `console.log(getAboutBlocks()[0].id);` at the
+bottom of `content.ts`. The console shows `6`, then `bio-lead`. Delete the two lines afterwards.
+
+<details>
+<summary>💡 Solution</summary>
 
 ```ts
-getAboutBlocks().length;  // 6
-getAboutBlocks()[0].id;   // 'bio-lead'
+export function getAboutBlocks(): MasonryBlock[] {
+  return ABOUT_MASONRY;
+}
 ```
+
+It looks almost too simple, but it matters: once every page asks `getAboutBlocks()`, moving the blocks to Sanity only
+changes this one function.
+
+</details>
 
 ### Task 6 · Make `App.tsx` use the data door
 
 🧰 **Uses:** `import` and `import type` (Lesson 1).
 
-Change `src/App.tsx` so it gets all of its data through `content.ts`:
+`App.tsx` used to import the raw lists from `./data/portfolioData` and sort and search them itself. Now it asks the
+desk instead. Do these edits in `src/App.tsx`:
 
-- **Imports.** The import from `./data/portfolioData` keeps only the two types `ThemeMode` and `PhosphorColor`.
-  Import the five functions from `./data/content`, and import the types `ProjectItem` and `BlogPost` from
-  `./data/content` too.
-- **Replace each use of the raw lists:**
-  - `sortedProjects` gets its value from `getProjects()`, and `sortedBlogs` from `getPosts()`.
-  - Inside the URL effect, the `.find(...)` on `BLOG_POSTS` becomes `getPost(blogIdParam)`, and the
-    `.find(...)` on `PROJECTS` becomes `getProject(projectIdParam)`.
-  - Both `ABOUT_MASONRY.map(` become `getAboutBlocks().map(`.
+**Write it.**
+
+1. **The `portfolioData` import** (near the top, search `from './data/portfolioData'`). Remove `PROJECTS`,
+   `BLOG_POSTS`, `ABOUT_MASONRY`, `ProjectItem` and `BlogPost` from it. It keeps only `ThemeMode` and
+   `PhosphorColor`.
+2. **New imports**, under the other imports:
+   - the five functions `getAboutBlocks`, `getPost`, `getPosts`, `getProject` and `getProjects`, from
+     `'./data/content'`;
+   - the two types `BlogPost` and `ProjectItem`, from `'./data/content'`, with `import type`.
+3. **The two sorted lists** (search `const sortedProjects` and `const sortedBlogs`). Each one used to sort a copy of a
+   raw list itself. Make `sortedProjects` get its value from `getProjects()`, and `sortedBlogs` from `getPosts()`.
+4. **The two searches** inside the effect that reads the address (search `blogIdParam` and `projectIdParam`). Replace
+   the `BLOG_POSTS.find(...)` with `getPost(blogIdParam)`, and the `PROJECTS.find(...)` with
+   `getProject(projectIdParam)`.
+5. **The About blocks** (search `ABOUT_MASONRY.map(`; there are two). Change both to `getAboutBlocks().map(`.
+
+✅ **Check:**
+
+- `npm run typecheck` is clean.
+- Searching `App.tsx` (Ctrl+F) for `PROJECTS`, `BLOG_POSTS` or `ABOUT_MASONRY` finds nothing.
+- The home page shows the same 3 projects and 3 posts, in the same order as before, and the About page shows its
+  6 boxes.
+
+<details>
+<summary>💡 Solution</summary>
+
+The imports:
+
+```tsx
+import { PhosphorColor, ThemeMode } from './data/portfolioData';
+// ...the other imports stay as they are...
+import { getAboutBlocks, getPost, getPosts, getProject, getProjects } from './data/content';
+import type { BlogPost, ProjectItem } from './data/content';
+```
+
+The two sorted lists. Before:
+
+```tsx
+const sortedProjects = [...PROJECTS].sort((a, b) =>
+  b.updatedAt.localeCompare(a.updatedAt)
+);
+// ...
+const sortedBlogs = [...BLOG_POSTS].sort((a, b) =>
+  b.updatedAt.localeCompare(a.updatedAt)
+);
+```
+
+After:
+
+```tsx
+const sortedProjects = getProjects();
+// ...
+const sortedBlogs = getPosts();
+```
+
+The two searches. Before:
+
+```tsx
+const foundBlog = BLOG_POSTS.find(
+  (b) => b.id.toLowerCase() === blogIdParam.toLowerCase()
+);
+// ...
+const foundProject = PROJECTS.find(
+  (p) => p.id.toLowerCase() === projectIdParam.toLowerCase()
+);
+```
+
+After:
+
+```tsx
+const foundBlog = getPost(blogIdParam);
+// ...
+const foundProject = getProject(projectIdParam);
+```
+
+And both `ABOUT_MASONRY.map(` become `getAboutBlocks().map(`.
+
+(Homework C2 deletes that address effect completely, so the two searches only have to work until then.)
+
+</details>
 
 ### ✅ Done when
 
 - `npm run typecheck` is clean.
-- The home page shows the same 3 projects and 3 posts, in the same order as before.
+- Your whole `content.ts` matches the five solutions above (the order of the functions doesn't matter).
 - Searching `App.tsx` for `PROJECTS`, `BLOG_POSTS` or `ABOUT_MASONRY` finds nothing.
-- With `console.log(getProject('nope'));` as the first line inside `App`, the console prints `undefined`.
-  Remove that line afterwards.
+- The home page shows the same 3 projects and 3 posts, in the same order as before.
 
 🔍 Then compare with the box at the end of **B1** in split-plan.md.
 
