@@ -3783,131 +3783,962 @@ an `onClick`.
 
 ## 📝 Homework C2: App uses the router
 
-**Goal:** `App.tsx` stops storing which page is open. On every render, it reads the address with `usePath()` and works
-the page out from it. Every button or link that changes the page becomes a `<Link>` or a call to `navigate`.
+**Goal:** `App.tsx` stops *storing* which page is open. On every render it reads the address with `usePath()` and
+*works out* the page from it. Every button and link that changes the page just goes to an address, with your `<Link>`
+or with `navigate`. Afterwards, every page has a real address: you can refresh it, bookmark it, share it, and Back and
+Forward work.
 
-📁 **Files:** [src/App.tsx](../src/App.tsx), and one line in [src/components/BlogDetailView.tsx](../src/components/BlogDetailView.tsx)
-📚 **You'll need:** Lesson 9, and 🔧 Build-along 3
+📁 **Files:** [src/App.tsx](../src/App.tsx), and one line in
+[src/components/BlogDetailView.tsx](../src/components/BlogDetailView.tsx)
+📚 **You'll need:** Homework C1 finished (this homework uses your `router.tsx`), Lesson 9, and 🔧 Build-along 3,
+especially **Stage 4 (MiniShop)**: this homework is MiniShop again, inside `App`.
 
-> The line numbers below are where things are *before you start*. They move as you edit,
-> so find each place by searching (Ctrl+F) for the quoted text.
+### What changes, and why
 
-### Task 1 · The menu list
+**Today**, `App.tsx` decides which page to show with three pieces of **state**:
 
-🧰 **Uses:** a list of objects (Lesson 0, Part A).
+| State | What it holds | For example |
+| --- | --- | --- |
+| `activePage` | which page is open | `'blog'` |
+| `selectedProject` | the open project, or `null` when none is open | the Hyperion project |
+| `selectedBlogPost` | the open blog post, or `null` | the "Zero-Allocation State Machines" post |
 
-Import `Link`, `navigate` and `usePath` from `./router`. Then, just above `export default function App()`
-(line 40), create a constant named `NAV_ITEMS` that lists the four menu entries. Each entry is an object with a
-`label` (the text shown in the menu) and a `to` (the address it opens). The entries, in this order, are:
+Three helper functions change that state: `switchPage(page)`, `openProjectPage(project)` and
+`openBlogPostPage(post)`. They're called from **19 places**: the menus, the cards, the buttons and the footer. Each
+helper also changes the address with `pushState`. And a big effect, `syncStateFromUrl`, does the opposite: on load,
+and on Back and Forward, it reads the address and sets the three states to match. So the same fact ("which page is
+open") is kept in **two** places, the state and the address, and lots of code exists only to keep them agreeing
+(Build-along 3, Stage 2, showed how that goes wrong).
 
-- Home → `/`
-- Portfolio → `/projects`
-- Blog → `/blog`
-- About → `/about`
+**After C2:**
 
-**Example:**
+1. The **address is the only truth**. `App` reads it with `usePath()` and works out `activePage`, `selectedProject` and
+   `selectedBlogPost` on every render (Lesson 9). The three `useState`s, the effect and the three helpers are deleted.
+2. Every one of the 19 places just **goes to an address**, with `<Link to="...">` or `navigate('...')`. `usePath`
+   hears it, `App` renders again, and works out the new page.
+3. The addresses get simpler:
 
-```ts
-NAV_ITEMS.length;  // 4
-NAV_ITEMS[2];      // { label: 'Blog', to: '/blog' }
+| Page | Old address | New address |
+| --- | --- | --- |
+| Home | `/` | `/` |
+| Portfolio (all projects) | `/portfolio` | `/projects` |
+| One project | `/portfolio?project_id=hyperion-raft-mesh` | `/projects/hyperion-raft-mesh` |
+| Blog (all posts) | `/blogs` | `/blog` |
+| One post | `/blogs?blog_id=zero-allocation-state-machines` | `/blog/zero-allocation-state-machines` |
+| About | `/about` | `/about` |
+| 404 | `/404` | any address that isn't one of the above |
+
+**It's MiniShop again.** Each part of Build-along 3, Stage 4 has a twin in this homework:
+
+| MiniShop (Build-along 3, Stage 4) | `App.tsx` after C2 |
+| --- | --- |
+| `SHOP_LINKS`, the list of menu items | `NAV_ITEMS` (Task 1) |
+| `usePath()`, then `split('/').filter(Boolean)` | the same (Task 2) |
+| `let page = 'not found'` and its `else if` chain | `let activePage: ActivePage = 'notfound'` and its chain, plus `selectedProject` and `selectedBlogPost` (Task 2) |
+| the `showing: {page}` line | `App`'s JSX that shows a page (already there; you don't change it, see below) |
+| the menu: `SHOP_LINKS.map` of `<Link>`s, marking the current section | the desktop menu and the phone menu (Task 4) |
+
+**How `App`'s JSX picks the page.** This part of `App.tsx` is already there, and you **don't change it**. It's a chain
+of `? :` (Lesson 0) that checks the three values in this order, and shows the first page that matches:
+
+```tsx
+{selectedProject ? (
+  <ProjectDetailView project={selectedProject} ... />   // 1. a project is open
+) : selectedBlogPost ? (
+  <BlogDetailView post={selectedBlogPost} ... />        // 2. a blog post is open
+) : activePage === 'notfound' ? (
+  <Pagenotfound ... />                                  // 3. the 404 page
+) : activePage === 'portfolio' ? (
+  ...the Portfolio page...                              // 4.
+) : activePage === 'blog' ? (
+  ...the Blog page...                                   // 5.
+) : activePage === 'about' ? (
+  ...the About page...                                  // 6.
+) : (
+  ...the Home page...                                   // 7. anything else
+)}
 ```
+
+So your only job in Task 2 is to give those three values the right contents for each address. This table shows what
+they must be (it's the picture below, as text):
+
+| Address | `section` | `id` | `selectedProject` | `selectedBlogPost` | `activePage` | The chain shows |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | `undefined` | `undefined` | `undefined` | `undefined` | `'home'` | Home |
+| `/projects` | `'projects'` | `undefined` | `undefined` | `undefined` | `'portfolio'` | Portfolio |
+| `/projects/hyperion-raft-mesh` | `'projects'` | `'hyperion-raft-mesh'` | **the project** | `undefined` | `'notfound'` | the project (checked first) |
+| `/projects/nope` | `'projects'` | `'nope'` | `undefined` (no such id) | `undefined` | `'notfound'` | 404 |
+| `/blog` | `'blog'` | `undefined` | `undefined` | `undefined` | `'blog'` | Blog |
+| `/blog/zero-allocation-state-machines` | `'blog'` | `'zero-…'` | `undefined` | **the post** | `'notfound'` | the post |
+| `/blog/nope` | `'blog'` | `'nope'` | `undefined` | `undefined` (no such id) | `'notfound'` | 404 |
+| `/about` | `'about'` | `undefined` | `undefined` | `undefined` | `'about'` | About |
+| `/whatever` | `'whatever'` | `undefined` | `undefined` | `undefined` | `'notfound'` | 404 |
+
+Look at the project row: `activePage` is `'notfound'` there, and that's fine. The chain checks `selectedProject`
+*first*, so the project page wins. `'notfound'` only shows when nothing above it matched, like for `/projects/nope`.
+
+![For each address: section, id, selectedProject, selectedBlogPost, activePage, and which page shows](img/lessons/HW-app-flow.jpg)
+
+### Before you start
+
+**Finding each place.** Every place to change has a 🔍 **Find** line: press **Ctrl+F** in `App.tsx` and search for
+that text. The line number next to it is where it was in your file *before you started C2*. Every edit moves the lines
+below it, so trust the search text, not the number.
+
+**Reading the snippets.** Each place shows a **Before** snippet: what you'll find in your file. To keep them readable,
+the snippets leave out the indentation, and long `className="..."` values are shortened to `"…"`. Keep your real
+`className`s exactly as they are, unless a step says otherwise.
+
+**If you already started:** you've done part of Tasks 1 and 2. Your `NAV_ITEMS` uses the field name `href` and the
+address `/portfolio`. Task 1 asks for `to` and `/projects`, so change those. Your three `useState`s are already deleted,
+so in Task 2 you can go straight to step 2. The router import at the very top of the file is fine where it is.
+
+### Task 1 · Import the router, and the menu list
+
+🧰 **Uses:** `import` (Lesson 1); objects and lists (Lesson 0, Part A).
+
+**Write it.**
+
+1. 🔍 **Find** `from './data/content';` (line 36). On a new line below it, import `Link`, `navigate` and `usePath`
+   from `'./router'`.
+2. 🔍 **Find** `type ActivePage =` (line 38). Below it, leave one empty line, then create a constant named
+   `NAV_ITEMS`. It's a list of four objects, one per menu entry. Each object has two fields:
+   - `label`: the text shown in the menu;
+   - `to`: the address that entry opens.
+
+   The four entries, in this order:
+
+   | `label` | `to` |
+   | --- | --- |
+   | `'Home'` | `'/'` |
+   | `'Portfolio'` | `'/projects'` |
+   | `'Blog'` | `'/blog'` |
+   | `'About'` | `'/about'` |
+
+The field is called `to` because `Link`'s prop is called `to`: later you'll write `to={item.to}`.
+
+✅ **Check:** `npm run typecheck` is clean. (Imports you haven't used yet don't cause errors.)
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
+import { Link, navigate, usePath } from './router';
+```
+
+```tsx
+type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
+
+const NAV_ITEMS = [
+  { label: 'Home', to: '/' },
+  { label: 'Portfolio', to: '/projects' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'About', to: '/about' },
+];
+```
+
+</details>
 
 ### Task 2 · Work out the page from the address
 
-🧰 **Uses:** `split`, `filter(Boolean)` and `const [section, id]` (Lesson 9); `&&`, `!`, truthy values and `? :` (Lesson 0, Part A); `let` with a type, like `let activePage: ActivePage` (Lesson 0, Part B).
+🧰 **Uses:** `usePath()` (Homework C1); `split`, `filter(Boolean)` and `const [section, id]`, and the `let` +
+`else if` chain (Lesson 9); `&&`, `!` and `? :` (Lesson 0, Part A); `let` with a type, like `let activePage:
+ActivePage` (Lesson 0, Part B); the whole shape (Build-along 3, Stage 4).
 
-Find `// Page & View State` (line 50). Delete the three `useState`s under it that hold `activePage`,
-`selectedProject` and `selectedBlogPost`, and in the same place work out those three values from the address
-instead:
+🔍 **Find** `// Page & View State` (line 50). **Before:**
 
-1. Get the address with `usePath()`, and split it into its first two parts, `section` and `id`, exactly as in Lesson 9.
-2. `selectedProject` is `getProject(id)` when `section` is `'projects'` *and* there is an `id`. In every other case
-   it is `undefined`.
-3. `selectedBlogPost` works the same way for `'blog'`, using `getPost(id)`.
-4. `activePage` is declared with `let` and the type `ActivePage`. Its value is:
-   - `'home'` when there is no section,
-   - `'portfolio'` for exactly `/projects`,
-   - `'blog'` for exactly `/blog`,
-   - `'about'` for exactly `/about`,
-   - `'notfound'` for every other address, including any address that has an `id`.
+```tsx
+// Page & View State
+const [activePage, setActivePage] = useState<ActivePage>('home');
+const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
+  null
+);
+const [selectedBlogPost, setSelectedBlogPost] = useState<BlogPost | null>(
+  null
+);
+```
 
-These lines must stay above `if (theme === 'terminal')`, where the old `useState`s were.
+**Write it.**
 
-Your values must match this table. Each row is one address, with the values your code should give for it:
+1. Delete the three `useState`s under the comment (7 lines, from `const [activePage` down to the `);` that closes
+   `selectedBlogPost`). Keep the comment.
+2. In their place, under the comment, write these lines, in this order:
+   1. `const path = usePath();`
+   2. Split `path` into `section` and `id`, with the same line as MiniShop:
+      `const [section, id] = path.split('/').filter(Boolean);`
+   3. A constant `selectedProject`. Use `? :`: when `section === 'projects' && id` is true, it's `getProject(id)`;
+      otherwise it's `undefined`.
+   4. A constant `selectedBlogPost`, the same way: when `section === 'blog' && id`, it's `getPost(id)`; otherwise
+      `undefined`.
+   5. `let activePage: ActivePage = 'notfound';`: the "nothing matched" answer.
+   6. An `if` / `else if` chain that overwrites `activePage`, most specific case first:
+      - `if` there's no section (`!section`): `'home'`;
+      - `else if` the section is `'projects'` and there's no id: `'portfolio'`;
+      - `else if` the section is `'blog'` and there's no id: `'blog'`;
+      - `else if` the section is `'about'` and there's no id: `'about'`.
 
-![For each address: section, id, selectedProject, selectedBlogPost, activePage, and which page shows](img/lessons/HW-app-flow.jpg)
+      Everything else keeps `'notfound'`.
+
+**Why each piece is the way it is:**
+
+- `getProject(id)` (from Homework B1) already gives back `undefined` for an unknown id. So `/projects/nope` gets no
+  project, and the chain falls through to the 404 page by itself.
+- The old states held `null` for "nothing open"; the new values hold `undefined`. The page chain only asks "is there
+  one?" (truthy or falsy, Lesson 0), so both work the same.
+- These lines **must stay where the old `useState`s were**: near the top of `App`, above the line
+  `if (theme === 'terminal') {` (line 215). That `if` returns early, and `usePath()` is a hook, so it must run before
+  any early `return` (Lesson 7, "The rules of hooks").
+
+✅ **Check:** `npm run typecheck` now shows errors like `Cannot find name 'setActivePage'`. **That's expected**: the old
+effect and helpers still use the deleted states. Task 3 deletes them.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+// Page & View State
+// Worked out from the address on every render. Nothing here is stored.
+const path = usePath();
+const [section, id] = path.split('/').filter(Boolean);
+
+// A project page is /projects/<id>, and a blog post is /blog/<id>.
+const selectedProject = section === 'projects' && id ? getProject(id) : undefined;
+const selectedBlogPost = section === 'blog' && id ? getPost(id) : undefined;
+
+// Every other page. An address that matches nothing gets the 404 page.
+let activePage: ActivePage = 'notfound';
+if (!section) activePage = 'home';
+else if (section === 'projects' && !id) activePage = 'portfolio';
+else if (section === 'blog' && !id) activePage = 'blog';
+else if (section === 'about' && !id) activePage = 'about';
+```
+
+Read the chain like MiniShop's: start with "not found", and overwrite it with the first case that matches.
+
+</details>
 
 ### Task 3 · Delete the old way of switching pages
 
 🧰 **Uses:** nothing new.
 
-Delete the `useEffect` that starts with the comment `// Parse URL (` (lines 73 to 130). Then delete the three
-functions after it, `openBlogPostPage`, `openProjectPage` and `switchPage` (lines 132 to 177).
+These are the old effect and the three helpers. Nothing calls `setActivePage` and friends any more after Task 2, so
+they all go.
 
-After this, `npm run typecheck` shows 19 errors: one for every place that still calls one of those three
-functions. Task 4 fixes them all.
+🔍 **Find** `// Parse URL (` (line 73). **Before** (the middle is cut out here; it's about 100 lines):
+
+```tsx
+// Parse URL (/blogs?blog_id=... or /blogs?blod_id=... or /portfolio?project_id=...) on mount & popstate
+useEffect(() => {
+  const syncStateFromUrl = () => {
+    const path = window.location.pathname.toLowerCase();
+    // ... (about 50 more lines) ...
+  };
+
+  syncStateFromUrl();
+  window.addEventListener('popstate', syncStateFromUrl);
+  return () => window.removeEventListener('popstate', syncStateFromUrl);
+}, []);
+
+const openBlogPostPage = (post: BlogPost) => {
+  setSelectedProject(null);
+  // ... (about 40 more lines) ...
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+};
+```
+
+**Write it.**
+
+1. Select from the line `// Parse URL (` down to the `}, []);` that closes that `useEffect` (line 130, right after
+   `return () => window.removeEventListener('popstate', syncStateFromUrl);`).
+2. Keep selecting further down, through the three functions `openBlogPostPage`, `openProjectPage` and `switchPage`,
+   down to the `};` that closes `switchPage` (line 177). The next thing after it is a comment that starts with `/**`
+   and `Left side of toggle switch`: that stays.
+3. Delete the selection.
+
+✅ **Check:**
+
+- `npm run typecheck` now shows **19 errors**, all like `Cannot find name 'switchPage'`,
+  `'openProjectPage'` or `'openBlogPostPage'`. They're the places that still call the deleted helpers. Task 4 fixes
+  every one of them.
+- The site still runs (Vite shows the page even when TypeScript complains). Type each of these addresses into the
+  address bar and press Enter. Each one should show the page from the table above: `/projects`,
+  `/projects/hyperion-raft-mesh`, `/blog/zero-allocation-state-machines`, `/about`, `/projects/nope` (404) and
+  `/whatever` (404). **Clicking** things is still broken until Task 4.
+
+<details>
+<summary>💡 Solution</summary>
+
+All of those lines are simply gone. Right after `const rightSideDarkClicksRef = useRef<number>(0);` and an empty line,
+the next thing is now the `/**` comment about the toggle switch.
+
+</details>
 
 ### Task 4 · Replace every page switch
 
-🧰 **Uses:** `<Link>` (Homework C1); arrow functions that call `navigate` later, like `() => navigate('/blog')` (Lesson 0, "Handing over a function vs calling it"); template strings like `` `/blog/${post.id}` `` and `??` (Lesson 0, Part A); `.map` with `key`, and a `className` that marks the current item (Build-along 3, Stage 3); `#hash` links (Lesson 4); `e.stopPropagation()` (Lesson 8).
+🧰 **Uses:** `<Link>` and `navigate` (Homework C1); arrow functions that call `navigate` later, like
+`() => navigate('/blog')` (Lesson 0, "Handing over a function vs calling it"); template strings like
+`` `/blog/${post.id}` `` and `??` (Lesson 0, Part A); `.map` with `key`, and a `className` that marks the current item
+(Build-along 3, Stages 3 and 4); `#hash` links (Lesson 4); `e.preventDefault()` and `e.stopPropagation()` (Lesson 8).
 
-Fix each place using one of these three rules:
+Every place that called `switchPage`, `openProjectPage` or `openBlogPostPage` must now go to an address instead. There
+are three ways to do that, and each place says which one it uses.
 
-- **Rule 1 (`<Link>`):** an element whose only job is to open another page becomes a `<Link>` with the right `to`.
-  Remove its `type`, `href` and `onClick`. Keep its `className` and everything inside it.
-- **Rule 2 (`navigate`):** where the code needs a *function*, give it a small arrow function that calls `navigate`
-  with the address, like `onBack={() => navigate('/projects')}`. Not `onBack={navigate('/projects')}`: that calls it right
-  away, while the page is still drawing (Lesson 0, "Handing over a function vs calling it"). This rule is for the `onBack`,
-  `onSelectProject`, `onSelectPost` and `onGoHome` props, and the `onClick` of a card or row. `onSelectProject` and
-  `onSelectPost` hand your function the chosen project or post, so theirs take one parameter:
-  `(project) => navigate(...)`.
-- **Rule 3 (plain `<a>`):** **Contact Me** only scrolls down the same page. It becomes a plain `<a>` with
-  `href="#section-contact"`.
+**Rule 1 · It's a link → make it a `<Link>`.** When an element's only job is to open another page, it becomes a
+`<Link to="...">`:
 
-These are all the places, from the top of the file to the bottom:
+- change the opening tag's name to `Link`, and the closing tag to `</Link>`;
+- remove its `type="button"`, its `href` and its `onClick`;
+- add `to="..."` with the new address;
+- keep its `className` and everything between the tags.
 
-- **Project card.** Search `openProjectPage(project)`, line 277. Rule 2. It goes to `/projects/` followed by the project's id.
-- **A tag inside a card.** Search `|| selectedProject`, line 302. It goes to `/projects`, using `navigate`. It
-  should do this only when you're not already on the Portfolio page, so the condition becomes just
-  `activePage !== 'portfolio'`.
-- **Blog row.** Search `openBlogPostPage(post)`, lines 331 and 366, and the `href` on line 362. Rule 2. The row and
-  its **Read Article** link both go to `/blog/` followed by the post's id. The **Read Article** link keeps its
-  `e.preventDefault()` and `e.stopPropagation()`, and its `href` shows that same address.
-- **Logo.** Search `switchPage('home')`, line 393 (the `<a>` starts on line 389). Rule 1. It goes to `/`.
-- **Desktop menu.** Search `Primary Navigation`, line 403.
-  - Build the links with `NAV_ITEMS.map`, instead of the list that's written inside the JSX now.
-  - Each item is a `<Link>` with `key` and `to` set to the item's `to`.
-  - An item counts as active when its `to` equals `'/'` plus the section, or just `'/'` when there's no section.
-    Write the check as `item.to === '/' + (section ?? '')`.
-- **Phone menu.** Search `as ActivePage[]`, line 512. Also build it with `NAV_ITEMS.map`. Each item is a `<Link>` that:
-  - shows its `label`,
-  - gets the classes `text-accent font-semibold` when it's active (the same check as the desktop menu),
-  - closes the menu when clicked: its `onClick` calls `setMobileMenuOpen(false)`.
-- **Project page props.** Search `onBack={() => switchPage('portfolio')}`, line 547. Rule 2. `onBack` goes to
-  `/projects`, and `onSelectProject` goes to `/projects/` plus the chosen project's id.
-- **Blog post page props.** Search `onBack={() => switchPage('blog')}`, line 554. Rule 2. `onBack` goes to `/blog`,
-  and `onSelectPost` goes to `/blog/` plus the chosen post's id.
-- **404 page.** Search `onGoHome`, line 559. Rule 2. It goes to `/`.
-- **View Portfolio** button. Line 813. Rule 1, to `/projects`.
-- **Contact Me** button. Line 821. Rule 3.
-- **Full Portfolio** button. Line 882. Rule 1, to `/projects`.
-- **All Articles** button. Line 920. Rule 1, to `/blog`.
-- **Footer.** Lines 1158, 1165 and 1175. Rule 1. **Portfolio** goes to `/projects`, **Journal** to `/blog`,
-  and **/404** to `/404`.
+For example (not from your site):
+
+```tsx
+// Before
+<button type="button" onClick={() => switchPage('blog')} className="underline">
+  Read the blog
+</button>
+
+// After
+<Link to="/blog" className="underline">
+  Read the blog
+</Link>
+```
+
+**Rule 2 · It hands over a function → call `navigate` inside it.** Some places don't draw a link; they hand a
+*function* to someone else, like `onClick={...}` on a card or `onBack={...}` on a page. Those keep their arrow
+function, and only what's *inside* it changes: it calls `navigate` with the new address. Never write
+`onBack={navigate('/blog')}` without the arrow: that calls `navigate` immediately, while the page is still drawing
+(Lesson 0, "Handing over a function vs calling it").
+
+```tsx
+// Before
+onBack={() => switchPage('blog')}
+// After
+onBack={() => navigate('/blog')}
+```
+
+Some of these functions are handed a project or a post, like `onSelectProject={(project) => ...}`. Then use its id in
+the address with a template string: `` (project) => navigate(`/projects/${project.id}`) ``.
+
+**Rule 3 · It only scrolls on the same page → a plain `<a href="#...">`.** A link to a spot on the *same* page doesn't
+need the router at all (Lesson 4, hash links).
+
+When a place is done, its 🔍 search text no longer finds anything. Do them in any order. After each one,
+`npm run typecheck` shows fewer errors.
+
+#### 4.1 · The project card
+
+🔍 **Find** `openProjectPage(project)` (line 277), inside `renderProjectCard`. **Before:**
+
+```tsx
+onClick={() => openProjectPage(project)}
+```
+
+**Rule 2.** The whole card is clickable. Its `onClick` goes to `/projects/` followed by the project's id.
+
+✅ **Check:** click a project card on the home page. It opens that project, the address is
+`/projects/hyperion-raft-mesh` (or another id), and the reload test (Homework C1) gives `true`.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+onClick={() => navigate(`/projects/${project.id}`)}
+```
+
+</details>
+
+#### 4.2 · A tag inside a card
+
+🔍 **Find** `|| selectedProject` (line 302). **Before:**
+
+```tsx
+if (activePage !== 'portfolio' || selectedProject) {
+  switchPage('portfolio');
+}
+```
+
+Clicking a tag (like **Rust**) filters the Portfolio page by that tag. If you're not on the Portfolio page yet, it
+also goes there.
+
+**Write it.**
+
+1. Change the condition to just `activePage !== 'portfolio'`. (The old `|| selectedProject` is no longer needed. On a
+   project page, `activePage` is now `'notfound'`, see the table, so `activePage !== 'portfolio'` is already true
+   there.)
+2. Inside the `if`, replace `switchPage('portfolio');` with a call to `navigate` that goes to `/projects`.
+
+✅ **Check:** on the home page, click a tag on a project card. The Portfolio page opens, filtered by that tag.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+if (activePage !== 'portfolio') {
+  navigate('/projects');
+}
+```
+
+</details>
+
+#### 4.3 · The blog row, and its Read Article link
+
+There are two edits here, both inside `renderBlogRow`.
+
+🔍 **Find** `openBlogPostPage(post)`. The first match is the row itself (line 331). **Before:**
+
+```tsx
+onClick={() => openBlogPostPage(post)}
+```
+
+**Rule 2.** The whole row is clickable. Its `onClick` goes to `/blog/` followed by the post's id.
+
+The second match is the **Read Article** link inside the row (line 366). **Before:**
+
+```tsx
+href={`/blogs?blog_id=${encodeURIComponent(post.id)}`}
+onClick={(e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  openBlogPostPage(post);
+```
+
+This one stays a plain `<a>`, not a `<Link>`, because it needs `e.stopPropagation()`: the link sits *inside* the
+clickable row, and without it, one click would run both `onClick`s (Lesson 8, "A click also reaches the parents").
+`Link`'s own `onClick` prop can't do that, since it isn't handed the event `e`.
+
+**Write it.**
+
+1. Change its `href` to the new address: `/blog/` followed by the post's id, as a template string in `{ }`. (The
+   `href` is still useful: it's what you see when you hover, and what Ctrl+click opens.)
+2. Keep `e.preventDefault();` and `e.stopPropagation();`.
+3. Replace `openBlogPostPage(post);` with a call to `navigate` with that same address.
+
+✅ **Check:** on the home page, click a blog row, then go back and click a **Read Article** link. Both open the post
+at `/blog/<its id>`, with no reload. Hover over **Read Article**: the corner of the browser shows the new address.
+
+<details>
+<summary>💡 Solution</summary>
+
+The row:
+
+```tsx
+onClick={() => navigate(`/blog/${post.id}`)}
+```
+
+The Read Article link:
+
+```tsx
+href={`/blog/${post.id}`}
+onClick={(e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  navigate(`/blog/${post.id}`);
+```
+
+</details>
+
+#### 4.4 · The logo
+
+🔍 **Find** `switchPage('home')`. The first match is in the logo (line 393; the `<a>` starts on line 389). **Before:**
+
+```tsx
+<a
+  href="/"
+  onClick={(e) => {
+    e.preventDefault();
+    switchPage('home');
+  }}
+  className="…"
+>
+  Dev Ninja
+</a>
+```
+
+**Rule 1**, to `/`. It's already an `<a>`: change it to `<Link to="/">`, remove its `href` line and its whole `onClick`
+(4 lines, from `onClick={(e) => {` down to `}}`), keep the `className` and the text **Dev Ninja**, and close it with
+`</Link>`.
+
+✅ **Check:** on any other page, click **Dev Ninja** in the top left. The home page opens, with no reload.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Link
+  to="/"
+  className="…"
+>
+  Dev Ninja
+</Link>
+```
+
+</details>
+
+#### 4.5 · The desktop menu
+
+🔍 **Find** `Primary Navigation` (line 403). Just below it, the menu is built from a list written right there in the
+JSX. **Before:**
+
+```tsx
+{(
+  [
+    { id: 'home', label: 'Home', href: '/' },
+    { id: 'portfolio', label: 'Portfolio', href: '/portfolio' },
+    { id: 'blog', label: 'Blog', href: '/blogs' },
+    { id: 'about', label: 'About', href: '/about' },
+  ] as { id: ActivePage; label: string; href: string }[]
+).map((item) => {
+  const isActive = activePage === item.id;
+  return (
+    <a
+      key={item.id}
+      href={item.href}
+      onClick={(e) => {
+        e.preventDefault();
+        switchPage(item.id);
+      }}
+      className={`relative py-1.5 whitespace-nowrap transition-colors ${
+        isActive
+          ? 'text-ink font-semibold'
+          : 'text-subtle hover:text-ink'
+      }`}
+    >
+      {item.label}
+      {isActive && (
+        <span
+          className="…"
+        />
+      )}
+    </a>
+```
+
+**Write it.** Build the menu from your `NAV_ITEMS` instead, the way MiniShop builds its menu:
+
+1. Replace everything from `{(` down to `).map((item) => {` (8 lines: the list written in place, and the `as ...`
+   after it) with `{NAV_ITEMS.map((item) => {`.
+2. Change the `isActive` line. An item is active when its `to` equals `'/'` plus the current section, or just `'/'`
+   when there's no section. Write it exactly like MiniShop: `const isActive = item.to === '/' + (section ?? '');`.
+   On `/projects/hyperion-raft-mesh` the section is `'projects'`, so **Portfolio** stays underlined on a project page.
+3. Change the `<a` to `<Link`, and set both `key` and `to` to `item.to`. Remove the `href` line, and the whole
+   `onClick` (4 lines, from `onClick={(e) => {` down to `}}`).
+4. Keep the `className` exactly as it is (it uses `isActive` already), and everything inside: `{item.label}` and the
+   underline `<span>`.
+5. Change the closing `</a>` to `</Link>`.
+
+✅ **Check:** in a wide window, click **Portfolio**, **Blog**, **About** and **Home** in the top menu. Each one opens
+with no reload, and the one you're on is underlined. Open a project: **Portfolio** stays underlined.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+{NAV_ITEMS.map((item) => {
+  const isActive = item.to === '/' + (section ?? '');
+  return (
+    <Link
+      key={item.to}
+      to={item.to}
+      className={`relative py-1.5 whitespace-nowrap transition-colors ${
+        isActive
+          ? 'text-ink font-semibold'
+          : 'text-subtle hover:text-ink'
+      }`}
+    >
+      {item.label}
+      {isActive && (
+        <span
+          className="…"
+        />
+      )}
+    </Link>
+```
+
+</details>
+
+#### 4.6 · The phone menu
+
+🔍 **Find** `as ActivePage[]` (line 512). This is the menu that opens from the ☰ button in a narrow window.
+**Before:**
+
+```tsx
+{(['home', 'portfolio', 'blog', 'about'] as ActivePage[]).map(
+  (page) => (
+    <button
+      key={page}
+      type="button"
+      onClick={() => switchPage(page)}
+      className={`text-left py-1.5 capitalize cursor-pointer ${
+        activePage === page
+          ? 'text-accent font-semibold'
+          : ''
+      }`}
+    >
+      {page}
+    </button>
+  )
+)}
+```
+
+**Write it.** Replace that whole block (from `{(['home'` down to the `)}` before `</div>`) with a `NAV_ITEMS.map`
+that gives back one `<Link>` per item:
+
+1. `key` and `to` are `item.to`.
+2. Its `onClick` closes the menu: an arrow function that calls `setMobileMenuOpen(false)`. (This is the extra
+   `onClick` you built into `Link` in Homework C1, Step 4.4. The old `switchPage` used to close the menu itself.)
+3. Its `className` is a template string: always `py-1.5`, plus `text-accent font-semibold` when the item is the
+   current section (the same check as 4.5), and nothing otherwise. That's Build-along 3, Stage 3's `className`,
+   exactly.
+4. Between `<Link ...>` and `</Link>` goes `{item.label}`. (The old buttons showed the page's id, like `portfolio`,
+   with a CSS class that capitalised it. The label is the proper text, so that class isn't needed.)
+
+✅ **Check:** make the browser window narrow (less than about 768 pixels wide), open the ☰ menu, and tap **Blog**. The
+Blog page opens, the menu closes, and **Blog** is highlighted the next time you open the menu.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+{NAV_ITEMS.map((item) => (
+  <Link
+    key={item.to}
+    to={item.to}
+    onClick={() => setMobileMenuOpen(false)}
+    className={`py-1.5 ${item.to === '/' + (section ?? '') ? 'text-accent font-semibold' : ''}`}
+  >
+    {item.label}
+  </Link>
+))}
+```
+
+</details>
+
+#### 4.7 · The project page's props
+
+🔍 **Find** `onBack={() => switchPage('portfolio')}` (line 547). **Before:**
+
+```tsx
+onBack={() => switchPage('portfolio')}
+onSelectProject={(project) => openProjectPage(project)}
+```
+
+**Rule 2**, twice:
+
+- `onBack` (the **Portfolio Index** button at the top of a project page) goes to `/projects`.
+- `onSelectProject` (the **Previous Case Study** and **Next Case Study** buttons at the bottom) is handed the chosen
+  `project`. It goes to `/projects/` followed by that project's id.
+
+✅ **Check:** open a project, then click **Next Case Study** at the bottom: the next project opens, at its own address.
+Click **Portfolio Index** at the top: the Portfolio page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+onBack={() => navigate('/projects')}
+onSelectProject={(project) => navigate(`/projects/${project.id}`)}
+```
+
+</details>
+
+#### 4.8 · The blog post page's props
+
+🔍 **Find** `onBack={() => switchPage('blog')}` (line 554). **Before:**
+
+```tsx
+onBack={() => switchPage('blog')}
+onSelectPost={(post) => openBlogPostPage(post)}
+```
+
+**Rule 2**, twice:
+
+- `onBack` goes to `/blog`.
+- `onSelectPost` is handed the chosen `post` (the **Previous Article** and **Next Article** buttons use it). It goes
+  to `/blog/` followed by that post's id.
+
+✅ **Check:** open a blog post, then click **Next Article**: the next post opens, and the address changes to its id.
+Click **Engineering Journal** at the top: the Blog page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+onBack={() => navigate('/blog')}
+onSelectPost={(post) => navigate(`/blog/${post.id}`)}
+```
+
+</details>
+
+#### 4.9 · The 404 page
+
+🔍 **Find** `onGoHome` (line 559). **Before:**
+
+```tsx
+<Pagenotfound onGoHome={() => switchPage('home')} />
+```
+
+**Rule 2**, to `/`.
+
+✅ **Check:** open `/whatever`. On the 404 page, click **← Return to Dev Ninja Home**: the home page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Pagenotfound onGoHome={() => navigate('/')} />
+```
+
+</details>
+
+#### 4.10 · The View Portfolio button
+
+🔍 **Find** `View Portfolio` (line 818; the `<button` starts on line 813). **Before:**
+
+```tsx
+<button
+  type="button"
+  onClick={() => switchPage('portfolio')}
+  className="…"
+>
+  View Portfolio
+</button>
+```
+
+**Rule 1**, to `/projects`. Change `<button` to `<Link`, remove `type="button"` and the `onClick` line, add
+`to="/projects"`, and change `</button>` to `</Link>`. Keep the `className` and the text.
+
+✅ **Check:** on the home page, click **View Portfolio**: the Portfolio page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Link
+  to="/projects"
+  className="…"
+>
+  View Portfolio
+</Link>
+```
+
+</details>
+
+#### 4.11 · The Contact Me button
+
+🔍 **Find** `Contact Me` (line 826; the `<button` starts on line 821). **Before:**
+
+```tsx
+<button
+  type="button"
+  onClick={() => switchPage('home', 'section-contact')}
+  className="…"
+>
+  Contact Me
+</button>
+```
+
+**Rule 3.** It only scrolls down to the contact box on the same page, whose `id` is `section-contact`. Change
+`<button` to `<a`, remove `type="button"` and the `onClick` line, add `href="#section-contact"`, and change
+`</button>` to `</a>`. Keep the `className` and the text.
+
+✅ **Check:** on the home page, click **Contact Me**: the page scrolls down to the contact box, and the address ends
+with `#section-contact`.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<a
+  href="#section-contact"
+  className="…"
+>
+  Contact Me
+</a>
+```
+
+</details>
+
+#### 4.12 · The Full Portfolio button
+
+🔍 **Find** `Full Portfolio (` (line 887; the `<button` starts on line 882). **Before:**
+
+```tsx
+<button
+  type="button"
+  onClick={() => switchPage('portfolio')}
+  className="…"
+>
+  <span>Full Portfolio ({sortedProjects.length})</span>
+  <ArrowRight className="w-3.5 h-3.5" />
+</button>
+```
+
+**Rule 1**, to `/projects`, the same way as 4.10.
+
+✅ **Check:** on the home page, click **Full Portfolio (6)**: the Portfolio page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Link
+  to="/projects"
+  className="…"
+>
+  <span>Full Portfolio ({sortedProjects.length})</span>
+  <ArrowRight className="w-3.5 h-3.5" />
+</Link>
+```
+
+</details>
+
+#### 4.13 · The All Articles button
+
+🔍 **Find** `All Articles (` (line 925; the `<button` starts on line 920). **Before:**
+
+```tsx
+<button
+  type="button"
+  onClick={() => switchPage('blog')}
+  className="…"
+>
+  <span>All Articles ({sortedBlogs.length})</span>
+  <ArrowRight className="w-3.5 h-3.5" />
+</button>
+```
+
+**Rule 1**, to `/blog`.
+
+✅ **Check:** on the home page, click **All Articles (7)**: the Blog page opens.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Link
+  to="/blog"
+  className="…"
+>
+  <span>All Articles ({sortedBlogs.length})</span>
+  <ArrowRight className="w-3.5 h-3.5" />
+</Link>
+```
+
+</details>
+
+#### 4.14 · The footer links
+
+🔍 **Find** `Journal (` (line 1170). It's one of three buttons in the footer, next to **Portfolio** and **/404**.
+**Before:**
+
+```tsx
+<button
+  type="button"
+  onClick={() => switchPage('portfolio')}
+  className="hover:underline cursor-pointer"
+>
+  Portfolio ({sortedProjects.length})
+</button>
+<button
+  type="button"
+  onClick={() => switchPage('blog')}
+  className="hover:underline cursor-pointer"
+>
+  Journal ({sortedBlogs.length})
+</button>
+<a href="/resume.pdf" download className="hover:underline">
+  Resume
+</a>
+<button
+  type="button"
+  onClick={() => switchPage('notfound')}
+  className="…"
+>
+  /404
+</button>
+```
+
+**Rule 1**, three times: **Portfolio** goes to `/projects`, **Journal** to `/blog`, and **/404** to `/404`. Leave the
+**Resume** `<a>` in the middle as it is: it downloads a file, it's not a page.
+
+✅ **Check:** scroll to the bottom of any page and click each of the three links: Portfolio, Blog, and the 404 page.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<Link
+  to="/projects"
+  className="hover:underline cursor-pointer"
+>
+  Portfolio ({sortedProjects.length})
+</Link>
+<Link
+  to="/blog"
+  className="hover:underline cursor-pointer"
+>
+  Journal ({sortedBlogs.length})
+</Link>
+<a href="/resume.pdf" download className="hover:underline">
+  Resume
+</a>
+<Link
+  to="/404"
+  className="…"
+>
+  /404
+</Link>
+```
+
+</details>
+
+When all fourteen are done, `npm run typecheck` is clean, and searching `App.tsx` for `switchPage`, `openProjectPage`
+or `openBlogPostPage` finds nothing.
 
 ### Task 5 · The breadcrumb text
 
 🧰 **Uses:** nothing new.
 
-In `BlogDetailView.tsx`, line 59 shows the post's address above the title. Make it show the new address,
-`/blog/` followed by the post's id, instead of `/blogs?blog_id=` followed by the id.
+At the top of a blog post, small grey text shows the post's address. It still shows the old one.
+
+🔍 **Find**, in `src/components/BlogDetailView.tsx`, `blog_id=` (line 59). **Before:**
+
+```tsx
+<span className="…">
+  /blogs?blog_id={post.id}
+</span>
+```
+
+**Write it.** Change it to the new address: `/blog/` followed by `{post.id}`.
+
+✅ **Check:** open a blog post. The small text above the title says `/blog/` and the post's id, the same as the address
+bar.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+<span className="…">
+  /blog/{post.id}
+</span>
+```
+
+</details>
 
 ### ✅ Done when
 
 - `npm run typecheck` is clean.
-- Every link works: the logo, the four menu links, project cards, blog rows, **Full Portfolio**, **All Articles**,
-  the footer links, and Previous/Next on a post. Each opens the right page with no reload. Use the reload test
-  from Homework C1 to be sure.
+- Every link works: the logo, the four menu links, project cards, blog rows and **Read Article**, **View Portfolio**,
+  **Full Portfolio**, **All Articles**, the footer links, and **Previous** / **Next Article** on a post. Each opens the
+  right page with no reload. Use the reload test from Homework C1 to be sure.
 - The menu underlines the current section, also on a project page and on a blog post.
 - Refreshing the browser on `/blog/zero-allocation-state-machines` opens that post.
 - `/blog/nope`, `/projects/nope` and `/whatever` all show the 404 page.
