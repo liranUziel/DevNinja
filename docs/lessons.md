@@ -4757,20 +4757,30 @@ bar.
 
 ### 📖 The idea
 
-**`localStorage`** is a small notebook the browser keeps for each website. It survives refreshing
-and closing the browser. It stores only **text**, under a name (a **key**):
+React state lives only as long as the page. Refresh, and every `useState` starts from its starting value again. To
+remember a setting (like Light Mode) across refreshes, you have to write it somewhere that survives.
 
-- `localStorage.setItem('fontSize', 'large')` writes.
-- `localStorage.getItem('fontSize')` reads. It gives `'large'`, or **`null`** if nothing was saved.
+**`localStorage`** is a small notebook the browser keeps for each website. It survives refreshing, and even closing
+the browser. It stores only **text**, each piece under a name, called its **key**:
+
+| You write | It does |
+| --- | --- |
+| `localStorage.setItem('fontSize', 'large')` | writes the text `'large'` under the key `'fontSize'` (replacing what was there) |
+| `localStorage.getItem('fontSize')` | reads it back: `'large'`, or **`null`** if nothing was ever saved under that key |
+| `localStorage.removeItem('fontSize')` | rubs it out |
 
 Three careful habits:
 
-1. **It can throw an error.** Some private windows and some privacy settings block it.
-   Wrap reads and writes in `try { ... } catch { ... }` so the site still works without it.
-2. **Check what you read.** Anyone can type anything into the notebook from the console.
-   Only accept the values you expect, and fall back to a default otherwise.
-3. **Read it once, at the start.** `useState(someFunction)` (the function itself, *without* `()`) tells React:
-   "call this once to get the starting value". Then save in a `useEffect` whenever the value changes.
+1. **It can throw an error.** Some private windows and some privacy settings block it, and then `getItem` and
+   `setItem` throw instead of working. Wrap reads and writes in `try { ... } catch { ... }` (Lesson 0) so the site
+   still works without it; the setting just won't be remembered.
+2. **Check what you read.** Anyone can type anything into the notebook from the console. Only accept the values you
+   expect, and fall back to a default otherwise.
+3. **Read it once, at the start, and save on every change.**
+   - `useState(someFunction)` (the function itself, *without* `()`) tells React: "call this once, to get the starting
+     value" (Lesson 0, "Handing over a function vs calling it").
+   - A `useEffect` with the value in its list, `[value]`, runs after the first render and again whenever the value
+     changes (Build-along 1's table). That's where you save.
 
 ![The notebook, and how a component reads it once and saves on change](img/lessons/L10-storage.jpg)
 
@@ -4808,6 +4818,19 @@ function Settings() {
 }
 ```
 
+🔎 **Line by line.**
+
+- `type FontSize = 'small' | 'large';` names the only two allowed values (Lesson 0, Part B).
+- `readSavedFontSize` reads the notebook:
+  - `getItem('fontSize')` gives the saved text, or `null`;
+  - `if (saved === 'small' || saved === 'large') return saved;` accepts only the two allowed values;
+  - if `getItem` throws, JavaScript jumps to `catch`, which does nothing, so the function carries on;
+  - in every other case (nothing saved, some other text, or blocked storage), it reaches `return 'small';`, the default.
+- `useState<FontSize>(readSavedFontSize)`: the `<FontSize>` says what the state holds, and the function (no `()`) is
+  called once for the starting value.
+- The `useEffect` with `[fontSize]` saves the current value after the first render, and again after every change.
+- The button flips between the two sizes with a `? :` (Lesson 0).
+
 ### 🔬 Try it
 
 ```js
@@ -4818,24 +4841,28 @@ localStorage.getItem('nothing')   // null
 localStorage.removeItem('hello')  // clean up
 ```
 
-In dev tools, the **Application** tab → **Local Storage** shows the whole notebook for the site.
+In the developer tools, the **Application** tab → **Local Storage** → your site's address shows the whole notebook:
+every key and its text. You can edit or delete entries there too.
 
 ### ⚠️ Common mistakes
 
-- `useState(readSaved())` *with* `()` works, but reads the notebook on every render instead of once.
+- `useState(readSaved())` *with* `()` works, but reads the notebook on every render instead of once (Build-along 4,
+  Stage 2).
 - Trusting the saved text without checking it, then ending up in a theme called `'banana'`.
+- Using a different key to read and to save, like `'fontsize'` and `'fontSize'`. The read never finds anything.
 
 ---
 
 ## 🔧 Build-along 4: Watch a setting being remembered
 
-🎯 **After this you can:** say exactly when a remembered setting is read and when it is saved. That's the order the
-theme homework needs.
+🎯 **After this you can:** say exactly when a remembered setting is read and when it is saved, and how to keep one
+value from being saved. That's the order the theme homework needs.
 📋 **You need:** Build-along 1, and Lesson 10.
 
 ### Stage 1 · Read once, save on every change
 
-📁 Create `src/playground/Settings.tsx`. It's Lesson 10's example, with `console.log` lines added so you can watch it run:
+📁 Create `src/playground/Settings.tsx`. It's Lesson 10's example, with `console.log` lines added so you can watch it
+run:
 
 ```tsx
 import { useEffect, useState } from 'react';
@@ -4874,7 +4901,7 @@ export function Settings() {
 }
 ```
 
-Show `<Settings />` in the playground.
+🧩 Show `<Settings />` in the playground (import it with `import { Settings } from './Settings';`).
 
 ▶ **What you see.** First load:
 
@@ -4902,14 +4929,15 @@ saving large
 🔎 **What just happened.**
 
 - **Reading happens once**, before the very first render, because `useState` was given the *function* to call.
-- **Saving happens in the effect.** It has `[fontSize]` instead of `[]`, so it runs after the first render *and* again
-  every time `fontSize` changes. A different list in `[ ]` means "run again when these change".
-- **After the refresh**, the first read found `'large'`, so the page started as large.
-  The first save then wrote back the same `'large'`, which is harmless.
+- **Saving happens in the effect.** It has `[fontSize]` instead of `[]`, so it runs after the first render *and*
+  again every time `fontSize` changes. A different list in `[ ]` means "run again when these change".
+- **After the refresh**, the first read found `'large'`, so the page started as large. The first save then wrote back
+  the same `'large'`, which is harmless.
 
 ### Stage 2 · With `()`, it reads on every render
 
-In `Settings`, change `useState<FontSize>(readSavedFontSize)` to `useState<FontSize>(readSavedFontSize())`, *with* `()`.
+In `Settings`, change `useState<FontSize>(readSavedFontSize)` to `useState<FontSize>(readSavedFontSize())`, *with*
+`()`.
 
 ▶ **What you see.** Every click now also prints `reading the notebook`.
 
@@ -4919,9 +4947,9 @@ and React calls it only once. Change it back before you continue.
 
 ### Stage 3 · Don't save every value: stop the effect early
 
-Sometimes one value must *not* be remembered, like the theme homework's terminal. An effect can stop early, just
-like any function: `return;` leaves it straight away, and the lines after it don't run. (Returning nothing is fine;
-it only means there's no cleanup.)
+Sometimes one value must *not* be remembered, like the theme homework's terminal. An effect can stop early, just like
+any function: `return;` leaves it straight away, and the lines after it don't run (Lesson 0). Returning nothing is
+fine; it only means there's no cleanup.
 
 📁 In `Settings.tsx`, add one line at the top of the effect, to pretend that `'large'` is only a preview that must never
 be saved:
@@ -5013,6 +5041,8 @@ useEffect(() => {
 <button onClick={() => setTips(!tips)}>tips: {tips ? 'on' : 'off'}</button>
 ```
 
+`String(tips)` turns the `boolean` into text, and `=== 'true'` turns the text back into a `boolean`.
+
 </details>
 
 **Hard · debug it.** With this version, choose `large`, look at **Application → Local Storage** (it says `large`),
@@ -5036,8 +5066,8 @@ export function Settings() {
 <details>
 <summary>Answer</summary>
 
-After the refresh, the state starts as `'small'` because nothing reads the notebook. After the first render, the effect
-runs and saves that `'small'` over the `'large'` that was there. Start the state from the saved value with
+After the refresh, the state starts as `'small'` because nothing reads the notebook. After the first render, the
+effect runs and saves that `'small'` over the `'large'` that was there. Start the state from the saved value with
 `useState<FontSize>(readSavedFontSize)` (the function from Stage 1), and add the `try` / `catch` around `setItem` too.
 
 </details>
@@ -5046,27 +5076,52 @@ runs and saves that `'small'` over the `'large'` that was there. Start the state
 
 ## 📝 Homework: remember the theme
 
-**Goal:** the site remembers whether the visitor chose Light or Dark, and starts with that choice the next time
-they open it or refresh.
+**Goal:** the site remembers whether the visitor chose Light or Dark, and starts with that choice the next time they
+open it or refresh. The terminal is never remembered: it's a short visit, not a setting.
 
 📁 **File:** [src/App.tsx](../src/App.tsx)
 📚 **You'll need:** Lesson 10, and 🔧 Build-along 4
 
+**How the theme works today.** Near the top of `App`:
+
+```tsx
+// 1. Strict 3-Mode Theme Architecture (Dark Mode is Default State: (    O))
+const [theme, setTheme] = useState<ThemeMode>('dark');
+const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
+
+// Dark Mode = class="dark" on <html>. index.css swaps every theme colour based on it.
+useEffect(() => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+}, [theme]);
+```
+
+- `theme` holds one of three words: `ThemeMode` is `'light' | 'dark' | 'terminal'` (it's defined in
+  `portfolioData.ts`).
+- It always starts as `'dark'`. That's why a refresh forgets Light Mode.
+- The effect runs after every change of `theme`. `document.documentElement` is the page's `<html>` element, and
+  `classList.toggle('dark', theme === 'dark')` adds the class `dark` to it when the theme is dark, and removes it
+  otherwise. Your colours in `index.css` follow that class.
+- The toggle in the header calls `setTheme`: its left side picks `'light'`, its right side picks `'dark'`, and three
+  more clicks on the right side while already dark open the terminal (`'terminal'`).
+
 ### Task 1 · `readSavedTheme()`
 
-🧰 **Uses:** `localStorage.getItem`, and checking what you read (Lesson 10); `try` / `catch`, `===` and `||` (Lesson 0, Part A); the return type `: ThemeMode` (Lesson 0, Part B).
+🧰 **Uses:** `localStorage.getItem`, and checking what you read (Lesson 10); `try` / `catch`, `===` and `||`
+(Lesson 0, Part A); the return type `: ThemeMode` (Lesson 0, Part B).
 
-Above `export default function App()`, write a function named `readSavedTheme`. It takes nothing and returns
-a `ThemeMode`: the theme saved in the browser, or `'dark'` when there isn't a valid one. It reads the text stored
-in `localStorage` under the key `'theme'`:
+**Write it.** Above `export default function App()` (below `NAV_ITEMS`, if you've done Homework C2):
 
-- If that text is exactly `'light'` or exactly `'dark'`, return it.
-- In every other case, return `'dark'`. That covers nothing saved (`getItem` gives `null`), any other text, and
-  `localStorage` throwing an error, which it does in some private windows. Catch the error; don't let it crash the site.
+1. Write a function named `readSavedTheme`. It takes nothing, and its return type is `ThemeMode`.
+2. Inside, a `try` block:
+   1. read the text saved under the key `'theme'` with `localStorage.getItem`, into a constant named `saved`;
+   2. if `saved` is exactly `'light'` or exactly `'dark'`, return it.
+3. After the `try`, a `catch` block with nothing in it but a comment, so a blocked storage doesn't crash the site.
+4. The last line, after the `catch`, returns `'dark'`: the default.
 
-Lesson 10's `readSavedFontSize` is this same function for a different setting.
+This is Lesson 10's `readSavedFontSize`, for a different setting. Notice that `'terminal'` isn't accepted, even if it
+somehow got saved.
 
-**Example:**
+✅ **Check:** what `readSavedTheme()` gives back:
 
 | What's saved under `'theme'` | `readSavedTheme()` returns |
 | --- | --- |
@@ -5076,46 +5131,10 @@ Lesson 10's `readSavedFontSize` is this same function for a different setting.
 | `'banana'` | `'dark'` |
 | (storage is blocked and throws) | `'dark'` |
 
-### Task 2 · Start with the saved theme
-
-🧰 **Uses:** handing `useState` the function without `()` (Lesson 10; Build-along 4, Stage 2; Lesson 0, Part A).
-
-The `theme` state (search `useState<ThemeMode>('dark')`) must start with the value `readSavedTheme` gives.
-React must call `readSavedTheme` only once, when `App` first appears, not on every render.
-Lesson 10 shows the difference between passing the function and calling it.
-
-**Example:** you chose Light Mode, then refreshed. The site starts in Light Mode.
-
-### Task 3 · Save every change, except the terminal
-
-🧰 **Uses:** `localStorage.setItem` in an effect that runs on every change (Build-along 4, Stage 1); stopping an effect early with `return;` (Build-along 4, Stage 3).
-
-Find the `useEffect` that adds or removes the `dark` class (search `classList.toggle`). After that line, save the
-current theme in `localStorage` under the key `'theme'`. This effect already runs every time `theme` changes.
-
-- When the theme is `'terminal'`, don't save anything.
-- If saving throws an error, ignore it: the choice just won't be remembered.
-
-**Example:**
-
-- Click the left side of the toggle (Light). `localStorage.getItem('theme')` in the console gives `'light'`.
-- Open the terminal (three clicks on the right side). It still gives the theme you had before, never `'terminal'`.
-
-### ✅ Done when
-
-- Choose Light Mode, then refresh: it's still light.
-- Open the terminal, then refresh: you're back on the site in the theme you had before.
-- In the console, run `localStorage.setItem('theme', 'banana')`, then refresh: the site is dark, with no errors.
-- In dev tools, **Application** tab → **Local Storage**: there's a `theme` entry that changes when you use the toggle.
-- `npm run typecheck` is clean.
-
-If you're also doing the split steps, your `App.tsx` will have these extra lines compared with the F9 box in
-split-plan.md. That's expected.
+You'll test this for real after Task 2, when `App` uses it.
 
 <details>
-<summary>🔍 Compare with my version</summary>
-
-**In `src/App.tsx`**
+<summary>💡 Solution</summary>
 
 ```tsx
 // Only light and dark are remembered. The terminal is a short visit, not a setting.
@@ -5128,23 +5147,84 @@ function readSavedTheme(): ThemeMode {
   }
   return 'dark';
 }
-
-export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
-  // ...
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    if (theme === 'terminal') return;
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // Can't save: the choice just won't be remembered.
-    }
-  }, [theme]);
 ```
 
 </details>
+
+### Task 2 · Start with the saved theme
+
+🧰 **Uses:** handing `useState` the function without `()` (Lesson 10; Build-along 4, Stage 2; Lesson 0, Part A).
+
+🔍 **Find** `useState<ThemeMode>('dark')`.
+
+**Write it.** Replace the starting value `'dark'` with `readSavedTheme`: the function itself, **without** `()`, so
+React calls it only once, when `App` first appears.
+
+✅ **Check:** in the browser console, run `localStorage.setItem('theme', 'light')`, then refresh the page. The site
+starts in Light Mode. Then run `localStorage.setItem('theme', 'banana')` and refresh: the site is dark, with no
+errors.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
+```
+
+</details>
+
+### Task 3 · Save every change, except the terminal
+
+🧰 **Uses:** `localStorage.setItem` in an effect that runs on every change (Build-along 4, Stage 1); stopping an effect
+early with `return;` (Build-along 4, Stage 3).
+
+🔍 **Find** `classList.toggle`. It's inside the effect shown above, which already runs every time `theme` changes.
+
+**Write it.** Below the `classList.toggle` line, still inside the effect:
+
+1. If `theme` is `'terminal'`, `return;` straight away, so the terminal is never saved.
+2. Then a `try` block that saves `theme` under the key `'theme'` with `localStorage.setItem`.
+3. And a `catch` block with only a comment: if saving fails, the choice just won't be remembered.
+
+The `classList.toggle` line stays **above** the `if`, so the colours still change for every theme, the terminal
+included.
+
+✅ **Check:**
+
+- Click the left side of the toggle (Light). In the console, `localStorage.getItem('theme')` gives `'light'`.
+- Click the right side (Dark): it gives `'dark'`.
+- Now click the right side three more times: the terminal opens. `localStorage.getItem('theme')` still gives
+  `'dark'`, never `'terminal'`.
+
+<details>
+<summary>💡 Solution</summary>
+
+```tsx
+// Dark Mode = class="dark" on <html>. index.css swaps every theme colour based on it.
+useEffect(() => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  if (theme === 'terminal') return; // the terminal is never remembered
+  try {
+    localStorage.setItem('theme', theme);
+  } catch {
+    // Can't save: the choice just won't be remembered.
+  }
+}, [theme]);
+```
+
+</details>
+
+### ✅ Done when
+
+- Choose Light Mode, then refresh: it's still light.
+- Open the terminal, then refresh: you're back on the site, in Dark Mode (the terminal can only be opened from Dark).
+- In the console, run `localStorage.setItem('theme', 'banana')`, then refresh: the site is dark, with no errors.
+- In the developer tools, **Application** tab → **Local Storage**: there's a `theme` entry that changes when you use
+  the toggle.
+- `npm run typecheck` is clean.
+
+If you're also doing the split steps, your `App.tsx` will have these extra lines compared with the F9 box in
+split-plan.md. That's expected.
 
 You'll notice a split-second dark flash on refresh when Light Mode is saved, because `index.html` starts with
 `class="dark"` before React runs. Fixing that needs a tiny script in `index.html`. Tell me when you get there.
