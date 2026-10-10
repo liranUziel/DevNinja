@@ -1557,7 +1557,8 @@ There's nothing to register or set up first. Lesson 6 did the same thing with th
 
 ### Stage 3 · Ring a bell, and listen for it
 
-📁 Replace `counter.tsx` with this version. The comments are numbered to match the picture above.
+📁 Replace `counter.tsx` with this version. The comments are numbered to match the picture above. There's no button
+component in it yet: Stage 4 adds `IncrementButton` to this same file.
 
 ```tsx
 import { useEffect, useState } from 'react';
@@ -2097,8 +2098,17 @@ the phone menu passes a function that closes the menu. So `Link` gets one more p
   `onClick={handleClick}`. If you change it to `onClick={onClick}`, `handleClick` never runs, and every click reloads
   the page again.
 
-`IncrementButton` in Build-along 2, Stage 4 is built the same way: its `onClick` prop is called inside its
-`handleClick`, and the `<button>` gets `onClick={handleClick}`.
+This is the same split as the `IncrementButton` that Build-along 2, Stage 4 adds to `counter.tsx`:
+
+```tsx
+export function IncrementButton({ by, children, onClick }: IncrementButtonProps) {
+  const handleClick = () => {
+    onClick?.(); // the PROP: run the extra function, if one was passed
+    increment(by);
+  };
+  return <button onClick={handleClick}>{children}</button>; // the ATTRIBUTE: React runs handleClick
+}
+```
 
 **Try it.** In `RouterTest`, give the link an `onClick` too:
 
