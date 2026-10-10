@@ -1861,21 +1861,34 @@ runs those functions one after the other, 0 → 1 → 2, so writing that line tw
 
 ### 📖 The idea
 
-React only re-draws a component when its **state** changes. The address lives outside React,
-in the browser. React doesn't know when it changes.
+React only draws a component again when its **state** changes (Build-along 1). Some values don't live in React at all.
+The address lives in the browser, and so does the window's width. The browser changes them without telling React. So
+a component that simply reads `window.location.pathname` in its body keeps showing the value from its last render, and
+goes out of date.
 
-So we build a bridge, a **custom hook**:
+So we build a bridge, a **custom hook**. It does three things:
 
-1. Keep a copy of the value in state, starting with its current value.
-2. When the component appears, start listening for the event that means "it changed".
-   When it fires, put the new value into state, and React re-draws.
-3. When the component goes away, stop listening. `useEffect` does this with the function you **return**
-   from it (the "cleanup").
+1. **Keep a copy of the value in state**, starting with its current value.
+2. **When the component appears, start listening** for the event that means "it changed". When the event fires, put
+   the new value into state, and React draws the component again.
+3. **When the component goes away, stop listening.** `useEffect` does this with the function you **return** from it:
+   the cleanup (Build-along 1).
 
 ![The hook's life: read, listen, event, re-render, stop listening](img/lessons/L7-hook.jpg)
 
-A custom hook is just a function whose name starts with `use` and that calls other hooks.
-Any component can call it and get the live value.
+**What a custom hook is.** It's just a function:
+
+- whose name starts with `use`. That's React's rule: the name tells React (and your editor) that hooks are called
+  inside it;
+- that calls other hooks, like `useState` and `useEffect`;
+- that gives back something the component needs.
+
+Any component can call it and get the live value. Each component that calls it gets **its own** copy of the state, and
+its own listener.
+
+**The rules of hooks.** Call hooks (`useState`, `useEffect`, and your own `use...` functions) only at the top level
+of a component or of another hook. Never inside an `if`, a loop, or an event handler, and never after an early
+`return`. React tells the hooks apart by the order they're called in, so the order must be the same on every render.
 
 ### 🧪 Example: the window's width
 
@@ -1900,15 +1913,35 @@ export function useWindowWidth(): number {
 }
 ```
 
+🔎 **Line by line.**
+
+- `export function useWindowWidth(): number` is a hook (its name starts with `use`) that gives back a number.
+- `useState(window.innerWidth)` keeps the width in state. The starting value is the width right now.
+- `const update = () => setWidth(window.innerWidth);` is the listener. It reads the width again and puts it into
+  state. Calling `setWidth` here is allowed, because it runs when the event fires, not in the body (Build-along 1,
+  Stage 2).
+- `window.addEventListener('resize', update);` tells the browser to call `update` every time the window changes size.
+- `return () => window.removeEventListener('resize', update);` is the cleanup. It removes the **same** `update`
+  (Lesson 6).
+- `}, []);` means the effect runs once, after the first render, so there's only ever one listener per component.
+- `return width;` hands the number to the component that called the hook.
+
+**What happens when you resize the window**, step by step:
+
+1. The browser rings the `resize` bell.
+2. `update` runs and calls `setWidth` with the new width.
+3. React renders the component again.
+4. This time, `useState` inside `useWindowWidth` gives back the new width, so the component shows it.
+
 Any component can now write `const width = useWindowWidth();` and it re-draws whenever the window is resized.
 
-`usePath` is the same shape. Ask yourself two questions: *which value* do I copy, and *which event* tells me it changed?
-Lessons 4 and 6 have both answers.
+`usePath` is the same shape. Ask yourself two questions: *which value* do I copy, and *which event* tells me it
+changed? Lessons 4 and 6 have both answers.
 
 ### 🔬 Try it (optional)
 
-In the playground (see Setup at the top), create `src/playground/WidthBadge.tsx`. Put `import { useEffect, useState } from 'react';`
-at the top, then `useWindowWidth` from above, then this tiny component:
+In the playground, create `src/playground/WidthBadge.tsx`. Put `import { useEffect, useState } from 'react';` at the
+top, then `useWindowWidth` from above, then this tiny component:
 
 ```tsx
 export function WidthBadge() {
@@ -1916,14 +1949,21 @@ export function WidthBadge() {
 }
 ```
 
-Show `<WidthBadge />` in the playground (import it with `import { WidthBadge } from './WidthBadge';`), then resize
-the browser window and watch the number in the bottom-right corner change.
+🧩 Show `<WidthBadge />` in the playground (import it with `import { WidthBadge } from './WidthBadge';`).
+
+▶ **What you see.** A number like `1280px` in the bottom-right corner. Drag the edge of the browser window to make it
+narrower or wider, and the number changes as you drag.
 
 ### ⚠️ Common mistakes
 
-- Forgetting the `[]` at the end of `useEffect`. Then it adds a new listener after *every* render.
-- Calling a hook inside an `if`, or after an early `return`. Hooks must run in the same order every render,
-  so call them at the top of the component.
+- **Forgetting the `[]`** at the end of `useEffect`. Then the effect runs after *every* render: it removes the old
+  listener and adds a new one each time. That still works, but it's wasted work.
+- **Calling `setWidth(window.innerWidth)` directly in the body** instead of in a listener. That's the
+  "Too many re-renders" crash from Build-along 1, Stage 2.
+- **Removing a different function** in the cleanup, like `() => window.removeEventListener('resize', () => ...)`. The
+  listener is never removed (Lesson 6).
+- **Calling a hook inside an `if`**, or after an early `return`. Hooks must run in the same order every render, so
+  call them at the top of the component.
 
 ---
 
@@ -2054,6 +2094,17 @@ it goes and works out `e`'s type by itself. A function made separately, in a con
 
 Your site has this exact situation. Each blog row on the home page is clickable, and inside it is a **Read Article**
 link. The link's click calls `e.stopPropagation()`, so the row doesn't *also* react to the same click.
+
+### ⚠️ Common mistakes
+
+- **Calling `e.preventDefault()` on every click**, without the `if` line first. Then Ctrl+click and middle-click stop
+  opening new tabs. (Homework C1, Step 4.2, shows you exactly this.)
+- **Putting the `if` line after `e.preventDefault()`.** By then the browser's action is already cancelled, so leaving
+  early doesn't help any more. The check must come first.
+- **Mixing up the two:** `preventDefault()` stops the browser's action, and `stopPropagation()` stops the parents'
+  `onClick`s. They don't replace each other.
+- **Using a `<button>` that calls `navigate`** instead of an `<a href>`. It switches pages, but you lose everything a
+  real link gives you for free (see "Why keep a real `<a href>`" above).
 
 ---
 
@@ -2190,12 +2241,22 @@ In `Playground.tsx`, add `import { CountDisplay, increment } from './counter';`,
 
 ▶ **What you see.** Click **+1** three times. The console says `count is now 1`, `2`, `3`, but the screen still says `count: 0`.
 
+🔎 **Line by line.**
+
+- `let count = 0;` is written at the top of the file, **outside every function**. A variable like that is created
+  once, when the file is first loaded, and it stays for as long as the page is open. Every function in the file sees
+  the same one. That's what makes it *shared*. It's `let`, not `const`, because it will change.
+- `increment(by)` adds `by` to `count` (`count += by`, Lesson 0) and prints the new number.
+- `CountDisplay` shows `count` with `{count}` (Lesson 0, Part C).
+- In the playground, the button's `onClick` is a small arrow function that calls `increment(1)` later, on each click.
+
 🔎 **What just happened.** `count` *did* change. But React only draws again when **state** changes (Build-along 1),
 and `count` is a plain variable, not React state. So React never called `CountDisplay` again.
 
 ### Stage 2 · Copy it into state (still not enough)
 
-📁 In `counter.tsx`, add `import { useState } from 'react';` at the top. Then add a hook, and make `CountDisplay` use it:
+📁 In `counter.tsx`, add `import { useState } from 'react';` at the very top. Then add the hook `useCount` below
+`increment`, and **replace** the old `CountDisplay` with this new one, which uses the hook:
 
 ```tsx
 // A hook: gives a component the value, as React state.
@@ -2212,8 +2273,9 @@ export function CountDisplay() {
 
 ▶ **What you see.** Click **+1**: the console counts up, and the screen *still* says `count: 0`.
 
-🔎 **What just happened.** The value is now React state, but nothing ever calls `setValue`. `increment` changes `count`
-and tells nobody. We need a way for `increment` to tell every `useCount` "the value changed". That's what an
+🔎 **What just happened.** The value is now React state, but nothing ever calls `setValue`. `useState(count)` copied
+`count` once, as the *starting* value, when the display first appeared (Build-along 1), and it never looks at `count`
+again. `increment` changes `count` and tells nobody. We need a way for `increment` to tell every `useCount` "the value changed". That's what an
 event (Lesson 6) is for.
 
 ### Before Stage 3 · Your own events
