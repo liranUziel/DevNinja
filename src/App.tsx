@@ -46,14 +46,34 @@ const NAV_ITEMS = [
   { label: 'About', to: '/about' },
 ];
 
+function readSavedTheme():ThemeMode {
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      return savedTheme;
+    }
+  } catch (e) {
+    // Storage is blocked (some private windows): use the default.
+  }
+  return 'dark';
+}
+
 export default function App() {
   // 1. Strict 3-Mode Theme Architecture (Dark Mode is Default State: (    O))
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
   const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
+
+
 
   // Dark Mode = class="dark" on <html>. index.css swaps every theme colour based on it.
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    if (theme === 'terminal') return;
+    try {
+      localStorage.setItem('theme', theme);
+    }catch (e) {
+      // Storage is blocked (some private windows): use the default.
+    }
   }, [theme]);
 
   // Page & View State
