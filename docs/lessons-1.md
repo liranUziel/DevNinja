@@ -1,4 +1,4 @@
-# Lessons: the parts you write yourself
+# Lessons 1: the parts you write yourself
 
 Some steps in [split-plan.md](split-plan.md) are yours to write from scratch, not cut and paste. This file teaches
 everything those steps need, from the very first JavaScript shortcut to the last homework. Nothing in a homework
