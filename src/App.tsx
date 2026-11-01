@@ -1,9 +1,10 @@
 /**
  * @license
- * SPDX-License-Identifier: Apache-2.0
+ * MIT License
+ * Copyright (c) 2024 Dev Ninja
  */
-
 import React, { useState, useRef, useEffect } from 'react';
+
 import {
   ArrowUpRight,
   ArrowRight,
@@ -34,8 +35,16 @@ import { SectionHeading } from './components/SectionHeading.js';
 import { ButtonGroup } from './components/ButtonGroup.js';
 
 import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
+import { Link, navigate, usePath } from './router';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
+
+const NAV_ITEMS = [
+  { label: 'Home', to: '/' },
+  { label: 'Portfolio', to: '/projects' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'About', to: '/about' },
+];
 
 export default function App() {
   // 1. Strict 3-Mode Theme Architecture (Dark Mode is Default State: (    O))
@@ -48,13 +57,16 @@ export default function App() {
   }, [theme]);
 
   // Page & View State
-  const [activePage, setActivePage] = useState<ActivePage>('home');
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
-    null
-  );
-  const [selectedBlogPost, setSelectedBlogPost] = useState<BlogPost | null>(
-    null
-  );
+  const path = usePath();
+  const [section,id] = path.split('/').filter(Boolean);
+  const selectedProject = section === 'projects' && id ? getProject(id) : null;
+  const selectedBlogPost = section === 'blog' && id ? getPost(id) : null;
+  let activePage: ActivePage = 'notfound';
+  if (!section) activePage = 'home';
+  else if (section === 'projects' && !id) activePage = 'portfolio';
+  else if (section === 'blog' && !id) activePage = 'blog';
+  else if (section === 'about' && !id) activePage = 'about';
+
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedTechTag, setSelectedTechTag] = useState<string | null>(null);
   const [projectSearch, setProjectSearch] = useState('');
@@ -69,112 +81,6 @@ export default function App() {
 
   // Consecutive clicks on the right side of the toggle while already in Dark Mode (    O)
   const rightSideDarkClicksRef = useRef<number>(0);
-
-  // Parse URL (/blogs?blog_id=... or /blogs?blod_id=... or /portfolio?project_id=...) on mount & popstate
-  useEffect(() => {
-    const syncStateFromUrl = () => {
-      const path = window.location.pathname.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      const blogIdParam = params.get('blog_id') || params.get('blod_id');
-      const projectIdParam = params.get('project_id');
-
-      if (blogIdParam) {
-        const foundBlog = getPost(blogIdParam);
-        if (foundBlog) {
-          setSelectedBlogPost(foundBlog);
-          setSelectedProject(null);
-          setActivePage('blog');
-          return;
-        } else {
-          setSelectedBlogPost(null);
-          setSelectedProject(null);
-          setActivePage('notfound');
-          return;
-        }
-      }
-
-      if (projectIdParam) {
-        const foundProject = getProject(projectIdParam);
-        if (foundProject) {
-          setSelectedProject(foundProject);
-          setSelectedBlogPost(null);
-          setActivePage('portfolio');
-          return;
-        } else {
-          setSelectedBlogPost(null);
-          setSelectedProject(null);
-          setActivePage('notfound');
-          return;
-        }
-      }
-
-      setSelectedBlogPost(null);
-      setSelectedProject(null);
-
-      if (path === '/' || path === '' || path === '/home') {
-        setActivePage('home');
-      } else if (path === '/blogs' || path === '/blog') {
-        setActivePage('blog');
-      } else if (path === '/portfolio' || path === '/projects') {
-        setActivePage('portfolio');
-      } else if (path === '/about') {
-        setActivePage('about');
-      } else {
-        setActivePage('notfound');
-      }
-    };
-
-    syncStateFromUrl();
-    window.addEventListener('popstate', syncStateFromUrl);
-    return () => window.removeEventListener('popstate', syncStateFromUrl);
-  }, []);
-
-  const openBlogPostPage = (post: BlogPost) => {
-    setSelectedProject(null);
-    setSelectedBlogPost(post);
-    setActivePage('blog');
-    setMobileMenuOpen(false);
-    const nextUrl = `/blogs?blog_id=${encodeURIComponent(post.id)}`;
-    window.history.pushState({ blogId: post.id }, '', nextUrl);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const openProjectPage = (project: ProjectItem) => {
-    setSelectedBlogPost(null);
-    setSelectedProject(project);
-    setActivePage('portfolio');
-    setMobileMenuOpen(false);
-    const nextUrl = `/portfolio?project_id=${encodeURIComponent(project.id)}`;
-    window.history.pushState({ projectId: project.id }, '', nextUrl);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const switchPage = (page: ActivePage, scrollTargetId?: string) => {
-    setSelectedProject(null);
-    setSelectedBlogPost(null);
-    setActivePage(page);
-    setMobileMenuOpen(false);
-
-    const urlMap: Record<ActivePage, string> = {
-      home: '/',
-      portfolio: '/portfolio',
-      blog: '/blogs',
-      about: '/about',
-      notfound: '/404',
-    };
-    window.history.pushState({ page }, '', urlMap[page]);
-
-    requestAnimationFrame(() => {
-      if (scrollTargetId) {
-        const el = document.getElementById(scrollTargetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  };
 
   /**
    * Left side of toggle switch:
@@ -274,7 +180,7 @@ export default function App() {
   const renderProjectCard = (project: ProjectItem) => (
     <article
       key={project.id}
-      onClick={() => openProjectPage(project)}
+      onClick={() => navigate(`/projects/${project.id}`)}
       className="group rounded-xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
     >
       {/* 16:9 Thumbnail Area at the Top */}
@@ -299,8 +205,8 @@ export default function App() {
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedTechTag((prev) => (prev === tag ? null : tag));
-                  if (activePage !== 'portfolio' || selectedProject) {
-                    switchPage('portfolio');
+                  if (activePage !== 'portfolio') {
+                    navigate('/projects');
                   }
                 }}
               />
@@ -328,7 +234,7 @@ export default function App() {
   const renderBlogRow = (post: BlogPost) => (
     <article
       key={post.id}
-      onClick={() => openBlogPostPage(post)}
+      onClick={() => navigate(`/blog/${post.id}`)}
       className="py-9 first:pt-0 last:pb-0 group cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center"
     >
       {/* 4:3 Thumbnail on the Left (4 columns on desktop) */}
@@ -359,11 +265,11 @@ export default function App() {
         </p>
 
         <a
-          href={`/blogs?blog_id=${encodeURIComponent(post.id)}`}
+          href={`/blog/${post.id}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            openBlogPostPage(post);
+            navigate(`/blog/${post.id}`);
           }}
           className="pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors text-accent"
         >
@@ -386,39 +292,24 @@ export default function App() {
       >
         <Container className="h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Clean Single-Element Brand Wordmark — Dev Ninja */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              switchPage('home');
-            }}
+          <Link
+            to="/"
             className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0 focus:outline-none"
           >
             Dev Ninja
-          </a>
+          </Link>
 
           {/* Zone 2: 4 Clean Classic Navigation Links */}
           <nav
             className="hidden md:flex items-center gap-9 text-sm font-medium"
             aria-label="Primary Navigation"
           >
-            {(
-              [
-                { id: 'home', label: 'Home', href: '/' },
-                { id: 'portfolio', label: 'Portfolio', href: '/portfolio' },
-                { id: 'blog', label: 'Blog', href: '/blogs' },
-                { id: 'about', label: 'About', href: '/about' },
-              ] as { id: ActivePage; label: string; href: string }[]
-            ).map((item) => {
-              const isActive = activePage === item.id;
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.to === '/' + (section ?? '');
               return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    switchPage(item.id);
-                  }}
+                <Link
+                  key={item.to}
+                  to={item.to}
                   className={`relative py-1.5 whitespace-nowrap transition-colors ${
                     isActive
                       ? 'text-ink font-semibold'
@@ -431,7 +322,7 @@ export default function App() {
                       className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-accent"
                     />
                   )}
-                </a>
+                </Link>
               );
             })}
           </nav>
@@ -509,22 +400,16 @@ export default function App() {
         {mobileMenuOpen && (
           <div className="md:hidden px-6 py-4 border-t space-y-3 bg-page border-line">
             <div className="flex flex-col space-y-2 text-sm font-medium">
-              {(['home', 'portfolio', 'blog', 'about'] as ActivePage[]).map(
-                (page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => switchPage(page)}
-                    className={`text-left py-1.5 capitalize cursor-pointer ${
-                      activePage === page
-                        ? 'text-accent font-semibold'
-                        : ''
-                    }`}
-                  >
-                    {page}
-                  </button>
-                )
-              )}
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`py-1.5 ${item.to === '/' + (section ?? '') ? 'text-accent font-semibold' : ''}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
             <div className="pt-2 border-t border-current/10 flex items-center justify-between">
               <a
@@ -544,19 +429,19 @@ export default function App() {
       {selectedProject ? (
         <ProjectDetailView
           project={selectedProject}
-          onBack={() => switchPage('portfolio')}
-          onSelectProject={(project) => openProjectPage(project)}
+          onBack={() => navigate('/projects')}
+          onSelectProject={(project) => navigate(`/projects/${project.id}`)}
           allProjects={sortedProjects}
         />
       ) : selectedBlogPost ? (
         <BlogDetailView
           post={selectedBlogPost}
-          onBack={() => switchPage('blog')}
-          onSelectPost={(post) => openBlogPostPage(post)}
+          onBack={() => navigate('/blog')}
+          onSelectPost={(post) => navigate(`/blog/${post.id}`)}
           allPosts={sortedBlogs}
         />
       ) : activePage === 'notfound' ? (
-        <Pagenotfound onGoHome={() => switchPage('home')} />
+        <Pagenotfound onGoHome={() => navigate('/')} />
       ) : activePage === 'portfolio' ? (
         /* Dedicated Full Portfolio Page (All Projects + Search + Color Rectangular Tag Filters) */
         <main className="py-16 md:py-24">
@@ -810,21 +695,16 @@ export default function App() {
                   </p>
 
                   <div className="flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => switchPage('portfolio')}
+                    <Link
+                      to="/projects"
                       className="px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
                     >
                       View Portfolio
-                    </button>
+                    </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => switchPage('home', 'section-contact')}
-                      className="px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap border-line-strong text-ink hover:border-ink"
-                    >
+                    <a href="#section-contact" className="px-6 py-3 rounded-lg text-sm font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap border-line-strong text-ink hover:border-ink">
                       Contact Me
-                    </button>
+                    </a>
                   </div>
                 </div>
 
@@ -879,14 +759,13 @@ export default function App() {
                   italic="Case Studies"
                 />
 
-                <button
-                  type="button"
-                  onClick={() => switchPage('portfolio')}
+                <Link
+                  to="/projects"
                   className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
                 >
                   <span>Full Portfolio ({sortedProjects.length})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </Link>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -917,14 +796,13 @@ export default function App() {
                   </h2>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => switchPage('blog')}
+                <Link
+                  to="/blog"
                   className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
                 >
                   <span>All Articles ({sortedBlogs.length})</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </Link>
               </div>
 
               <div className="divide-y divide-current/10">
@@ -1155,30 +1033,21 @@ export default function App() {
             <span>Systems &amp; Interface Architecture</span>
           </div>
           <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => switchPage('portfolio')}
+            <Link
+              to="/projects"
               className="hover:underline cursor-pointer"
             >
-              Portfolio ({sortedProjects.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => switchPage('blog')}
+              Projects ({sortedProjects.length})
+            </Link>
+            <Link
+              to="/blog"
               className="hover:underline cursor-pointer"
             >
-              Journal ({sortedBlogs.length})
-            </button>
+              Blogs ({sortedBlogs.length})
+            </Link>
             <a href="/resume.pdf" download className="hover:underline">
               Resume
             </a>
-            <button
-              type="button"
-              onClick={() => switchPage('notfound')}
-              className="opacity-50 hover:opacity-100 hover:underline cursor-pointer"
-            >
-              /404
-            </button>
           </div>
         </Container>
       </footer>

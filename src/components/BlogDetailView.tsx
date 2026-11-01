@@ -56,7 +56,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
             /
           </span>
           <span className="font-mono text-xs opacity-75 truncate max-w-[260px]">
-            /blogs?blog_id={post.id}
+            /blogs/{post.id}
           </span>
         </div>
 
