@@ -693,9 +693,8 @@ export default function App() {
                     <span aria-hidden="true">·</span>
                     <span>Full-Stack &amp; Creative Systems Engineer</span>
                     <span aria-hidden="true">·</span>
-                    <span>San Francisco</span>
-                  </div>
-
+                    <span>Israel</span>
+                  </div> 
                   <h1
                     className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] mb-7"
                     style={{ textWrap: 'balance' }}
