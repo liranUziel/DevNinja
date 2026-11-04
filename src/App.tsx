@@ -6,31 +6,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 
 import {
-  ArrowUpRight,
   ArrowRight,
   Download,
-  Send,
-  CheckCircle2,
   Menu,
   X,
-  Copy,
-  Check,
   Search,
 } from 'lucide-react';
 import {
   ThemeMode,
   PhosphorColor,
-  ProjectItem,
-  BlogPost,
 } from './data/portfolioData';
 import { TerminalMode } from './components/TerminalMode';
 import { ProjectDetailView } from './components/ProjectDetailView';
 import { BlogDetailView } from './components/BlogDetailView';
-import { ResilientImage } from './components/ResilientImage';
 import { TechTagRect } from './components/TechTagRect';
 import Pagenotfound from './PageNotFound/pagenotfound.jsx';
 import { Container } from './components/Container';
-import CopyButton from './components/CopyButton.js';
 import { SectionHeading } from './components/SectionHeading.js';
 
 import ProjectCard from './components/ProjectCard';
@@ -42,6 +33,7 @@ import { Link, navigate, usePath } from './router';
 import { AboutGrid } from './components/AboutGrid.js';
 import { ContactSection } from './components/ContactSection';
 import { Hero } from './components/Hero.js';
+import { ThemeToggle } from './Layout/ThemeToggle.js';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
 
@@ -265,47 +257,8 @@ export default function App() {
             </a>
 
             {/* Classic Precision Toggle Switch: (O    ) for Light Mode, (    O) for Dark Mode */}
-            <div
-              role="group"
-              aria-label="Theme Toggle Switch: Left side for Light Mode (O    ), Right side for Dark Mode (    O)"
-              className="relative inline-flex items-center w-[76px] h-8 rounded-full border font-mono text-[11px] select-none overflow-hidden transition-colors bg-raised border-line-strong text-ink"
-            >
-              {/* Sliding Knob O */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute top-1 bottom-1 w-6 rounded-full flex items-center justify-center font-semibold transition-transform duration-200 bg-accent text-on-accent ${
-                  isLight ? 'translate-x-1' : 'translate-x-11.5'
-                }`}
-              >
-                O
-              </div>
-
-              {/* Left Clickable Half: (O    ) */}
-              <button
-                type="button"
-                onClick={handleToggleLeftClick}
-                title={
-                  isLight
-                    ? 'Light Mode active (O    )'
-                    : 'Click left side to switch to Light Mode (O    )'
-                }
-                aria-label="Light mode left toggle side"
-                className="relative z-10 w-1/2 h-full flex items-center justify-start pl-2 cursor-pointer focus:outline-none"
-              >
-                <span className="opacity-35">(</span>
-              </button>
-
-              {/* Right Clickable Half: (    O) */}
-              <button
-                type="button"
-                onClick={handleToggleRightClick}
-                title="Dark Mode"
-                aria-label="Dark mode right toggle side"
-                className="relative z-10 w-1/2 h-full flex items-center justify-end pr-2 cursor-pointer focus:outline-none"
-              >
-                <span className="opacity-35">)</span>
-              </button>
-            </div>
+            <ThemeToggle theme={theme} onChange={setTheme} />
+            
 
             <button
               type="button"
