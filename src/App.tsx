@@ -35,6 +35,9 @@ import { ContactSection } from './components/ContactSection';
 import { Hero } from './components/Hero.js';
 import { ThemeToggle } from './Layout/ThemeToggle.js';
 
+import { MobileMenu } from './Layout/MobileMenu';
+import { NAV_LINKS, isCurrent } from './Layout/navLinks';
+
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
 
 const NAV_ITEMS = [
@@ -222,8 +225,8 @@ export default function App() {
             className="hidden md:flex items-center gap-9 text-sm font-medium"
             aria-label="Primary Navigation"
           >
-            {NAV_ITEMS.map((item) => {
-              const isActive = item.to === '/' + (section ?? '');
+            {NAV_LINKS.map((item) => {
+              const isActive = isCurrent(item.to, path);
               return (
                 <Link
                   key={item.to}
@@ -276,32 +279,7 @@ export default function App() {
         </Container>
 
         {/* Mobile Drawer Navigation */}
-        {mobileMenuOpen && (
-          <div className="md:hidden px-6 py-4 border-t space-y-3 bg-page border-line">
-            <div className="flex flex-col space-y-2 text-sm font-medium">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`py-1.5 ${item.to === '/' + (section ?? '') ? 'text-accent font-semibold' : ''}`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="pt-2 border-t border-current/10 flex items-center justify-between">
-              <a
-                href="/resume.pdf"
-                download
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-accent text-on-accent"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Resume</span>
-              </a>
-            </div>
-          </div>
-        )}
+        {mobileMenuOpen && <MobileMenu onClose={() => setMobileMenuOpen(false)} />}
       </header>
 
       {/* Main Content Area: Project Detail View OR Blog Detail View (/blogs?blog_id=...) OR Page Views */}
