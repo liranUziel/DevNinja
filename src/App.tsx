@@ -32,6 +32,7 @@ import Pagenotfound from './PageNotFound/pagenotfound.jsx';
 import { Container } from './components/Container';
 import CopyButton from './components/CopyButton.js';
 import { SectionHeading } from './components/SectionHeading.js';
+import ProjectCard from './components/ProjectCard';
 import { ButtonGroup } from './components/ButtonGroup.js';
 
 import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
@@ -197,59 +198,7 @@ export default function App() {
     setTimeout(() => setContactSent(false), 4000);
   };
 
-  const renderProjectCard = (project: ProjectItem) => (
-    <article
-      key={project.id}
-      onClick={() => navigate(`/projects/${project.id}`)}
-      className="group rounded-xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
-    >
-      {/* 16:9 Thumbnail Area at the Top */}
-      <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-current/5">
-        <ResilientImage
-          src={project.thumbnail}
-          alt={project.title}
-          fallbackTitle={project.title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      </div>
-
-      {/* Card Body: Color-Coded Rectangular Tech Tags, H3 Title, 3-Line Description */}
-      <div className="p-6 flex-1 flex flex-col justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-1.5 mb-3.5">
-            {project.tags.map((tag) => (
-              <TechTagRect
-                key={tag}
-                tag={tag}
-                active={selectedTechTag === tag}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedTechTag((prev) => (prev === tag ? null : tag));
-                  if (activePage !== 'portfolio') {
-                    navigate('/projects');
-                  }
-                }}
-              />
-            ))}
-          </div>
-
-          <h3 className="font-display text-lg font-semibold tracking-tight mb-2.5 flex items-start justify-between gap-3">
-            <span>{project.title}</span>
-            <ArrowUpRight className="w-4 h-4 shrink-0 mt-1 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-          </h3>
-
-          <p className="text-sm leading-relaxed line-clamp-3 text-muted">
-            {project.shortDescription}
-          </p>
-        </div>
-
-        <div className="mt-6 pt-4 border-t flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums border-line text-subtle">
-          <span className="truncate">{project.client}</span>
-          <span className="shrink-0 opacity-75">Updated {project.updatedAt}</span>
-        </div>
-      </div>
-    </article>
-  );
+  
 
   const renderBlogRow = (post: BlogPost) => (
     <article
@@ -544,7 +493,9 @@ export default function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredAllProjects.map(renderProjectCard)}
+                {filteredAllProjects.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
               </div>
             )}
           </Container>
@@ -688,7 +639,7 @@ export default function App() {
                 <div className="lg:col-span-8">
                   <div className="font-mono text-xs mb-6 flex flex-wrap items-center gap-2 text-subtle">
                     <span className="text-accent">
-                      Dev Ninja
+                      Liran Uziel - Dev Ninja
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>Full-Stack &amp; Creative Systems Engineer</span>
@@ -788,7 +739,9 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {latestThreeProjects.map(renderProjectCard)}
+                {latestThreeProjects.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
               </div>
             </Container>
           </section>
