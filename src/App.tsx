@@ -32,11 +32,15 @@ import Pagenotfound from './PageNotFound/pagenotfound.jsx';
 import { Container } from './components/Container';
 import CopyButton from './components/CopyButton.js';
 import { SectionHeading } from './components/SectionHeading.js';
+
 import ProjectCard from './components/ProjectCard';
 import { ButtonGroup } from './components/ButtonGroup.js';
+import BlogRow from './components/BlogRow';
 
 import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
 import { Link, navigate, usePath } from './router';
+import { AboutGrid } from './components/AboutGrid.js';
+import { ContactSection } from './components/ContactSection';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
 
@@ -200,54 +204,6 @@ export default function App() {
 
   
 
-  const renderBlogRow = (post: BlogPost) => (
-    <article
-      key={post.id}
-      onClick={() => navigate(`/blog/${post.id}`)}
-      className="py-9 first:pt-0 last:pb-0 group cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center"
-    >
-      {/* 4:3 Thumbnail on the Left (4 columns on desktop) */}
-      <div className="md:col-span-4 aspect-[4/3] rounded-lg overflow-hidden border border-current/10 bg-slate-900">
-        <ResilientImage
-          src={post.thumbnail}
-          alt={post.title}
-          fallbackTitle={post.topic}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      </div>
-
-      {/* Right Side: Monospace Subtitle/Date, Classic Title, and Excerpt (8 columns on desktop) */}
-      <div className="md:col-span-8 space-y-2.5">
-        <div className="font-mono text-xs tabular-nums text-subtle">
-          {post.subtitle}
-        </div>
-
-        <h3
-          className="font-display text-xl sm:text-2xl font-semibold tracking-tight transition-colors group-hover:text-accent"
-          style={{ textWrap: 'balance' }}
-        >
-          {post.title}
-        </h3>
-
-        <p className="text-sm sm:text-base leading-relaxed max-w-2xl text-muted">
-          {post.excerpt}
-        </p>
-
-        <a
-          href={`/blog/${post.id}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            navigate(`/blog/${post.id}`);
-          }}
-          className="pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors text-accent"
-        >
-          <span>Read Article</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
-      </div>
-    </article>
-  );
 
   return (
     <div className="min-h-screen transition-colors duration-200">
@@ -535,7 +491,9 @@ export default function App() {
             </div>
 
             <div className="divide-y divide-current/10">
-              {filteredAllBlogs.map(renderBlogRow)}
+              {filteredAllBlogs.map((post) => (
+                <BlogRow key={post.id} post={post} />
+              ))}
             </div>
           </Container>
         </main>
@@ -559,70 +517,7 @@ export default function App() {
                 </h1>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
-                {getAboutBlocks().map((block) => {
-                  if (block.type === 'image') {
-                    return (
-                      <div
-                        key={block.id}
-                        className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                      >
-                        <div className="relative flex-1 min-h-[240px] bg-slate-900">
-                          <ResilientImage
-                            src={block.imageUrl || ''}
-                            alt={block.imageAlt || block.title}
-                            fallbackTitle={block.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="p-6">
-                          <div className="font-display font-semibold text-base mb-1">
-                            {block.title}
-                          </div>
-                          <p className="text-xs leading-relaxed mb-2.5 text-muted">
-                            {block.imageCaption}
-                          </p>
-                          {block.metaLine && (
-                            <div className="font-mono text-[11px] opacity-55 tabular-nums">
-                              {block.metaLine}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      key={block.id}
-                      className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                    >
-                      <div>
-                        {block.kicker && (
-                          <div className="font-mono text-xs mb-2.5 text-accent">
-                            {block.kicker}
-                          </div>
-                        )}
-                        <h3
-                          className="font-display text-xl font-semibold tracking-tight mb-3"
-                          style={{ textWrap: 'balance' }}
-                        >
-                          {block.title}
-                        </h3>
-                        <p className="text-sm sm:text-base leading-relaxed text-muted">
-                          {block.body}
-                        </p>
-                      </div>
-
-                      {block.metaLine && (
-                        <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
-                          {block.metaLine}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+            <AboutGrid />
             </section>
           </Container>
         </main>
@@ -778,7 +673,9 @@ export default function App() {
               </div>
 
               <div className="divide-y divide-current/10">
-                {latestThreeBlogs.map(renderBlogRow)}
+                {latestThreeBlogs.map((post) => (
+                  <BlogRow key={post.id} post={post} />
+                ))}
               </div>
             </Container>
           </section>
@@ -804,193 +701,12 @@ export default function App() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
-                {getAboutBlocks().map((block) => {
-                  if (block.type === 'image') {
-                    return (
-                      <div
-                        key={block.id}
-                        className={`${block.spanClass} rounded-xl overflow-hidden flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                      >
-                        <div className="relative flex-1 min-h-[240px] bg-slate-900">
-                          <ResilientImage
-                            src={block.imageUrl || ''}
-                            alt={block.imageAlt || block.title}
-                            fallbackTitle={block.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="p-6">
-                          <div className="font-display font-semibold text-base mb-1">
-                            {block.title}
-                          </div>
-                          <p className="text-xs leading-relaxed mb-2.5 text-muted">
-                            {block.imageCaption}
-                          </p>
-                          {block.metaLine && (
-                            <div className="font-mono text-[11px] opacity-55 tabular-nums">
-                              {block.metaLine}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      key={block.id}
-                      className={`${block.spanClass} rounded-xl p-7 sm:p-8 flex flex-col justify-between border bg-surface border-line shadow-xs`}
-                    >
-                      <div>
-                        {block.kicker && (
-                          <div className="font-mono text-xs mb-2.5 text-accent">
-                            {block.kicker}
-                          </div>
-                        )}
-                        <h3
-                          className="font-display text-xl font-semibold tracking-tight mb-3"
-                          style={{ textWrap: 'balance' }}
-                        >
-                          {block.title}
-                        </h3>
-                        <p className="text-sm sm:text-base leading-relaxed text-muted">
-                          {block.body}
-                        </p>
-                      </div>
-
-                      {block.metaLine && (
-                        <div className="mt-6 pt-4 border-t font-mono text-xs border-line text-subtle">
-                          {block.metaLine}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <AboutGrid />
             </Container>
           </section>
 
           {/* 5. Direct Contact Section */}
-          <section
-            id="section-contact"
-            className="py-20 border-t border-line"
-          >
-            <Container>
-              <div className="rounded-xl p-8 sm:p-12 border grid grid-cols-1 lg:grid-cols-12 gap-10 bg-surface border-line shadow-xs">
-                <div className="lg:col-span-5 space-y-4">
-                  <div className="font-mono text-xs text-subtle">
-                    IV. Direct Correspondence
-                  </div>
-                  <h2
-                    className="font-display text-2xl sm:text-3xl font-bold tracking-tight"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    Initiate a Technical{' '}
-                    <span className="font-serif italic font-normal">
-                      Conversation
-                    </span>
-                  </h2>
-                  <p className="text-sm sm:text-base leading-relaxed text-muted">
-                    Evaluating Staff/Principal engineering leadership or bespoke
-                    systems architecture consulting? Send a note directly or
-                    copy my address below.
-                  </p>
-                  <div className="pt-2 font-mono text-xs space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span className="opacity-80">alex@devninja.dev</span>
-                      <CopyButton
-                        text="alex@devninja.dev"
-                        label="Copy Email"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors bg-raised border-line-strong text-muted hover:text-ink"
-                      />
-                    </div>
-                    <div className="opacity-75">
-                      Location: San Francisco, CA (PST / UTC-8)
-                    </div>
-                  </div>
-                </div>
-
-                <form
-                  onSubmit={handleContactSubmit}
-                  className="lg:col-span-7 space-y-4"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block font-mono text-xs mb-1.5 opacity-75"
-                      >
-                        Name / Organization
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        value={contactName}
-                        onChange={(e) => setContactName(e.target.value)}
-                        placeholder="Elena Rostova · Vanguard Cloud"
-                        className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="block font-mono text-xs mb-1.5 opacity-75"
-                      >
-                        Return Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        value={contactEmail}
-                        onChange={(e) => setContactEmail(e.target.value)}
-                        placeholder="elena@vanguard.cloud"
-                        className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block font-mono text-xs mb-1.5 opacity-75"
-                    >
-                      Project Scope or Role Context
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={3}
-                      value={contactMessage}
-                      onChange={(e) => setContactMessage(e.target.value)}
-                      placeholder="Sharing context on our distributed systems / creative engineering team..."
-                      className="w-full px-3.5 py-2.5 rounded-lg text-sm border outline-none transition-colors bg-page border-line-strong focus:border-accent"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
-                    >
-                      {contactSent ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Dispatch Confirmed</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" />
-                          <span>Send Dispatch</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </Container>
-          </section>
+          <ContactSection />
         </main>
       )}
 
