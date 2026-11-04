@@ -37,6 +37,9 @@ import { ThemeToggle } from './Layout/ThemeToggle.js';
 
 import { MobileMenu } from './Layout/MobileMenu';
 import { NAV_LINKS, isCurrent } from './Layout/navLinks';
+import { Header } from './Layout/Header.js';
+import { Footer } from './Layout/Footer.js';
+import HomePage from './Pages/HomePage.js';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
 
@@ -204,83 +207,7 @@ export default function App() {
   return (
     <div className="min-h-screen transition-colors duration-200">
       {/* Top Navigation Bar — Sticky Glassmorphism + Classic 3-Zone Contract */}
-      <header
-        style={{
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-        }}
-        className="sticky top-0 z-40 w-full border-b transition-colors duration-200 bg-page/85 border-line"
-      >
-        <Container className="h-16 flex items-center justify-between gap-4">
-          {/* Zone 1: Clean Single-Element Brand Wordmark — Dev Ninja */}
-          <Link
-            to="/"
-            className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap shrink-0 focus:outline-none"
-          >
-            Dev Ninja
-          </Link>
-
-          {/* Zone 2: 4 Clean Classic Navigation Links */}
-          <nav
-            className="hidden md:flex items-center gap-9 text-sm font-medium"
-            aria-label="Primary Navigation"
-          >
-            {NAV_LINKS.map((item) => {
-              const isActive = isCurrent(item.to, path);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`relative py-1.5 whitespace-nowrap transition-colors ${
-                    isActive
-                      ? 'text-ink font-semibold'
-                      : 'text-subtle hover:text-ink'
-                  }`}
-                >
-                  {item.label}
-                  {isActive && (
-                    <span
-                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-accent"
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Classic "Download Resume" Button & Dual-Side Toggle Switch (O    ) <-> (    O) */}
-          <div className="flex items-center gap-3.5 shrink-0">
-            <a
-              href="/resume.pdf"
-              download
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap bg-accent text-on-accent font-semibold hover:bg-accent-hover"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download Resume</span>
-            </a>
-
-            {/* Classic Precision Toggle Switch: (O    ) for Light Mode, (    O) for Dark Mode */}
-            <ThemeToggle theme={theme} onChange={setTheme} />
-            
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((o) => !o)}
-              aria-label="Toggle navigation menu"
-              className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center border border-current/15 cursor-pointer"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Menu className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-        </Container>
-
-        {/* Mobile Drawer Navigation */}
-        {mobileMenuOpen && <MobileMenu onClose={() => setMobileMenuOpen(false)} />}
-      </header>
+      <Header theme={theme} onThemeChange={setTheme} />
 
       {/* Main Content Area: Project Detail View OR Blog Detail View (/blogs?blog_id=...) OR Page Views */}
       {selectedProject ? (
@@ -457,136 +384,13 @@ export default function App() {
         /* Main Home Page: Classic Editorial Hero + Latest 3 Projects + Latest 3 Blogs + About + Contact */
         <main id="top">
           {/* 1. Classic Editorial Hero Section */}
-          <Hero />
-
-          {/* 2. Home Portfolio Preview Section — Shows ONLY the Last 3 Created / Updated Projects */}
-          <section
-            id="section-portfolio"
-            className="py-20 border-t border-line"
-          >
-            <Container>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
-                <SectionHeading
-                  kicker="I. Selected Works · Latest 3 Created & Updated"
-                  title="Recent Systems &"
-                  italic="Case Studies"
-                />
-
-                <Link
-                  to="/projects"
-                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
-                >
-                  <span>Full Portfolio ({sortedProjects.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {latestThreeProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
-            </Container>
-          </section>
-
-          {/* 3. Home Blog Preview Section — Shows ONLY the Last 3 Created / Updated Blogs */}
-          <section
-            id="section-blog"
-            className="py-20 border-t border-line"
-          >
-            <Container>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
-                <div>
-                  <div className="font-mono text-xs mb-2 text-subtle">
-                    II. Engineering Journal · Latest 3 Dispatches
-                  </div>
-                  <h2
-                    className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    Recent Architecture{' '}
-                    <span className="font-serif italic font-normal">
-                      Essays
-                    </span>
-                  </h2>
-                </div>
-
-                <Link
-                  to="/blog"
-                  className="inline-flex items-center gap-2 font-mono text-xs font-medium cursor-pointer whitespace-nowrap text-accent hover:underline"
-                >
-                  <span>All Articles ({sortedBlogs.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <div className="divide-y divide-current/10">
-                {latestThreeBlogs.map((post) => (
-                  <BlogRow key={post.id} post={post} />
-                ))}
-              </div>
-            </Container>
-          </section>
-
-          {/* 4. About Me Section */}
-          <section
-            id="section-about"
-            className="py-20 border-t border-line"
-          >
-            <Container>
-              <div className="pb-8 mb-12 border-b border-current/10">
-                <div className="font-mono text-xs mb-2 text-subtle">
-                  III. Profile &amp; Hardware Lab
-                </div>
-                <h2
-                  className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-                  style={{ textWrap: 'balance' }}
-                >
-                  About Dev Ninja &amp;{' '}
-                  <span className="font-serif italic font-normal">
-                    Background
-                  </span>
-                </h2>
-              </div>
-
-              <AboutGrid />
-            </Container>
-          </section>
-
-          {/* 5. Direct Contact Section */}
-          <ContactSection />
+          
+          <HomePage />
         </main>
       )}
 
       {/* Clean Classic Editorial Footer */}
-      <footer className="py-10 border-t text-xs font-mono border-line text-subtle">
-        <Container className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span>© {new Date().getFullYear()} Dev Ninja</span>
-            <span aria-hidden="true" className="opacity-40">
-              ·
-            </span>
-            <span>Systems &amp; Interface Architecture</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link
-              to="/projects"
-              className="hover:underline cursor-pointer"
-            >
-              Projects ({sortedProjects.length})
-            </Link>
-            <Link
-              to="/blog"
-              className="hover:underline cursor-pointer"
-            >
-              Blogs ({sortedBlogs.length})
-            </Link>
-            <a href="/resume.pdf" download className="hover:underline">
-              Resume
-            </a>
-          </div>
-        </Container>
-      </footer>
+      <Footer />
     </div>
   );
 }
