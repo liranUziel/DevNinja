@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Windows files
+Thumbs.db
+desktop.ini
+
+# Practice sandbox: not part of the site
+/playground.html
+/src/playground/
+
+# Course notes and lessons: not part of the site
+/docs/
