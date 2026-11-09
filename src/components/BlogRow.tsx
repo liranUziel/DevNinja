@@ -46,5 +46,5 @@ export function BlogRow({ post }: BlogRowProps) {
         </span>
       </div>
     </Link>
-  )
+  );
 }

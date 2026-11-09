@@ -12,7 +12,10 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
 
   return (
     <div className="md:hidden px-6 py-4 border-t space-y-3 bg-page border-line">
-      <nav className="flex flex-col space-y-2 text-sm font-medium" aria-label="Mobile Navigation">
+      <nav
+        className="flex flex-col space-y-2 text-sm font-medium"
+        aria-label="Mobile Navigation"
+      >
         {NAV_LINKS.map((link) => (
           <Link
             key={link.to}

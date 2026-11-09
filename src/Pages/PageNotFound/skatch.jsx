@@ -111,8 +111,8 @@ export function Skatch({ sketch }) {
         const part = path.includes('head')
           ? 'head'
           : path.includes('body')
-          ? 'body'
-          : 'hands';
+            ? 'body'
+            : 'hands';
         const lightSprite = createProceduralDroidSprite(part, false);
         const darkSprite = createProceduralDroidSprite(part, true);
         const holder = {

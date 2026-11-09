@@ -22,7 +22,9 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
         className={`flex flex-col items-center justify-center p-6 text-center select-none bg-raised text-muted ${className}`}
       >
         <Terminal className="w-7 h-7 mb-2 opacity-60" />
-        <span className="font-mono text-xs tracking-tight opacity-80">{fallbackTitle}</span>
+        <span className="font-mono text-xs tracking-tight opacity-80">
+          {fallbackTitle}
+        </span>
       </div>
     );
   }

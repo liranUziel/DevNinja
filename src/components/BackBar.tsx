@@ -21,8 +21,12 @@ export function BackBar({ backTo, backLabel, crumb, children }: BackBarProps) {
           <ArrowLeft className="w-4 h-4" />
           <span>{backLabel}</span>
         </Link>
-        <span aria-hidden="true" className="opacity-35">/</span>
-        <span className="font-mono text-xs opacity-75 truncate max-w-[260px]">{crumb}</span>
+        <span aria-hidden="true" className="opacity-35">
+          /
+        </span>
+        <span className="font-mono text-xs opacity-75 truncate max-w-[260px]">
+          {crumb}
+        </span>
       </div>
 
       {children}

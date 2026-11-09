@@ -3,17 +3,15 @@
  * MIT License
  * Copyright (c) 2024 Dev Ninja
  */
-import  { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
-import {
-  ThemeMode,
-  PhosphorColor,
-} from './data/portfolioData';
+import { ThemeMode, PhosphorColor } from './data/portfolioData';
 import { TerminalMode } from './components/TerminalMode';
 
-import Pagenotfound from './PageNotFound/pagenotfound.jsx';
+import Pagenotfound from './Pages/PageNotFound/pagenotfound.jsx';
 
-import { getProjects } from './data/content';
+import { getProject, getPost } from './data/content';
+
 import { navigate, usePath } from './router';
 
 import { Header } from './Layout/Header.js';
@@ -25,16 +23,7 @@ import { AboutPage } from './Pages/AboutPage.js';
 import { BlogPostPage } from './Pages/BlogPostPage';
 import { ProjectPage } from './Pages/ProjectPage.js';
 
-type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
-
-// const NAV_ITEMS = [
-//   { label: 'Home', to: '/' },
-//   { label: 'Portfolio', to: '/projects' },
-//   { label: 'Blog', to: '/blog' },
-//   { label: 'About', to: '/about' },
-// ];
-
-function readSavedTheme():ThemeMode {
+function readSavedTheme(): ThemeMode {
   try {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark' || savedTheme === 'light') {
@@ -57,24 +46,10 @@ export default function App() {
     if (theme === 'terminal') return;
     try {
       localStorage.setItem('theme', theme);
-    }catch (e) {
+    } catch (e) {
       // Storage is blocked (some private windows): use the default.
     }
   }, [theme]);
-
-  // Page & View State
-  const path = usePath();
-  const [section,id] = path.split('/').filter(Boolean);
-  const selectedProject = section === 'projects' && id ? getProject(id) : null;
-  const selectedBlogPost = section === 'blog' && id ? getPost(id) : null;
-  let activePage: ActivePage = 'notfound';
-  if (!section) activePage = 'home';
-  else if (section === 'projects' && !id) activePage = 'portfolio';
-  else if (section === 'blog' && !id) activePage = 'blog';
-  else if (section === 'about' && !id) activePage = 'about';
-
-  // Consecutive clicks on the right side of the toggle while already in Dark Mode (    O)
-  const rightSideDarkClicksRef = useRef<number>(0);
 
   // Unmount standard UI completely when in Terminal Mode
   if (theme === 'terminal') {
@@ -82,50 +57,42 @@ export default function App() {
       <TerminalMode
         phosphor={phosphor}
         onChangePhosphor={setPhosphor}
-        onExit={() => {
-          rightSideDarkClicksRef.current = 0;
-          setTheme('dark');
-        }}
+        onExit={() => setTheme('dark')}
       />
     );
   }
 
-  // Sort by updatedAt descending so the latest 3 created/updated items appear on Home
-  const sortedProjects = getProjects();
-
   return (
     <div className="min-h-screen transition-colors duration-200">
-      {/* Top Navigation Bar — Sticky Glassmorphism + Classic 3-Zone Contract */}
       <Header theme={theme} onThemeChange={setTheme} />
-
-      {/* Main Content Area: Project Detail View OR Blog Detail View (/blogs?blog_id=...) OR Page Views */}
-      {selectedProject ? (
-        <ProjectPage
-          project={selectedProject}
-        />
-      ) : selectedBlogPost ? (
-        <BlogPostPage post={selectedBlogPost} />
-      ) : activePage === 'notfound' ? (
-        <Pagenotfound onGoHome={() => navigate('/')} />
-      ) : activePage === 'portfolio' ? (
-        /* Dedicated Full Portfolio Page (All Projects + Search + Color Rectangular Tag Filters) */
-        <ProjectsPage />
-      ) : activePage === 'blog' ? (
-        /* Dedicated Full Blog Page (All Blog Posts + Topic Filtering) */
-        <BlogPage />
-      ) : activePage === 'about' ? (
-        /* Dedicated About Me & Contact Page */
-        <AboutPage />
-      ) : (
-        /* Main Home Page: Classic Editorial Hero + Latest 3 Projects + Latest 3 Blogs + About + Contact */
-        <main id="top">
-          {/* 1. Classic Editorial Hero Section */}
-          <HomePage />
-        </main>
-      )}
-
-      {/* Clean Classic Editorial Footer */}
+      <Page />
       <Footer />
     </div>
   );
+}
+
+// Picks the page for the address.
+function Page() {
+  const path = usePath();
+  const [section, id, extra] = path.split('/').filter(Boolean);
+
+  const notFound = <Pagenotfound onGoHome={() => navigate('/')} />;
+
+  if (extra) return notFound;
+  if (!section) return <HomePage />;
+  if (section === 'about' && !id) return <AboutPage />;
+
+  if (section === 'projects') {
+    if (!id) return <ProjectsPage />;
+    const project = getProject(id);
+    return project ? <ProjectPage project={project} /> : notFound;
+  }
+
+  if (section === 'blog') {
+    if (!id) return <BlogPage />;
+    const post = getPost(id);
+    return post ? <BlogPostPage post={post} /> : notFound;
+  }
+
+  return notFound;
 }

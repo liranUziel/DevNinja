@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Lets `dark:` classes work when <html> has class="dark" (used by the tech tags). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,21 +8,23 @@
  * Each `--color-NAME` here becomes Tailwind classes like `bg-NAME`, `text-NAME`, `border-NAME`.
  */
 @theme {
-  --color-page: #f8f9fa;        /* page background */
-  --color-surface: #ffffff;     /* cards, inputs, panels */
-  --color-raised: #f1f5f9;      /* button groups, toggle background */
-  --color-selected: #ffffff;    /* the selected button in a group */
-  --color-ink: #212529;         /* main text */
-  --color-muted: #475569;       /* paragraphs, secondary text */
-  --color-subtle: #64748b;      /* small labels, dates */
-  --color-line: #e2e8f0;        /* borders */
+  --color-page: #f8f9fa; /* page background */
+  --color-surface: #ffffff; /* cards, inputs, panels */
+  --color-raised: #f1f5f9; /* button groups, toggle background */
+  --color-selected: #ffffff; /* the selected button in a group */
+  --color-ink: #212529; /* main text */
+  --color-muted: #475569; /* paragraphs, secondary text */
+  --color-subtle: #64748b; /* small labels, dates */
+  --color-line: #e2e8f0; /* borders */
   --color-line-strong: #cbd5e1; /* hovered borders, outlined buttons */
-  --color-accent: #0d6efd;      /* links, buttons */
+  --color-accent: #0d6efd; /* links, buttons */
   --color-accent-hover: #1d4ed8;
-  --color-on-accent: #ffffff;   /* text on accent-coloured buttons */
+  --color-on-accent: #ffffff; /* text on accent-coloured buttons */
 
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans:
+    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display:
+    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -75,7 +77,9 @@
 }
 
 .crt-vignette {
-  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85), inset 0 0 24px var(--term-dim);
+  box-shadow:
+    inset 0 0 90px rgba(0, 0, 0, 0.85),
+    inset 0 0 24px var(--term-dim);
   background: radial-gradient(
     circle at 50% 50%,
     rgba(0, 0, 0, 0) 62%,
@@ -85,7 +89,9 @@
 
 .phosphor-glow {
   color: var(--term-color);
-  text-shadow: 0 0 8px var(--term-glow), 0 0 2px var(--term-color);
+  text-shadow:
+    0 0 8px var(--term-glow),
+    0 0 2px var(--term-color);
 }
 
 .phosphor-border {
@@ -94,10 +100,12 @@
 }
 
 @keyframes blink-cursor {
-  0%, 49% {
+  0%,
+  49% {
     opacity: 1;
   }
-  50%, 100% {
+  50%,
+  100% {
     opacity: 0;
   }
 }

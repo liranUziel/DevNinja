@@ -10,31 +10,31 @@ import { getProjects } from '../data/content';
 const CATEGORIES = ['All', 'Systems', 'Creative WebGL', 'Edge Compute'];
 
 export const ProjectsPage = () => {
-    const [category, setCategory] = useState('All');
-    const [tag, setTag] = useState<string | null>(null);
-    const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [tag, setTag] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
-    const projects = getProjects();
-    const allTags = [...new Set(projects.flatMap((project) => project.tags))];
-    const query = search.trim().toLowerCase();
+  const projects = getProjects();
+  const allTags = [...new Set(projects.flatMap((project) => project.tags))];
+  const query = search.trim().toLowerCase();
 
-    const shown = projects.filter((project) => {
-        const matchesCategory = category === 'All' || project.category === category;
-        const matchesTag = !tag || project.tags.includes(tag);
-        const matchesSearch =
-        !query ||
-        project.title.toLowerCase().includes(query) ||
-        project.shortDescription.toLowerCase().includes(query) ||
-        project.tags.some((t) => t.toLowerCase().includes(query));
-        return matchesCategory && matchesTag && matchesSearch;
-    });
+  const shown = projects.filter((project) => {
+    const matchesCategory = category === 'All' || project.category === category;
+    const matchesTag = !tag || project.tags.includes(tag);
+    const matchesSearch =
+      !query ||
+      project.title.toLowerCase().includes(query) ||
+      project.shortDescription.toLowerCase().includes(query) ||
+      project.tags.some((t) => t.toLowerCase().includes(query));
+    return matchesCategory && matchesTag && matchesSearch;
+  });
 
-    const resetFilters = () => {
-        setCategory('All');
-        setTag(null);
-        setSearch('');
-    };
-   return (
+  const resetFilters = () => {
+    setCategory('All');
+    setTag(null);
+    setSearch('');
+  };
+  return (
     <main className="py-16 md:py-24">
       <Container>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-current/10">
@@ -54,9 +54,16 @@ export const ProjectsPage = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-12">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-xs opacity-55 mr-1.5">Filter by Stack:</span>
+            <span className="font-mono text-xs opacity-55 mr-1.5">
+              Filter by Stack:
+            </span>
             {allTags.map((t) => (
-              <TechTagRect key={t} tag={t} active={tag === t} onClick={() => setTag(tag === t ? null : t)} />
+              <TechTagRect
+                key={t}
+                tag={t}
+                active={tag === t}
+                onClick={() => setTag(tag === t ? null : t)}
+              />
             ))}
             {tag && (
               <button
@@ -84,8 +91,12 @@ export const ProjectsPage = () => {
 
         {shown.length === 0 ? (
           <div className="p-12 rounded-xl border text-center space-y-3 bg-surface border-line">
-            <div className="font-display text-lg font-semibold">No matching systems found</div>
-            <p className="text-xs font-mono opacity-65">Try clearing the active tag or search query.</p>
+            <div className="font-display text-lg font-semibold">
+              No matching systems found
+            </div>
+            <p className="text-xs font-mono opacity-65">
+              Try clearing the active tag or search query.
+            </p>
             <button
               type="button"
               onClick={resetFilters}
@@ -104,4 +115,4 @@ export const ProjectsPage = () => {
       </Container>
     </main>
   );
-}
+};

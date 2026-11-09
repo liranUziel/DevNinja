@@ -9,7 +9,9 @@ export function Footer() {
       <Container className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span>© {new Date().getFullYear()} Dev Ninja</span>
-          <span aria-hidden="true" className="opacity-40">·</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <span>Systems &amp; Interface Architecture</span>
         </div>
 
@@ -23,7 +25,10 @@ export function Footer() {
           <a href="/resume.pdf" download className="hover:underline">
             Resume
           </a>
-          <Link to="/404" className="opacity-50 hover:opacity-100 hover:underline">
+          <Link
+            to="/404"
+            className="opacity-50 hover:opacity-100 hover:underline"
+          >
             /404
           </Link>
         </div>

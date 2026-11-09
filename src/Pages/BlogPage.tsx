@@ -11,7 +11,8 @@ export function BlogPage() {
 
   const posts = getPosts();
   const topics = ['All', ...new Set(posts.map((post) => post.topic))];
-  const shown = topic === 'All' ? posts : posts.filter((post) => post.topic === topic);
+  const shown =
+    topic === 'All' ? posts : posts.filter((post) => post.topic === topic);
 
   return (
     <main className="py-16 md:py-24">
@@ -25,8 +26,8 @@ export function BlogPage() {
               italic="Field Notes"
             />
             <p className="mt-4 text-base max-w-2xl leading-relaxed text-muted">
-              Long-form writing on lock-free Rust data structures, 120Hz WebGPU rendering
-              pipelines, and deterministic simulation testing.
+              Long-form writing on lock-free Rust data structures, 120Hz WebGPU
+              rendering pipelines, and deterministic simulation testing.
             </p>
           </div>
           <ButtonGroup

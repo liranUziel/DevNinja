@@ -190,16 +190,11 @@ export const sketch = (p) => {
       if (!lastObs || widht - lastObs.x >= minGap + (frameCounter % 85)) {
         if (Math.random() < 0.05 || !lastObs) {
           // Spawn Flying CDs (~38% chance once score >= 5, or right away for variety)
-          const spawnFlyingCD =
-            obstacles.length > 0 && Math.random() < 0.38;
+          const spawnFlyingCD = obstacles.length > 0 && Math.random() < 0.38;
 
           if (spawnFlyingCD) {
             // 3 altitudes: low (jump over), mid (duck or jump), high (stay grounded)
-            const altitudes = [
-              groundY - 22,
-              groundY - 46,
-              groundY - 76,
-            ];
+            const altitudes = [groundY - 22, groundY - 46, groundY - 76];
             const chosenY =
               altitudes[Math.floor(Math.random() * altitudes.length)];
             obstacles.push({
@@ -303,14 +298,14 @@ export const sketch = (p) => {
       p.text(
         'PRESS SPACE OR CLICK TO START DINO RUN',
         widht / 2,
-        hight / 2 - 20
+        hight / 2 - 20,
       );
       p.textSize(13);
       p.fill(mutedColor);
       p.text(
         'Space / ↑ to Jump · ↓ / S to Duck under Flying CDs',
         widht / 2,
-        hight / 2 + 12
+        hight / 2 + 12,
       );
     } else if (isGameOver) {
       p.textAlign(p.CENTER, p.CENTER);
@@ -380,7 +375,7 @@ export const sketch = (p) => {
         line.startX - line.length,
         line.startY,
         line.endX + line.length,
-        line.endY
+        line.endY,
       );
       p.noStroke();
 
@@ -404,7 +399,7 @@ export const sketch = (p) => {
           line.startX - line.length,
           line.startY,
           line.endX + line.length,
-          line.endY
+          line.endY,
         );
         p.noStroke();
       }

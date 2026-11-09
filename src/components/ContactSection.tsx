@@ -22,10 +22,7 @@ export function ContactSection() {
   };
 
   return (
-    <section
-      id="section-contact"
-      className="py-20 border-t border-line"
-    >
+    <section id="section-contact" className="py-20 border-t border-line">
       <Container>
         <div className="rounded-xl p-8 sm:p-12 border grid grid-cols-1 lg:grid-cols-12 gap-10 bg-surface border-line shadow-xs">
           <div className="lg:col-span-5 space-y-4">
@@ -43,8 +40,8 @@ export function ContactSection() {
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-muted">
               Evaluating Staff/Principal engineering leadership or bespoke
-              systems architecture consulting? Send a note directly or
-              copy my address below.
+              systems architecture consulting? Send a note directly or copy my
+              address below.
             </p>
             <div className="pt-2 font-mono text-xs space-y-2">
               <div className="flex items-center gap-3">
@@ -55,9 +52,7 @@ export function ContactSection() {
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors bg-raised border-line-strong text-muted hover:text-ink"
                 />
               </div>
-              <div className="opacity-75">
-                Location: Israel (IST / UTC+3)
-              </div>
+              <div className="opacity-75">Location: Israel (IST / UTC+3)</div>
             </div>
           </div>
 

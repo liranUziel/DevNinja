@@ -10,7 +10,7 @@ export function AboutGrid() {
           <ImageBlock key={block.id} block={block} />
         ) : (
           <TextBlock key={block.id} block={block} />
-        )
+        ),
       )}
     </div>
   );

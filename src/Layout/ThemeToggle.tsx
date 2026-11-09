@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import type { ThemeMode } from '../data/portfolioData';
 import { Sun, Moon } from 'lucide-react';
 
-
 interface ThemeToggleProps {
   theme: ThemeMode;
   onChange: (theme: ThemeMode) => void;
@@ -45,13 +44,21 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
           isLight ? 'translate-x-1' : 'translate-x-11.5'
         }`}
       >
-        {isLight ? <Sun color="currentColor" size={16} /> : <Moon color="currentColor" size={16} />}
+        {isLight ? (
+          <Sun color="currentColor" size={16} />
+        ) : (
+          <Moon color="currentColor" size={16} />
+        )}
       </div>
 
       <button
         type="button"
         onClick={clickLeft}
-        title={isLight ? 'Light Mode active (O    )' : 'Click left side to switch to Light Mode (O    )'}
+        title={
+          isLight
+            ? 'Light Mode active (O    )'
+            : 'Click left side to switch to Light Mode (O    )'
+        }
         aria-label="Light mode left toggle side"
         className="relative z-10 w-1/2 h-full flex items-center justify-start pl-2 cursor-pointer focus:outline-none"
       >

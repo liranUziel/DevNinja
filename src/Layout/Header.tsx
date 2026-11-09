@@ -27,7 +27,10 @@ export function Header({ theme, onThemeChange }: HeaderProps) {
           Dev Ninja
         </Link>
 
-        <nav className="hidden md:flex items-center gap-9 text-sm font-medium" aria-label="Primary Navigation">
+        <nav
+          className="hidden md:flex items-center gap-9 text-sm font-medium"
+          aria-label="Primary Navigation"
+        >
           {NAV_LINKS.map((link) => {
             const active = isCurrent(link.to, path);
             return (
@@ -35,11 +38,15 @@ export function Header({ theme, onThemeChange }: HeaderProps) {
                 key={link.to}
                 to={link.to}
                 className={`relative py-1.5 whitespace-nowrap transition-colors ${
-                  active ? 'text-ink font-semibold' : 'text-subtle hover:text-ink'
+                  active
+                    ? 'text-ink font-semibold'
+                    : 'text-subtle hover:text-ink'
                 }`}
               >
                 {link.label}
-                {active && <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-accent" />}
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-accent" />
+                )}
               </Link>
             );
           })}
@@ -63,7 +70,11 @@ export function Header({ theme, onThemeChange }: HeaderProps) {
             aria-label="Toggle navigation menu"
             className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center border border-current/15 cursor-pointer"
           >
-            {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {menuOpen ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <Menu className="w-4 h-4" />
+            )}
           </button>
         </div>
       </Container>

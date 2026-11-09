@@ -89,7 +89,7 @@ export const PHOSPHOR_STYLES: Record<
     glowRgba: 'rgba(0, 255, 65, 0.48)',
     dimRgba: 'rgba(0, 255, 65, 0.22)',
     modelCode: 'IBM 5151 / P39-P31 Phosphor',
-    lore: 'Introduced on early 1970s mainframes and iconic on the IBM 5151 display (1981), P31 zinc-orthosilicate green phosphor peaks at 525nm—directly matching the human eye’s maximum scotopic sensitivity. Its long decay persistence reduced 50/60Hz flicker during late-night assembly debugging sessions.'
+    lore: 'Introduced on early 1970s mainframes and iconic on the IBM 5151 display (1981), P31 zinc-orthosilicate green phosphor peaks at 525nm—directly matching the human eye’s maximum scotopic sensitivity. Its long decay persistence reduced 50/60Hz flicker during late-night assembly debugging sessions.',
   },
   amber: {
     name: 'P3 Monochrome Amber',
@@ -97,7 +97,7 @@ export const PHOSPHOR_STYLES: Record<
     glowRgba: 'rgba(255, 176, 0, 0.48)',
     dimRgba: 'rgba(255, 176, 0, 0.22)',
     modelCode: 'DEC VT220 / P3 Phosphor',
-    lore: 'Standardized across European ergonomics mandates in the mid-1980s and immortalized by the Digital Equipment Corporation VT220, P3 amber phosphor emits a warm 590nm wavelength that minimizes chromatic aberration in the human cornea, cutting eye strain during 12-hour UNIX operator shifts.'
+    lore: 'Standardized across European ergonomics mandates in the mid-1980s and immortalized by the Digital Equipment Corporation VT220, P3 amber phosphor emits a warm 590nm wavelength that minimizes chromatic aberration in the human cornea, cutting eye strain during 12-hour UNIX operator shifts.',
   },
   cyan: {
     name: 'P4 / VFD Cool Cyan',
@@ -105,7 +105,7 @@ export const PHOSPHOR_STYLES: Record<
     glowRgba: 'rgba(0, 255, 255, 0.48)',
     dimRgba: 'rgba(0, 255, 255, 0.22)',
     modelCode: 'Tektronix 4014 / VFD Phosphor',
-    lore: 'Inspired by high-voltage Tektronix storage tube vector workstations and zinc-oxide vacuum fluorescent displays (VFDs), 505nm cyan phosphor delivered ultra-crisp wireframe CAD telemetry for aerospace and acoustic synthesizer instrumentation.'
+    lore: 'Inspired by high-voltage Tektronix storage tube vector workstations and zinc-oxide vacuum fluorescent displays (VFDs), 505nm cyan phosphor delivered ultra-crisp wireframe CAD telemetry for aerospace and acoustic synthesizer instrumentation.',
   },
   modern: {
     name: 'Modern GPU Terminal (Alacritty / Ghostty)',
@@ -113,8 +113,8 @@ export const PHOSPHOR_STYLES: Record<
     glowRgba: 'rgba(88, 166, 255, 0)',
     dimRgba: 'rgba(88, 166, 255, 0.28)',
     modelCode: 'Metal / WebGPU Subpixel Anti-Aliased',
-    lore: 'Modern GPU-accelerated terminal emulators (Alacritty, Kitty, Ghostty, Warp) bypass legacy teletypes and CRT phosphor bloom entirely—rendering crisp subpixel-antialiased glyphs directly from glyph atlases at 120Hz on deep slate (#0D1117) canvases.'
-  }
+    lore: 'Modern GPU-accelerated terminal emulators (Alacritty, Kitty, Ghostty, Warp) bypass legacy teletypes and CRT phosphor bloom entirely—rendering crisp subpixel-antialiased glyphs directly from glyph atlases at 120Hz on deep slate (#0D1117) canvases.',
+  },
 };
 
 // Ordered by most recently created / updated (top 3 shown on Home page, all 6 on Portfolio page)
@@ -137,21 +137,34 @@ export const PROJECTS: ProjectItem[] = [
     architectureSummary:
       'Hyperion replaces traditional mutex-bound consensus logs with a thread-per-core ring buffer written in Rust, paired with a 60fps WebGPU topology inspector that streams live append-entries RPC frames directly to browser workers.',
     benchmarks: [
-      { label: 'P99 Commit Latency', value: '1.42 ms', delta: '-68% vs baseline' },
-      { label: 'Cluster Throughput', value: '42.8k ops/s', delta: '+3.1x throughput' },
-      { label: 'Telemetry Overhead', value: '0.18% CPU', delta: 'Zero-copy ring' }
+      {
+        label: 'P99 Commit Latency',
+        value: '1.42 ms',
+        delta: '-68% vs baseline',
+      },
+      {
+        label: 'Cluster Throughput',
+        value: '42.8k ops/s',
+        delta: '+3.1x throughput',
+      },
+      {
+        label: 'Telemetry Overhead',
+        value: '0.18% CPU',
+        delta: 'Zero-copy ring',
+      },
     ],
     sections: [
       {
         heading: '01. Lock-Free Log Replication & Epoll Scheduling',
         paragraphs: [
           'Standard multi-threaded Raft implementations suffer from severe cache-line bouncing when thousands of client connections contend for the leader write-ahead log (WAL). In Hyperion, we partitioned the state machine across pinned CPU cores using io_uring and a single-producer single-consumer (SPSC) disruptor ring.',
-          'Each follower replication stream reads directly from immutable memory-mapped segments, allowing slow or partitioned nodes to catch up without stalling the primary quorum commit path.'
+          'Each follower replication stream reads directly from immutable memory-mapped segments, allowing slow or partitioned nodes to catch up without stalling the primary quorum commit path.',
         ],
         codeBlock: {
           filename: 'crates/consensus/src/wal_ring.rs',
           language: 'rust',
-          caption: 'Zero-copy WAL ring buffer slot reservation with atomic acquire/release semantics.',
+          caption:
+            'Zero-copy WAL ring buffer slot reservation with atomic acquire/release semantics.',
           code: `pub struct WalRingBuffer<T, const N: usize> {
     buffer: UnsafeCell<[MaybeUninit<T>; N]>,
     write_idx: AtomicU64,
@@ -170,17 +183,17 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
         self.committed_idx.store(seq + 1, Ordering::Release);
         seq
     }
-}`
-        }
+}`,
+        },
       },
       {
         heading: '02. Binary WebSocket Telemetry & Client Backpressure',
         paragraphs: [
           'To render 500+ active Raft nodes and thousands of in-flight heartbeat packets in the browser without triggering garbage collection pauses, the frontend pre-allocates a SharedArrayBuffer and decodes flat binary frames inside a dedicated Web Worker.',
-          'When a network partition occurs in the interactive preview above, leader election timeouts are computed deterministically so engineers can replay split-brain recovery scenarios frame-by-frame.'
-        ]
-      }
-    ]
+          'When a network partition occurs in the interactive preview above, leader election timeouts are computed deterministically so engineers can replay split-brain recovery scenarios frame-by-frame.',
+        ],
+      },
+    ],
   },
   {
     id: 'kinetix-shader-workstation',
@@ -201,20 +214,25 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
       'Kinetix bridges modular synthesizer signal flow with real-time signed distance field (SDF) raymarching. Users patch frequency bands directly into shader uniforms without recompiling the fragment pipeline.',
     benchmarks: [
       { label: 'Frame Budget', value: '1.85 ms', delta: '120Hz locked' },
-      { label: 'FFT Bin Resolution', value: '2048 bins', delta: '48kHz sample rate' },
-      { label: 'Uniform Update Cost', value: '0.04 ms', delta: 'UBO batching' }
+      {
+        label: 'FFT Bin Resolution',
+        value: '2048 bins',
+        delta: '48kHz sample rate',
+      },
+      { label: 'Uniform Update Cost', value: '0.04 ms', delta: 'UBO batching' },
     ],
     sections: [
       {
         heading: '01. DAG-to-GLSL AST Compilation Pipeline',
         paragraphs: [
           'Traditional web node editors recompile the entire GLSL fragment shader string on every slider drag, causing visible frame drops. Kinetix separates structural graph topology changes from continuous parameter modulation by packing all modulation routings into a single Uniform Buffer Object (UBO).',
-          'When a user connects an LFO or sub-bass envelope follower to a surface refraction index, only the 64-byte modulation matrix is uploaded to the GPU on the next requestAnimationFrame tick.'
+          'When a user connects an LFO or sub-bass envelope follower to a surface refraction index, only the 64-byte modulation matrix is uploaded to the GPU on the next requestAnimationFrame tick.',
         ],
         codeBlock: {
           filename: 'src/engine/shaderCompiler.ts',
           language: 'typescript',
-          caption: 'Uniform Buffer Object (UBO) float32 packing for zero-recompilation parameter modulation.',
+          caption:
+            'Uniform Buffer Object (UBO) float32 packing for zero-recompilation parameter modulation.',
           code: `export class ModulationMatrixUploader {
   private readonly scratch = new Float32Array(64);
   private readonly ubo: WebGLBuffer;
@@ -232,16 +250,16 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, this.ubo);
     this.gl.bufferSubData(this.gl.UNIFORM_BUFFER, 0, this.scratch);
   }
-}`
-        }
+}`,
+        },
       },
       {
         heading: '02. Temporal Anti-Aliasing & Distance Field Soft Shadows',
         paragraphs: [
-          'By accumulating exponential moving averages across ping-pong framebuffer textures, Kinetix resolves razor-sharp specular highlights on procedural obsidian surfaces while keeping raymarching step counts under 48 iterations per pixel.'
-        ]
-      }
-    ]
+          'By accumulating exponential moving averages across ping-pong framebuffer textures, Kinetix resolves razor-sharp specular highlights on procedural obsidian surfaces while keeping raymarching step counts under 48 iterations per pixel.',
+        ],
+      },
+    ],
   },
   {
     id: 'aether-wasm-compiler',
@@ -262,20 +280,25 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
       'Aether compiles user-defined data transformation pipelines into WASI-compliant WebAssembly modules at the network edge, snapshotting initialized linear memory pages for instant copy-on-write instantiation.',
     benchmarks: [
       { label: 'Cold Start Time', value: '0.48 ms', delta: '-94% vs MicroVM' },
-      { label: 'Memory Footprint', value: '1.2 MB', delta: 'Per active isolate' },
-      { label: 'Sandbox Escapes', value: '0', delta: 'Formal WASI cap' }
+      {
+        label: 'Memory Footprint',
+        value: '1.2 MB',
+        delta: 'Per active isolate',
+      },
+      { label: 'Sandbox Escapes', value: '0', delta: 'Formal WASI cap' },
     ],
     sections: [
       {
         heading: '01. Copy-on-Write Linear Memory Snapshots',
         paragraphs: [
           'Most serverless cold-start latency is spent running language runtime initializers before the first request handler even executes. Aether runs the module initialization phase once at deploy time, serializes the dirty 64KB WebAssembly linear memory pages, and maps them read-only into worker processes.',
-          'Each incoming HTTP request receives a lightweight virtual memory mapping that faults in private pages only when the guest code mutates heap allocations.'
+          'Each incoming HTTP request receives a lightweight virtual memory mapping that faults in private pages only when the guest code mutates heap allocations.',
         ],
         codeBlock: {
           filename: 'runtime/isolate_snapshot.zig',
           language: 'zig',
-          caption: 'Deterministic fuel metering and page-fault copy-on-write arena reset between edge requests.',
+          caption:
+            'Deterministic fuel metering and page-fault copy-on-write arena reset between edge requests.',
           code: `pub fn resetIsolateArena(instance: *WasmInstance, snapshot: []const DirtyPage) !void {
     if (instance.fuel_consumed > instance.fuel_limit) {
         return error.ExecutionQuotaExceeded;
@@ -289,16 +312,16 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     }
     instance.stack_pointer = snapshot.initial_sp;
     instance.fuel_consumed = 0;
-}`
-        }
+}`,
+        },
       },
       {
         heading: '02. Deterministic Fuel Metering & Host Call Auditing',
         paragraphs: [
-          'To prevent infinite loops or algorithmic complexity attacks in multi-tenant environments, Aether instruments every basic block jump during bytecode verification, yielding back to the async executor if an isolate exceeds its 5ms CPU slice.'
-        ]
-      }
-    ]
+          'To prevent infinite loops or algorithmic complexity attacks in multi-tenant environments, Aether instruments every basic block jump during bytecode verification, yielding back to the async executor if an isolate exceeds its 5ms CPU slice.',
+        ],
+      },
+    ],
   },
   {
     id: 'chronos-timeseries-db',
@@ -318,20 +341,29 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     architectureSummary:
       'Designed for substation synchrophasor telemetry, Chronos packs delta-of-delta timestamps and XOR-encoded IEEE 754 floats into cache-aligned 64-byte blocks.',
     benchmarks: [
-      { label: 'Scan Bandwidth', value: '18.4 GB/s', delta: 'AVX-512 vectorized' },
-      { label: 'Storage Footprint', value: '1.12 bytes/pt', delta: '14.2:1 compression' },
-      { label: 'Query P95', value: '4.8 ms', delta: '100M row aggregation' }
+      {
+        label: 'Scan Bandwidth',
+        value: '18.4 GB/s',
+        delta: 'AVX-512 vectorized',
+      },
+      {
+        label: 'Storage Footprint',
+        value: '1.12 bytes/pt',
+        delta: '14.2:1 compression',
+      },
+      { label: 'Query P95', value: '4.8 ms', delta: '100M row aggregation' },
     ],
     sections: [
       {
         heading: '01. SIMD Vectorized Bit-Unpacking',
         paragraphs: [
-          'Rather than materializing decompressed rows in heap memory, Chronos evaluates range filters directly on compressed bitstreams using 512-bit SIMD registers, skipping 98% of irrelevant time partitions during downsample queries.'
+          'Rather than materializing decompressed rows in heap memory, Chronos evaluates range filters directly on compressed bitstreams using 512-bit SIMD registers, skipping 98% of irrelevant time partitions during downsample queries.',
         ],
         codeBlock: {
           filename: 'src/storage/xor_codec.ts',
           language: 'typescript',
-          caption: 'TypeScript reference implementation of delta-of-delta timestamp encoding used by the browser query inspector.',
+          caption:
+            'TypeScript reference implementation of delta-of-delta timestamp encoding used by the browser query inspector.',
           code: `export function encodeDeltaOfDelta(timestamps: Int32Array): Int32Array {
   const out = new Int32Array(timestamps.length);
   if (timestamps.length === 0) return out;
@@ -343,10 +375,10 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     prevDelta = delta;
   }
   return out;
-}`
-        }
-      }
-    ]
+}`,
+        },
+      },
+    ],
   },
   {
     id: 'lumina-cad-viewport',
@@ -358,7 +390,8 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     client: 'Atelier Forma Studio',
     year: '2025',
     updatedAt: '2026-06-05',
-    impactMetric: 'Zero-Conflict Concurrent Editing for 32 Industrial Designers',
+    impactMetric:
+      'Zero-Conflict Concurrent Editing for 32 Industrial Designers',
     thumbnail: shaderSynthImg,
     repoUrl: 'https://github.com/devninja/lumina-cad',
     liveDomain: 'lumina.devninja.dev',
@@ -366,18 +399,26 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
     architectureSummary:
       'Lumina pairs half-edge mesh topology data structures with a state-based Yjs CRDT layer, enabling multiple industrial designers to crease edges and sculpt B-splines simultaneously.',
     benchmarks: [
-      { label: 'Subdivision Eval', value: '2.1 ms', delta: 'Compute shader Catmull' },
-      { label: 'CRDT Sync Payload', value: '148 bytes', delta: 'Delta-compressed' },
-      { label: 'Max Polygons', value: '4.2M tris', delta: '60fps viewport' }
+      {
+        label: 'Subdivision Eval',
+        value: '2.1 ms',
+        delta: 'Compute shader Catmull',
+      },
+      {
+        label: 'CRDT Sync Payload',
+        value: '148 bytes',
+        delta: 'Delta-compressed',
+      },
+      { label: 'Max Polygons', value: '4.2M tris', delta: '60fps viewport' },
     ],
     sections: [
       {
         heading: '01. Half-Edge Mesh CRDT Reconciliation',
         paragraphs: [
-          'Representing 3D geometry in a collaborative document requires maintaining topological invariants even when two users split adjacent faces concurrently. Lumina assigns deterministic Lamport timestamps to half-edge twins and resolves non-manifold collisions automatically.'
-        ]
-      }
-    ]
+          'Representing 3D geometry in a collaborative document requires maintaining topological invariants even when two users split adjacent faces concurrently. Lumina assigns deterministic Lamport timestamps to half-edge twins and resolves non-manifold collisions automatically.',
+        ],
+      },
+    ],
   },
   {
     id: 'veritas-zk-prover',
@@ -398,25 +439,34 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
       'By offloading Pippenger’s bucket accumulation algorithm to WebGPU compute shaders, Veritas generates Groth16 and Plonk proofs on consumer laptops in under 1.8 seconds.',
     benchmarks: [
       { label: '2^20 MSM Time', value: '1.74 s', delta: '8.4x speedup' },
-      { label: 'Shader Workgroups', value: '256 threads', delta: 'Shared mem butterfly' },
-      { label: 'Client Privacy', value: '100% Local', delta: 'Zero server witness' }
+      {
+        label: 'Shader Workgroups',
+        value: '256 threads',
+        delta: 'Shared mem butterfly',
+      },
+      {
+        label: 'Client Privacy',
+        value: '100% Local',
+        delta: 'Zero server witness',
+      },
     ],
     sections: [
       {
         heading: '01. Finite Field Arithmetic in WGSL Compute Shaders',
         paragraphs: [
-          'Because WGSL lacks native 256-bit integer types, Veritas implements Montgomery multiplication over 8x32-bit limbs in workgroup shared memory, eliminating global VRAM bandwidth bottlenecks during butterfly stages.'
-        ]
-      }
-    ]
-  }
+          'Because WGSL lacks native 256-bit integer types, Veritas implements Montgomery multiplication over 8x32-bit limbs in workgroup shared memory, eliminating global VRAM bandwidth bottlenecks during butterfly stages.',
+        ],
+      },
+    ],
+  },
 ];
 
 // Ordered by most recently created / updated (top 3 shown on Home page, all on Blog page)
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: 'modular-architecture-in-full-stack-systems',
-    title: 'Modular Architecture in Full-Stack Systems: The Complete Field Guide',
+    title:
+      'Modular Architecture in Full-Stack Systems: The Complete Field Guide',
     date: '2026-09-30',
     updatedAt: '2026-09-30',
     readTime: '15 min read',
@@ -435,7 +485,7 @@ export const BLOG_POSTS: BlogPost[] = [
         'CHAPTER 3: BACKPRESSURE & DETERMINISTIC RETRY BUDABOUT_MASONRYS — Decoupled modules must also protect themselves against cascading latency amplification. If a downstream analytics sink stalls, an unbounded async channel will rapidly exhaust heap memory across the entire node process.',
         'By placing bounded ring buffers with explicit drop-oldest or circuit-breaker semantics at every inter-module boundary, we guarantee that critical user mutations remain sub-millisecond even during partial infrastructure brownouts.',
         'CHAPTER 4: PRODUCTION MIGRATION TELEMETRY — Over a 14-month refactoring initiative across 380,000 lines of production TypeScript and Rust, transitioning from a shared-database monolith to strict modular boundaries reduced CI build times by 74%, eliminated cross-team merge conflicts, and cut P99 API tail latency from 48ms to 3.2ms.',
-        'CHAPTER 5: PRACTICAL CHECKLIST FOR ARCHITECTS — (1) Ban barrel index.ts files that re-export internal helpers. (2) Require every module to pass contract tests using an in-memory fake adapter before touching Docker or network sockets. (3) Measure module coupling weekly using afferent and efferent instability metrics.'
+        'CHAPTER 5: PRACTICAL CHECKLIST FOR ARCHITECTS — (1) Ban barrel index.ts files that re-export internal helpers. (2) Require every module to pass contract tests using an in-memory fake adapter before touching Docker or network sockets. (3) Measure module coupling weekly using afferent and efferent instability metrics.',
       ],
       codeSnippet: {
         language: 'python',
@@ -472,15 +522,15 @@ class DataPipeline:
                 staged.clear()
         if staged:
             committed += self.sink.commit_batch(staged)
-        return committed`
+        return committed`,
       },
       keyTakeaways: [
         'Enforce module boundaries at compile time via workspace dependency rules rather than convention.',
         'Invert I/O dependencies using narrow Protocol / Trait interfaces so domain logic stays 100% pure.',
         'Bound every inter-module queue with explicit backpressure policies to prevent cascading memory exhaustion.',
-        'Keep domain models decoupled from wire serialization formats (Protobuf/JSON) and database ORM rows.'
-      ]
-    }
+        'Keep domain models decoupled from wire serialization formats (Protobuf/JSON) and database ORM rows.',
+      ],
+    },
   },
   {
     id: 'zero-allocation-state-machines',
@@ -499,7 +549,7 @@ class DataPipeline:
         'By flattening hierarchical domain objects into Structure-of-Arrays (SoA) layouts backed by pre-allocated Float64Array and Int32Array slabs, we achieve deterministic memory locality that both V8 TurboFan and LLVM can auto-vectorize.',
         'In our production rollout across the Hyperion telemetry inspector, migrating from immutable JavaScript object trees to an indexed arena allocator dropped 99th-percentile frame times from 19.4ms to 1.6ms.',
         'Furthermore, storing node edges as contiguous Uint32 index pairs allows the entire state machine snapshot to be transferred across Web Worker boundaries in zero milliseconds via SharedArrayBuffer without structured clone serialization overhead.',
-        'When debugging complex distributed state transitions, deterministic memory layouts also allow us to dump the raw 64KB arena buffer directly to disk and replay the exact sequence of mutations frame-by-frame.'
+        'When debugging complex distributed state transitions, deterministic memory layouts also allow us to dump the raw 64KB arena buffer directly to disk and replay the exact sequence of mutations frame-by-frame.',
       ],
       codeSnippet: {
         language: 'typescript',
@@ -519,14 +569,14 @@ export class NodeArena {
     this.vy = new Float32Array(buffer, capacity * 12, capacity);
     this.state = new Uint8Array(buffer, capacity * 16, capacity);
   }
-}`
+}`,
       },
       keyTakeaways: [
         'Pre-allocate contiguous ArrayBuffers at boot time rather than instantiating per-frame objects.',
         'Use generational handle indices (uint32) instead of object references to prevent dangling pointers.',
-        'Profile allocation timelines in Chrome DevTools using the Allocation Sampling profiler under realistic load.'
-      ]
-    }
+        'Profile allocation timelines in Chrome DevTools using the Allocation Sampling profiler under realistic load.',
+      ],
+    },
   },
   {
     id: 'sub-2ms-webgl-ui-compositing',
@@ -542,18 +592,19 @@ export class NodeArena {
     fullContent: {
       paragraphs: [
         'Combining high-density technical typography with real-time WebGL canvases often produces a jarring 1-frame lag when users pan or zoom the viewport. This desynchronization happens because main-thread DOM layout recalculations lag behind the GPU command queue.',
-        'To lock DOM annotations to 3D world-space coordinates with zero jitter, we compute camera projection matrices on the main thread and apply strictly compositor-only CSS transforms (translate3d) via CSS custom properties, bypassing layout and paint phases entirely.'
+        'To lock DOM annotations to 3D world-space coordinates with zero jitter, we compute camera projection matrices on the main thread and apply strictly compositor-only CSS transforms (translate3d) via CSS custom properties, bypassing layout and paint phases entirely.',
       ],
       keyTakeaways: [
         'Never animate top, left, width, or height—restrict interactive motion to transform and opacity.',
         'Use OffscreenCanvas inside a dedicated worker for heavy shader compilation so UI buttons respond in under 16ms.',
-        'Respect prefers-reduced-motion media queries by offering instantaneous state transitions.'
-      ]
-    }
+        'Respect prefers-reduced-motion media queries by offering instantaneous state transitions.',
+      ],
+    },
   },
   {
     id: 'crt-phosphor-optics-in-modern-css',
-    title: 'Simulating Vintage P31 & P3 CRT Phosphor Optics in Pure CSS and WebGL',
+    title:
+      'Simulating Vintage P31 & P3 CRT Phosphor Optics in Pure CSS and WebGL',
     date: '2026-06-22',
     updatedAt: '2026-06-22',
     readTime: '5 min read',
@@ -565,17 +616,18 @@ export class NodeArena {
     fullContent: {
       paragraphs: [
         'Modern LCD and OLED panels render pixels as razor-sharp rectangular grids, whereas vintage cathode-ray tubes excited continuous phosphor coatings with a focused electron beam. Recreating that tactile warmth requires layering subtle horizontal scanline attenuation with multi-radius Gaussian text-shadow bloom.',
-        'Hint: When the top toggle switch is in Dark Mode (    O), click the right side 3 times in a row to launch our live CRT Terminal Mode.'
+        'Hint: When the top toggle switch is in Dark Mode (    O), click the right side 3 times in a row to launch our live CRT Terminal Mode.',
       ],
       keyTakeaways: [
         'Pair 525nm green (#00FF41) or 590nm amber (#FFB000) with dark scanline gradients to preserve WCAG contrast.',
-        'Keep vignette curvature subtle so terminal command legibility remains crisp across all viewport sizes.'
-      ]
-    }
+        'Keep vignette curvature subtle so terminal command legibility remains crisp across all viewport sizes.',
+      ],
+    },
   },
   {
     id: 'deterministic-simulation-testing',
-    title: 'Deterministic Simulation Testing for Multiplayer Collaborative Apps',
+    title:
+      'Deterministic Simulation Testing for Multiplayer Collaborative Apps',
     date: '2026-04-11',
     updatedAt: '2026-04-11',
     readTime: '8 min read',
@@ -587,13 +639,13 @@ export class NodeArena {
     fullContent: {
       paragraphs: [
         'Integration tests that rely on real wall-clock timers and localhost sockets rarely trigger the exact packet reordering that corrupts distributed state in production. By abstracting time, network I/O, and entropy behind a deterministic simulator interface, we can execute 50,000 virtual hours of packet loss and split-brain heals in 12 seconds on CI.',
-        'Whenever an invariant fails, the single 64-bit PRNG seed reproduces the exact microsecond interleaving on any developer laptop.'
+        'Whenever an invariant fails, the single 64-bit PRNG seed reproduces the exact microsecond interleaving on any developer laptop.',
       ],
       keyTakeaways: [
         'Inject virtual clock and network transport traits into every consensus and CRDT module.',
-        'Assert state convergence invariants after every simulated partition heal.'
-      ]
-    }
+        'Assert state convergence invariants after every simulated partition heal.',
+      ],
+    },
   },
   {
     id: 'wasi-capability-security-at-the-edge',
@@ -609,13 +661,13 @@ export class NodeArena {
     fullContent: {
       paragraphs: [
         'Traditional POSIX containers grant processes ambient authority over the filesystem and network namespace unless restricted by complex seccomp-bpf filters. WebAssembly flips this security model on its head: a module has zero access to the outside world unless explicitly handed an unforgeable capability handle.',
-        'In Aether, we bind per-request HTTP outbound policies directly to virtualized WASI socket descriptors, preventing SSRF attacks by construction.'
+        'In Aether, we bind per-request HTTP outbound policies directly to virtualized WASI socket descriptors, preventing SSRF attacks by construction.',
       ],
       keyTakeaways: [
         'Never expose raw host syscalls to untrusted guest bytecode.',
-        'Combine copy-on-write memory snapshots with fuel-based preemption to guarantee strict tenant isolation.'
-      ]
-    }
+        'Combine copy-on-write memory snapshots with fuel-based preemption to guarantee strict tenant isolation.',
+      ],
+    },
   },
   {
     id: 'avx512-bitpacking-timeseries',
@@ -631,14 +683,14 @@ export class NodeArena {
     fullContent: {
       paragraphs: [
         'Floating-point sensor readings from adjacent millisecond ticks share high prefix and suffix bit similarity. By XORing consecutive IEEE 754 values and packing non-zero bit windows into SIMD-aligned control words, we reduce memory bandwidth pressure by an order of magnitude.',
-        'Even inside browser dashboards, 128-bit WebAssembly SIMD intrinsics allow decoding 4 million data points in under 6 milliseconds.'
+        'Even inside browser dashboards, 128-bit WebAssembly SIMD intrinsics allow decoding 4 million data points in under 6 milliseconds.',
       ],
       keyTakeaways: [
         'Align compressed block headers on 64-byte cache lines to eliminate unaligned load penalties.',
-        'Push min/max block metadata predicates down to the storage layer before unpacking bitstreams.'
-      ]
-    }
-  }
+        'Push min/max block metadata predicates down to the storage layer before unpacking bitstreams.',
+      ],
+    },
+  },
 ];
 
 export const ABOUT_MASONRY: MasonryBlock[] = [
@@ -648,7 +700,7 @@ export const ABOUT_MASONRY: MasonryBlock[] = [
     spanClass: 'md:col-span-2',
     kicker: '01. Engineering Philosophy',
     title: 'Dev Ninja — Bridging Systems Rigor with Tactile Interface Craft',
-    body: 'I am Alex Vance (Dev Ninja), a Staff Full-Stack & Creative Systems Engineer based in San Francisco. Over the past 9 years, I have architected low-latency distributed backends in Rust and Go while crafting 120fps WebGL and React interfaces that feel like physical precision instruments. I believe software should respect both the machine’s hardware constraints and the human operator’s attention.'
+    body: 'I am Alex Vance (Dev Ninja), a Staff Full-Stack & Creative Systems Engineer based in San Francisco. Over the past 9 years, I have architected low-latency distributed backends in Rust and Go while crafting 120fps WebGL and React interfaces that feel like physical precision instruments. I believe software should respect both the machine’s hardware constraints and the human operator’s attention.',
   },
   {
     id: 'workspace-photo',
@@ -656,9 +708,11 @@ export const ABOUT_MASONRY: MasonryBlock[] = [
     spanClass: 'md:col-span-1 md:row-span-2',
     title: 'Acoustic & Hardware Lab',
     imageUrl: workspaceImg,
-    imageAlt: 'Minimalist studio desk featuring a modular analog synthesizer, matte black pour-over kettle, and custom mechanical keyboard',
-    imageCaption: 'Dev Ninja SF Studio — Eurorack modular synthesis & custom split-ergo firmware prototyping.',
-    metaLine: '37.7749° N · 122.4194° W'
+    imageAlt:
+      'Minimalist studio desk featuring a modular analog synthesizer, matte black pour-over kettle, and custom mechanical keyboard',
+    imageCaption:
+      'Dev Ninja SF Studio — Eurorack modular synthesis & custom split-ergo firmware prototyping.',
+    metaLine: '37.7749° N · 122.4194° W',
   },
   {
     id: 'hobby-synth',
@@ -667,7 +721,7 @@ export const ABOUT_MASONRY: MasonryBlock[] = [
     kicker: '02. Off-Screen Pursuits',
     title: 'Eurorack DSP & Mechanical Keyboards',
     body: 'When away from distributed systems, I solder custom STM32 Eurorack audio oscillators, machine gasket-mounted aluminum keyboards, and dial in 9-bar lever espresso extractions with Bluetooth pressure profiling.',
-    metaLine: 'Hardware · Acoustics · Espresso Telemetry'
+    metaLine: 'Hardware · Acoustics · Espresso Telemetry',
   },
   {
     id: 'recruiter-stack',
@@ -676,7 +730,7 @@ export const ABOUT_MASONRY: MasonryBlock[] = [
     kicker: '03. Core Technical Matrix',
     title: 'Production Stack & Leadership',
     body: 'Languages: Rust, TypeScript, Go, C++20, GLSL/WGSL, SQL. Architecture: Distributed Consensus (Raft/CRDTs), WebGPU/WebGL, React 19, Node/Express, Kubernetes, WebAssembly Edge Isolates. Led teams of 6–14 engineers from 0-to-1 through Series C scale.',
-    metaLine: 'Staff IC / Tech Lead · Open to Select Roles'
+    metaLine: 'Staff IC / Tech Lead · Open to Select Roles',
   },
   {
     id: 'photo-calipers',
@@ -684,17 +738,21 @@ export const ABOUT_MASONRY: MasonryBlock[] = [
     spanClass: 'md:col-span-1',
     title: 'Precision CAD & Firmware',
     imageUrl: blogArchImg,
-    imageAlt: 'Engineering calipers and anodized mechanical keyboard on dark slate desk',
-    imageCaption: 'Every micro-interaction is measured with the same tolerance as physical industrial design.',
-    metaLine: 'Leica 35mm · Studio Archive'
+    imageAlt:
+      'Engineering calipers and anodized mechanical keyboard on dark slate desk',
+    imageCaption:
+      'Every micro-interaction is measured with the same tolerance as physical industrial design.',
+    metaLine: 'Leica 35mm · Studio Archive',
   },
   {
     id: 'testimonial-proof',
     type: 'metric-proof',
     spanClass: 'md:col-span-2',
     kicker: '04. Peer & Executive Endorsements',
-    title: '“Dev Ninja re-architected our core telemetry pipeline and cut P99 latency by 68% in one quarter.”',
+    title:
+      '“Dev Ninja re-architected our core telemetry pipeline and cut P99 latency by 68% in one quarter.”',
     body: '“Before bringing Alex on board, our real-time topology dashboard froze whenever cluster size exceeded 80 nodes. He replaced the JSON polling layer with a zero-copy Rust + WebGPU stream, enabling 500-node live inspection at 60fps and directly unblocking $4.2M in enterprise contracts.”',
-    metaLine: 'Elena Rostova · VP of Engineering, Vanguard Cloud Infrastructure'
-  }
+    metaLine:
+      'Elena Rostova · VP of Engineering, Vanguard Cloud Infrastructure',
+  },
 ];

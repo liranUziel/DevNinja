@@ -1,18 +1,18 @@
 import type { ProjectItem } from '../data/content';
-import { Link } from '../router'
+import { Link } from '../router';
 import { ResilientImage } from './ResilientImage';
 import { TechTagRect } from './TechTagRect';
 import { ArrowUpRight } from 'lucide-react';
 
 interface ProjectCardProps {
-    project: ProjectItem;
+  project: ProjectItem;
 }
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <Link 
-     to={`/projects/${project.id}`}
-     className="group rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
-    > 
+    <Link
+      to={`/projects/${project.id}`}
+      className="group rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
+    >
       {/* 16:9 Thumbnail Area at the Top */}
       <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-current/5">
         <ResilientImage
@@ -28,10 +28,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         <div>
           <div className="flex flex-wrap items-center gap-1.5 mb-3.5">
             {project.tags.map((tag) => (
-              <TechTagRect
-                key={tag}
-                tag={tag}
-              />
+              <TechTagRect key={tag} tag={tag} />
             ))}
           </div>
 
@@ -47,9 +44,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
         <div className="mt-6 pt-4 border-t flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums border-line text-subtle">
           <span className="truncate">{project.client}</span>
-          <span className="shrink-0 opacity-75">Updated {project.updatedAt}</span>
+          <span className="shrink-0 opacity-75">
+            Updated {project.updatedAt}
+          </span>
         </div>
       </div>
     </Link>
-  )
+  );
 }

@@ -65,7 +65,7 @@ function formatLabeledBlock(label: string, value: string): string[] {
   const maxContentWidth = BOX_INNER_WIDTH - prefix.length - 2; // 56 chars
   const wrapped = wrapText(value, maxContentWidth);
   return wrapped.map((line, i) =>
-    padLine(`${i === 0 ? prefix : ' '.repeat(prefix.length)}${line}`)
+    padLine(`${i === 0 ? prefix : ' '.repeat(prefix.length)}${line}`),
   );
 }
 
@@ -107,7 +107,7 @@ function buildContentLinesForSession(session: ReadingSession): string[] {
     const project = session.project;
     const summaryWrapped = wrapText(
       project.architectureSummary,
-      BOX_INNER_WIDTH - 6
+      BOX_INNER_WIDTH - 6,
     );
     summaryWrapped.forEach((line, idx) => {
       bodyLines.push(`${idx === 0 ? '  > ' : '    '}${line}`);
@@ -124,7 +124,7 @@ function buildContentLinesForSession(session: ReadingSession): string[] {
       bodyLines.push(`  ${sec.heading}`);
       for (const para of sec.paragraphs) {
         wrapText(para, BOX_INNER_WIDTH - 6).forEach((l) =>
-          bodyLines.push(`    ${l}`)
+          bodyLines.push(`    ${l}`),
         );
       }
       bodyLines.push('');
@@ -158,7 +158,7 @@ function renderInteractiveReadingBox(session: ReadingSession): {
   const rightHeader = `[POST ID: #${String(session.index + 1).padStart(2, '0')}]`;
   const headerSpaces = Math.max(
     1,
-    BOX_INNER_WIDTH - leftHeader.length - rightHeader.length
+    BOX_INNER_WIDTH - leftHeader.length - rightHeader.length,
   );
   const headerRow = `│${leftHeader}${' '.repeat(headerSpaces)}${rightHeader}│`;
 
@@ -186,7 +186,7 @@ function renderInteractiveReadingBox(session: ReadingSession): {
   const clampedOffset = Math.min(Math.max(0, session.scrollOffset), maxScroll);
   const visibleSlice = allBodyLines.slice(
     clampedOffset,
-    clampedOffset + activeViewportSize
+    clampedOffset + activeViewportSize,
   );
 
   while (visibleSlice.length < activeViewportSize) {
@@ -212,15 +212,15 @@ function renderInteractiveReadingBox(session: ReadingSession): {
     maxScroll > 0
       ? `[Lines ${clampedOffset + 1}-${Math.min(
           allBodyLines.length,
-          clampedOffset + activeViewportSize
+          clampedOffset + activeViewportSize,
         )} of ${allBodyLines.length}]`
       : `[All ${allBodyLines.length} Lines Shown]`;
 
   const footerPromptText = session.statusNotice
     ? `  [+] ${session.statusNotice}`
     : session.expanded
-    ? `  [+] Expanded Full View ${scrollIndicator}. Press 'e' for paged view or 'b' to exit.`
-    : `  [+] Scroll with j/k or ↑/↓ ${scrollIndicator}. Press 'e' to expand all or 'b' to list.`;
+      ? `  [+] Expanded Full View ${scrollIndicator}. Press 'e' for paged view or 'b' to exit.`
+      : `  [+] Scroll with j/k or ↑/↓ ${scrollIndicator}. Press 'e' to expand all or 'b' to list.`;
 
   const rows: string[] = [
     topBorder,
@@ -242,7 +242,7 @@ function renderInteractiveReadingBox(session: ReadingSession): {
     emptyRow,
     midBorder,
     padLine(
-      ' ACTIONS: [j/k or ↑/↓] Scroll  [e] Expand Full  [s] Share  [b] Back to Index'
+      ' ACTIONS: [j/k or ↑/↓] Scroll  [e] Expand Full  [s] Share  [b] Back to Index',
     ),
     botBorder,
   ];
@@ -275,7 +275,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
 
   // Locked Interactive Reading Mode State (for 'cat <name>')
   const [readingSession, setReadingSession] = useState<ReadingSession | null>(
-    null
+    null,
   );
 
   // Autocomplete Menu State (triggered by Right Arrow '->' or 'Tab')
@@ -333,7 +333,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                 scrollOffset: Math.min(maxScroll, prev.scrollOffset + 1),
                 statusNotice: undefined,
               }
-            : null
+            : null,
         );
       } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -344,7 +344,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                 scrollOffset: Math.max(0, prev.scrollOffset - 1),
                 statusNotice: undefined,
               }
-            : null
+            : null,
         );
       } else if (e.key === 'e' || e.key === 'E') {
         e.preventDefault();
@@ -358,7 +358,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                   ? 'Expanded full article. Use j/k or ↑/↓ to scroll.'
                   : 'Collapsed to excerpt view.',
               }
-            : null
+            : null,
         );
       } else if (e.key === 's' || e.key === 'S') {
         e.preventDefault();
@@ -374,7 +374,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                 ...prev,
                 statusNotice: `Copied share URL: ${shareUrl}`,
               }
-            : null
+            : null,
         );
       } else if (
         e.key === 'b' ||
@@ -582,10 +582,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
         .slice(4)
         .trim()
         .replace(/^(blogs\/|projects\/)/i, '');
-      pool = [
-        ...BLOG_POSTS.map((b) => b.id),
-        ...PROJECTS.map((p) => p.id),
-      ];
+      pool = [...BLOG_POSTS.map((b) => b.id), ...PROJECTS.map((p) => p.id)];
     } else if (lower.startsWith('ls ')) {
       prefixCmd = 'ls ';
       query = trimmedLeft.slice(3).trim();
@@ -639,9 +636,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
     }
 
     const qLower = query.toLowerCase();
-    const matches = pool.filter((item) =>
-      item.toLowerCase().includes(qLower)
-    );
+    const matches = pool.filter((item) => item.toLowerCase().includes(qLower));
 
     if (matches.length > 0) {
       setAcPrefixCmd(prefixCmd);
@@ -841,7 +836,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
           b.title.toLowerCase().includes(argLower) ||
           argLower === String(idx + 1) ||
           argLower === `#0${idx + 1}` ||
-          argLower === `0${idx + 1}`
+          argLower === `0${idx + 1}`,
       );
 
       if (blogIdx !== -1) {
@@ -863,7 +858,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
           p.id.toLowerCase() === argLower ||
           p.title.toLowerCase() === argLower ||
           p.id.toLowerCase().includes(argLower) ||
-          p.title.toLowerCase().includes(argLower)
+          p.title.toLowerCase().includes(argLower),
       );
 
       if (projIdx !== -1) {
@@ -929,7 +924,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
             text: (['green', 'amber', 'cyan', 'modern'] as PhosphorColor[])
               .map(
                 (c) =>
-                  `[${c.toUpperCase()} — ${PHOSPHOR_STYLES[c].modelCode} (${PHOSPHOR_STYLES[c].hex})]\n${PHOSPHOR_STYLES[c].lore}`
+                  `[${c.toUpperCase()} — ${PHOSPHOR_STYLES[c].modelCode} (${PHOSPHOR_STYLES[c].hex})]\n${PHOSPHOR_STYLES[c].lore}`,
               )
               .join('\n\n'),
           },
@@ -949,9 +944,8 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
     // Support both "style set modern" AND "style modern" (or green/amber/cyan)!
     if (lower.startsWith('style ')) {
       const parts = lower.split(/\s+/);
-      const maybeColor = (
-        parts[1] === 'set' ? parts[2] : parts[1]
-      ) as PhosphorColor | undefined;
+      const maybeColor = (parts[1] === 'set' ? parts[2] : parts[1]) as
+        PhosphorColor | undefined;
 
       if (maybeColor && maybeColor in PHOSPHOR_STYLES) {
         onChangePhosphor(maybeColor);
@@ -1052,7 +1046,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       if (e.key === 'ArrowUp') {
         e.preventDefault();
         setAcSelectedIdx((prev) =>
-          prev - 1 < 0 ? acMatches.length - 1 : prev - 1
+          prev - 1 < 0 ? acMatches.length - 1 : prev - 1,
         );
         return;
       }
@@ -1151,9 +1145,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       </header>
 
       {/* Scrollable Terminal Output Area */}
-      <div
-        className="relative z-10 flex-1 overflow-y-auto px-6 py-6 space-y-3 text-xs sm:text-sm leading-relaxed"
-      >
+      <div className="relative z-10 flex-1 overflow-y-auto px-6 py-6 space-y-3 text-xs sm:text-sm leading-relaxed">
         {isTrainRunning ? (
           /* Hidden Command 'sl': Steam Locomotive ASCII Animation */
           <div className="py-12 overflow-hidden">
@@ -1189,11 +1181,11 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                       ...prev,
                       scrollOffset: Math.min(
                         maxScroll,
-                        Math.max(0, prev.scrollOffset + delta)
+                        Math.max(0, prev.scrollOffset + delta),
                       ),
                       statusNotice: undefined,
                     }
-                  : null
+                  : null,
               );
             }}
             className="py-2 flex flex-col items-start"
@@ -1216,18 +1208,18 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                     ? line.type === 'input'
                       ? 'text-[#58A6FF] font-semibold'
                       : line.type === 'system'
-                      ? 'text-[#8B949E]'
-                      : line.type === 'error'
-                      ? 'text-[#F85149]'
-                      : 'text-[#E6EDF3]'
+                        ? 'text-[#8B949E]'
+                        : line.type === 'error'
+                          ? 'text-[#F85149]'
+                          : 'text-[#E6EDF3]'
                     : `phosphor-glow ${
                         line.type === 'input'
                           ? 'font-semibold opacity-100'
                           : line.type === 'system'
-                          ? 'opacity-75'
-                          : line.type === 'error'
-                          ? 'underline decoration-dotted opacity-95'
-                          : 'opacity-90'
+                            ? 'opacity-75'
+                            : line.type === 'error'
+                              ? 'underline decoration-dotted opacity-95'
+                              : 'opacity-90'
                       }`
                 }`}
               >
@@ -1249,12 +1241,8 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                 <span
                   className="inline-block w-2.5 h-4 ml-1 cursor-blink"
                   style={{
-                    backgroundColor: isModern
-                      ? '#58A6FF'
-                      : 'var(--term-color)',
-                    boxShadow: isModern
-                      ? 'none'
-                      : '0 0 8px var(--term-glow)',
+                    backgroundColor: isModern ? '#58A6FF' : 'var(--term-color)',
+                    boxShadow: isModern ? 'none' : '0 0 8px var(--term-glow)',
                   }}
                   aria-hidden="true"
                 />
