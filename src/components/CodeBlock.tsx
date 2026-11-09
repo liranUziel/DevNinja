@@ -36,8 +36,8 @@ export function CodeBlock({ code, language, title, caption }: CodeBlockProps) {
         <div className="my-10 rounded-xl overflow-hidden border border-white/10 bg-[#0D1017] text-zinc-100 shadow-sm">
             <div className="flex items-center justify-between px-4 py-3 bg-[#141821] border-b border-white/10 font-mono text-xs">
             <div className="flex items-center gap-2 text-zinc-300">
-                <span>Reference Implementation</span>
-                <span aria-hidden="true" className="text-zinc-600">
+                   <span>{title}</span>
+                    <span aria-hidden="true" className="text-zinc-600">
                 ·
                 </span>
                 <span className="text-[#4D96FF]">
@@ -55,6 +55,11 @@ export function CodeBlock({ code, language, title, caption }: CodeBlockProps) {
                 {renderHighlightedCode(code)}
             </code>
             </pre>
+            {caption && (
+                <div className="px-5 py-2.5 bg-[#10131A] border-t border-white/5 font-mono text-xs text-zinc-400">
+                    {caption}
+                </div>
+            )}
         </div>
     )
 }

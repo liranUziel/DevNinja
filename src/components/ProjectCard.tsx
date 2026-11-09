@@ -7,7 +7,7 @@ import { ArrowUpRight } from 'lucide-react';
 interface ProjectCardProps {
     project: ProjectItem;
 }
-function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link 
      to={`/projects/${project.id}`}
@@ -53,5 +53,3 @@ function ProjectCard({ project }: ProjectCardProps) {
     </Link>
   )
 }
-
-export default ProjectCard

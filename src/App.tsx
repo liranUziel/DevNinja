@@ -10,11 +10,10 @@ import {
   PhosphorColor,
 } from './data/portfolioData';
 import { TerminalMode } from './components/TerminalMode';
-import { ProjectDetailView } from './components/ProjectDetailView';
 
 import Pagenotfound from './PageNotFound/pagenotfound.jsx';
 
-import { getProjects, getProject, getPosts, getPost, getAboutBlocks } from './data/content';
+import { getProjects } from './data/content';
 import { navigate, usePath } from './router';
 
 import { Header } from './Layout/Header.js';
@@ -24,15 +23,16 @@ import { ProjectsPage } from './Pages/ProjectsPage.js';
 import { BlogPage } from './Pages/BlogPage.js';
 import { AboutPage } from './Pages/AboutPage.js';
 import { BlogPostPage } from './Pages/BlogPostPage';
+import { ProjectPage } from './Pages/ProjectPage.js';
 
 type ActivePage = 'home' | 'portfolio' | 'blog' | 'about' | 'notfound';
 
-const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'Portfolio', to: '/projects' },
-  { label: 'Blog', to: '/blog' },
-  { label: 'About', to: '/about' },
-];
+// const NAV_ITEMS = [
+//   { label: 'Home', to: '/' },
+//   { label: 'Portfolio', to: '/projects' },
+//   { label: 'Blog', to: '/blog' },
+//   { label: 'About', to: '/about' },
+// ];
 
 function readSavedTheme():ThemeMode {
   try {
@@ -100,11 +100,8 @@ export default function App() {
 
       {/* Main Content Area: Project Detail View OR Blog Detail View (/blogs?blog_id=...) OR Page Views */}
       {selectedProject ? (
-        <ProjectDetailView
+        <ProjectPage
           project={selectedProject}
-          onBack={() => navigate('/projects')}
-          onSelectProject={(project) => navigate(`/projects/${project.id}`)}
-          allProjects={sortedProjects}
         />
       ) : selectedBlogPost ? (
         <BlogPostPage post={selectedBlogPost} />

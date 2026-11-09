@@ -1,20 +1,16 @@
+import { ArrowUpRight } from 'lucide-react';
+import type { BlogPost } from '../data/content';
+import { Link } from '../router';
+import { ResilientImage } from './ResilientImage';
+
 interface BlogRowProps {
-  post: {
-    id: string;
-    thumbnail: string;
-    topic: string;
-    subtitle: string;
-    title: string;
-    excerpt: string;
-  };
-  navigate: (url: string) => void;
+  post: BlogPost;
 }
 
-function BlogRow() {
+export function BlogRow({ post }: BlogRowProps) {
   return (
-    <article
-      key={post.id}
-      onClick={() => navigate(`/blog/${post.id}`)}
+    <Link
+      to={`/blog/${post.id}`}
       className="py-9 first:pt-0 last:pb-0 group cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center"
     >
       {/* 4:3 Thumbnail on the Left (4 columns on desktop) */}
@@ -44,21 +40,11 @@ function BlogRow() {
           {post.excerpt}
         </p>
 
-        <a
-          href={`/blog/${post.id}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            navigate(`/blog/${post.id}`);
-          }}
-          className="pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors text-accent"
-        >
+        <span className="pt-1 inline-flex items-center gap-1.5 font-mono text-xs transition-colors text-accent">
           <span>Read Article</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
+        </span>
       </div>
-    </article>
+    </Link>
   )
 }
-
-export default BlogRow
