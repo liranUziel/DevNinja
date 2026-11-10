@@ -1,11 +1,20 @@
+/**
+ * Global styles: Tailwind, the theme tokens, the base styles and the
+ * Terminal Mode effects.
+ *
+ * Components use the theme tokens through Tailwind classes such as
+ * `bg-page` and `text-ink`, so a value changed here restyles every page.
+ */
+
 @import 'tailwindcss';
 
 /* Lets `dark:` classes work when <html> has class="dark" (used by the tech tags). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Theme colours, light values.
- * Each `--color-NAME` here becomes Tailwind classes like `bg-NAME`, `text-NAME`, `border-NAME`.
+ * Theme tokens: the Light Mode colours, and the fonts.
+ * Each `--color-NAME` becomes classes such as `bg-NAME`, `text-NAME` and
+ * `border-NAME`. Each `--font-NAME` becomes `font-NAME`.
  */
 @theme {
   --color-page: #f8f9fa; /* page background */
@@ -29,7 +38,10 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Dark values: same names, different colours. Active when <html> has class="dark". */
+/*
+ * Theme tokens: the Dark Mode colours. The same names as in @theme, used
+ * when <html> has class="dark".
+ */
 .dark {
   --color-page: #121212;
   --color-surface: #1e1e1e;
@@ -45,6 +57,7 @@
   --color-on-accent: #020617;
 }
 
+/* Base styles: the Terminal Mode colour variables, and the page itself. */
 @layer base {
   :root {
     /* Terminal Mode colours. TerminalMode.tsx overwrites these when the style changes. */
@@ -65,7 +78,10 @@
   }
 }
 
-/* Terminal CRT Scanlines & Vignette Curvature */
+/*
+ * Terminal Mode effects: scanlines, vignette, phosphor glow and the blinking
+ * cursor. Used only by TerminalMode.tsx.
+ */
 .crt-scanlines {
   background: repeating-linear-gradient(
     to bottom,
