@@ -5,7 +5,10 @@ import { Container } from '../components/Container';
 import { SectionHeading } from '../components/SectionHeading';
 import { getPosts } from '../data/content';
 
-// All blog posts, filtered by topic.
+/**
+ * The Blog page: every post, with buttons to filter them by topic. The
+ * buttons come from the posts' own topics, so a new topic gets one by itself.
+ */
 export function BlogPage() {
   const [topic, setTopic] = useState('All');
 
