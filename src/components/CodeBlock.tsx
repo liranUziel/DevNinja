@@ -2,12 +2,23 @@ import CopyButton from './CopyButton';
 
 interface CodeBlockProps {
   code: string;
+  /** Shown in the title bar, e.g. `'rust'`. It doesn't change the colours. */
   language: string;
+  /** Shown in the title bar, usually the file's name. */
   title: string;
+  /** A short note in a bar under the code. */
   caption?: string;
 }
 
+/**
+ * A dark code panel: a title bar with the title, the language and a copy
+ * button, then the code with line numbers, then the caption.
+ */
 export function CodeBlock({ code, language, title, caption }: CodeBlockProps) {
+  // A very small highlighter. Each line becomes a table row with two cells:
+  // the line number and the code. In a table, every number gets the same
+  // column width, so the code lines up. Lines that start with `//` or `#` are
+  // coloured as comments; nothing else is coloured.
   const renderHighlightedCode = (code: string) => {
     const lines = code.split('\n');
     return lines.map((line, lineIdx) => {
