@@ -2,6 +2,7 @@ import { AboutGrid } from '../components/AboutGrid';
 import { Container } from '../components/Container';
 import { SectionHeading } from '../components/SectionHeading';
 
+/** The About page: a title above the About grid. */
 export function AboutPage() {
   return (
     <main className="py-16 md:py-24">
