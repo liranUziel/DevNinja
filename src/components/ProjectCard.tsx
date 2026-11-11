@@ -7,13 +7,18 @@ import { ArrowUpRight } from 'lucide-react';
 interface ProjectCardProps {
   project: ProjectItem;
 }
+
+/**
+ * A project's card in the project lists: the thumbnail, the tech tags, the
+ * title, a three-line description, then the client and the update date. The
+ * whole card is one link to the project's page.
+ */
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link
       to={`/projects/${project.id}`}
       className="group rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 border bg-surface border-line hover:border-line-strong shadow-xs hover:shadow-lg"
     >
-      {/* 16:9 Thumbnail Area at the Top */}
       <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-current/5">
         <ResilientImage
           src={project.thumbnail}
@@ -23,7 +28,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
         />
       </div>
 
-      {/* Card Body: Color-Coded Rectangular Tech Tags, H3 Title, 3-Line Description */}
       <div className="p-6 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-1.5 mb-3.5">
