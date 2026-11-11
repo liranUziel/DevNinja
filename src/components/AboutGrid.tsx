@@ -1,7 +1,11 @@
 import { getAboutBlocks } from '../data/content';
 import type { MasonryBlock } from '../data/content';
 import { ResilientImage } from './ResilientImage';
-// The About grid: text boxes and photo boxes. Each block's spanClass sets how wide and tall it is.
+
+/**
+ * The About grid: text boxes and photo boxes, from `getAboutBlocks`. Each
+ * block's `spanClass` sets how wide and tall it is.
+ */
 export function AboutGrid() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-auto">
@@ -20,7 +24,10 @@ interface BlockProps {
   block: MasonryBlock;
 }
 
-// A photo box: the picture on top, then a title, a caption and an optional small line.
+/**
+ * A photo box: the picture on top, then a title, a caption and an optional
+ * small line.
+ */
 function ImageBlock({ block }: BlockProps) {
   return (
     <div
@@ -51,7 +58,10 @@ function ImageBlock({ block }: BlockProps) {
   );
 }
 
-// A text box: an optional small label, a title, the text, and an optional line at the bottom.
+/**
+ * A text box: an optional small label, a title, the text, and an optional
+ * line at the bottom.
+ */
 function TextBlock({ block }: BlockProps) {
   return (
     <div
