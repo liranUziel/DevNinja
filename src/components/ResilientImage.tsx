@@ -4,10 +4,16 @@ import { Terminal } from 'lucide-react';
 interface ResilientImageProps {
   src: string;
   alt: string;
+  /** Shown in the placeholder box, under a terminal icon. */
   fallbackTitle: string;
+  /** Styles the image, or the placeholder box in its place. */
   className?: string;
 }
 
+/**
+ * An image that never shows as broken. If `src` is empty or the image fails
+ * to load, a placeholder box with `fallbackTitle` takes its place.
+ */
 export const ResilientImage: React.FC<ResilientImageProps> = ({
   src,
   alt,
