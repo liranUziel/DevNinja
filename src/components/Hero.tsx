@@ -1,7 +1,7 @@
 import { Link } from '../router';
 import { Container } from './Container';
 
-// The three numbers in the right-hand column.
+/** The numbers in the hero's right-hand column. */
 const STATS = [
   { value: '68%', label: 'P99 Tail Latency Reduction Across 18 Regions' },
   {
@@ -14,7 +14,11 @@ const STATS = [
   },
 ];
 
-// The big intro at the top of the home page.
+/**
+ * The intro at the top of the home page: the name line, the headline, a
+ * button to the Projects page and one down to the contact section, and the
+ * numbers from `STATS` on the right.
+ */
 export function Hero() {
   return (
     <section id="section-home" className="pt-16 pb-20 md:pt-24 md:pb-28">
