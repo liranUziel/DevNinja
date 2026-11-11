@@ -2,12 +2,16 @@ import React from 'react';
 
 interface TechTagRectProps {
   tag: string;
+  /** Makes the tag a button. Without it, the tag is plain text. */
   onClick?: (e: React.MouseEvent) => void;
+  /** Adds a ring around the tag, e.g. when it's the selected filter. */
   active?: boolean;
 }
 
-// Tailwind only creates classes it can find written out in full,
-// so each colour's light + dark classes are spelled out here once.
+/**
+ * Each colour's Light Mode and Dark Mode classes. They're written out in full
+ * because Tailwind only creates the classes it finds spelled out in the code.
+ */
 const COLORS = {
   amber:
     'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/55 dark:text-amber-300 dark:border-amber-700/50',
@@ -32,7 +36,7 @@ const COLORS = {
   gray: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
 };
 
-// Which colour each tag gets. Tags not listed here are gray.
+/** The colour of each tag. A tag that isn't listed here is gray. */
 const TAG_COLORS: Record<string, keyof typeof COLORS> = {
   Rust: 'amber',
   TypeScript: 'blue',
@@ -53,6 +57,10 @@ const TAG_COLORS: Record<string, keyof typeof COLORS> = {
   'Three.js': 'fuchsia',
 };
 
+/**
+ * A small coloured label for a technology, such as `Rust`. With `onClick` it's
+ * a button: the Projects page uses that for its stack filter.
+ */
 export const TechTagRect: React.FC<TechTagRectProps> = ({
   tag,
   onClick,
