@@ -1,4 +1,9 @@
-// The pages in the menu. The header and the phone menu both use this list.
+/**
+ * @fileoverview The site's menu: its links, and how to tell which one is the
+ * current page. The header and the phone menu both use it.
+ */
+
+/** The pages in the menu, in order. */
 export const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Portfolio', to: '/projects' },
@@ -6,7 +11,11 @@ export const NAV_LINKS = [
   { label: 'About', to: '/about' },
 ];
 
-// Is this menu link the page we're on? "/projects" also counts on "/projects/some-id".
+/**
+ * Whether the menu link `to` is the current page. A link also counts on the
+ * pages under it: `/projects` is current on `/projects/<id>` too. Home counts
+ * only on `/` itself.
+ */
 export function isCurrent(to: string, path: string): boolean {
   if (to === '/') return path === '/';
   return path === to || path.startsWith(`${to}/`);
