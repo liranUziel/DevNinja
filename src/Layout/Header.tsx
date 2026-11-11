@@ -12,7 +12,14 @@ interface HeaderProps {
   onThemeChange: (theme: ThemeMode) => void;
 }
 
-// The bar at the top of every page: logo, links, resume button, theme toggle, and the phone menu.
+/**
+ * The bar at the top of every page: the logo, the page links, the resume
+ * button, the theme switch and, on phones, the ☰ button that opens
+ * {@link MobileMenu}. It stays at the top while the page scrolls.
+ *
+ * The theme is kept in `App`. The header only shows it, and passes changes
+ * up through `onThemeChange`.
+ */
 export function Header({ theme, onThemeChange }: HeaderProps) {
   const path = usePath();
   const [menuOpen, setMenuOpen] = useState(false);
