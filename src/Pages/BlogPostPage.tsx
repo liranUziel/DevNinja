@@ -16,6 +16,11 @@ interface BlogPostPageProps {
   post: BlogPost;
 }
 
+/**
+ * A blog post's own page, at `/blog/<id>`: the back bar, the title, the
+ * picture, the text, the code and the key takeaways, then links to the
+ * previous and the next post, and two more posts to read.
+ */
 export function BlogPostPage({ post }: BlogPostPageProps) {
   const allPosts = getPosts();
 
@@ -31,7 +36,6 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
         <CopyButton text={window.location.href} label="Copy Link" />
       </BackBar>
 
-      {/* Centralized Reading Column (max-width: 720px) */}
       <div className="max-w-[720px] mx-auto">
         <header className="mb-10">
           <div className="font-mono text-xs mb-4 tabular-nums text-accent">
@@ -50,7 +54,6 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
           </p>
         </header>
 
-        {/* Featured Editorial Illustration */}
         <div className="mb-12 aspect-[16/9] rounded-xl overflow-hidden border border-current/10 bg-slate-900">
           <ResilientImage
             src={post.thumbnail}
@@ -60,12 +63,9 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
           />
         </div>
 
-        {/* Full Article Prose Body */}
-
         <div className="space-y-6">
           <PostBody paragraphs={post.fullContent.paragraphs} />
 
-          {/* Syntax-Highlighted Code Block */}
           {post.fullContent.codeSnippet && (
             <CodeBlock
               code={post.fullContent.codeSnippet.code}
@@ -75,7 +75,6 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
             />
           )}
 
-          {/* Key Architectural Takeaways Box */}
           {post.fullContent.keyTakeaways.length > 0 && (
             <KeyTakeaways items={post.fullContent.keyTakeaways} />
           )}
