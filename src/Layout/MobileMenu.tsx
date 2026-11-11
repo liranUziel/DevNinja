@@ -3,10 +3,14 @@ import { Link, usePath } from '../router';
 import { NAV_LINKS, isCurrent } from './navLinks';
 
 interface MobileMenuProps {
+  /** Called when a link is clicked, so the menu closes. */
   onClose: () => void;
 }
 
-// The menu that drops down on phones when ☰ is pressed.
+/**
+ * The menu that drops down under the header on phones, when ☰ is pressed:
+ * the page links and the resume download.
+ */
 export function MobileMenu({ onClose }: MobileMenuProps) {
   const path = usePath();
 
