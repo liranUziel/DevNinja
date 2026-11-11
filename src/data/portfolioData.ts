@@ -1,51 +1,76 @@
+/**
+ * @fileoverview The site's content and its types: the projects, the blog
+ * posts, the About page blocks and the Terminal Mode colour styles.
+ *
+ * Pages read this content through `content.ts`, so it can move to a CMS
+ * later. Only `TerminalMode.tsx` still imports it directly.
+ */
+
 import distributedEngineImg from '../assets/images/project_distributed_engine_1790870178058.jpg';
 import shaderSynthImg from '../assets/images/project_shader_synth_1790870190208.jpg';
 import neuralCompilerImg from '../assets/images/project_neural_compiler_1790870202595.jpg';
 import blogArchImg from '../assets/images/blog_architecture_thumb_1790870215107.jpg';
 import workspaceImg from '../assets/images/about_workspace_photo_1790870226480.jpg';
 
+/** The site's three looks. Terminal Mode replaces the whole site. */
 export type ThemeMode = 'light' | 'dark' | 'terminal';
+
+/** A Terminal Mode colour style, described in {@link PHOSPHOR_STYLES}. */
 export type PhosphorColor = 'green' | 'amber' | 'cyan' | 'modern';
 
+/** A code sample in a project section. */
 export interface CodeBlock {
+  /** Shown as the code block's title. */
   filename: string;
   language: string;
   caption: string;
   code: string;
 }
 
+/** One deep-dive section of a project's page. */
 export interface ProjectSection {
   heading: string;
   paragraphs: string[];
   codeBlock?: CodeBlock;
 }
 
+/** One portfolio project: its card in the lists, and its own page. */
 export interface ProjectItem {
+  /** The last part of the project's address: `/projects/<id>`. */
   id: string;
   title: string;
+  /** The Projects page filters by it. */
   category: 'Systems' | 'Creative WebGL' | 'Edge Compute';
   tags: string[];
   shortDescription: string;
   client: string;
   year: string;
+  /** Last update, as `YYYY-MM-DD`. Lists are sorted by it, newest first. */
   updatedAt: string;
+  /** The headline result, shown above the benchmark table. */
   impactMetric: string;
   thumbnail: string;
   repoUrl: string;
   liveDomain: string;
   simulationType: 'mesh-topology' | 'shader-synth' | 'wasm-pipeline';
   architectureSummary: string;
+  /** The benchmark table. `delta` is the change, e.g. `'-68% vs baseline'`. */
   benchmarks: { label: string; value: string; delta: string }[];
   sections: ProjectSection[];
 }
 
+/** One blog post: its row in the blog list, and its own page. */
 export interface BlogPost {
+  /** The last part of the post's address: `/blog/<id>`. */
   id: string;
   title: string;
   date: string;
+  /** Last update, as `YYYY-MM-DD`. Lists are sorted by it, newest first. */
   updatedAt: string;
   readTime: string;
+  /** The Blog page filters by it. Also shown when the image can't load. */
   topic: string;
+  /** The small line above the title: update date, read time and topic. */
   subtitle: string;
   excerpt: string;
   thumbnail: string;
@@ -55,23 +80,34 @@ export interface BlogPost {
       language: string;
       code: string;
     };
+    /** The points in the Key Takeaways box. An empty list hides the box. */
     keyTakeaways: string[];
   };
 }
 
+/** One block of the About page grid: a photo box or a text box. */
 export interface MasonryBlock {
   id: string;
+  /** `'image'` makes a photo box. Every other type makes a text box. */
   type: 'prose' | 'image' | 'metric-proof' | 'hobby-note';
+  /** Tailwind classes for the block's grid size, e.g. `'md:col-span-2'`. */
   spanClass: string;
+  /** Small label above the title. Text boxes only. */
   kicker?: string;
   title: string;
   body?: string;
   imageUrl?: string;
   imageAlt?: string;
   imageCaption?: string;
+  /** Small line at the bottom, e.g. who said a quote. */
   metaLine?: string;
 }
 
+/**
+ * How each Terminal Mode colour style looks, and the text shown about it.
+ * TerminalMode.tsx copies `hex`, `glowRgba` and `dimRgba` into the
+ * `--term-*` CSS variables of index.css.
+ */
 export const PHOSPHOR_STYLES: Record<
   PhosphorColor,
   {
@@ -117,7 +153,7 @@ export const PHOSPHOR_STYLES: Record<
   },
 };
 
-// Ordered by most recently created / updated (top 3 shown on Home page, all 6 on Portfolio page)
+/** All projects. Pages get them sorted by `updatedAt` from content.ts. */
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'hyperion-raft-mesh',
@@ -461,7 +497,7 @@ impl<T: Copy, const N: usize> WalRingBuffer<T, N> {
   },
 ];
 
-// Ordered by most recently created / updated (top 3 shown on Home page, all on Blog page)
+/** All blog posts. Pages get them sorted by `updatedAt` from content.ts. */
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: 'modular-architecture-in-full-stack-systems',
@@ -693,6 +729,7 @@ export class NodeArena {
   },
 ];
 
+/** The About page grid's blocks, in display order. */
 export const ABOUT_MASONRY: MasonryBlock[] = [
   {
     id: 'bio-lead',
