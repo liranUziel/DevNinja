@@ -23,6 +23,10 @@ import { AboutPage } from './Pages/AboutPage.js';
 import { BlogPostPage } from './Pages/BlogPostPage';
 import { ProjectPage } from './Pages/ProjectPage.js';
 
+/**
+ * The theme saved on the last visit, or Dark Mode if there is none. Terminal
+ * Mode is never saved, so every visit starts in the normal site.
+ */
 function readSavedTheme(): ThemeMode {
   try {
     const savedTheme = localStorage.getItem('theme');
@@ -35,23 +39,27 @@ function readSavedTheme(): ThemeMode {
   return 'dark';
 }
 
+/**
+ * The root component. It keeps the theme in state and applies it to
+ * `<html>`. In Terminal Mode it shows only the terminal; otherwise, the
+ * header, the current page and the footer.
+ */
 export default function App() {
-  // 1. Strict 3-Mode Theme Architecture (Dark Mode is Default State: (    O))
   const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
   const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
 
-  // Dark Mode = class="dark" on <html>. index.css swaps every theme colour based on it.
+  // Applies the theme: Dark Mode is class="dark" on <html>, which index.css
+  // uses to swap every colour. Then saves it, unless it's Terminal Mode.
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     if (theme === 'terminal') return;
     try {
       localStorage.setItem('theme', theme);
     } catch (e) {
-      // Storage is blocked (some private windows): use the default.
+      // Storage is blocked (some private windows): the theme isn't saved.
     }
   }, [theme]);
 
-  // Unmount standard UI completely when in Terminal Mode
   if (theme === 'terminal') {
     return (
       <TerminalMode
@@ -71,7 +79,11 @@ export default function App() {
   );
 }
 
-// Picks the page for the address.
+/**
+ * Picks the page for the current address. `/projects/<id>` and `/blog/<id>`
+ * show one project or post. An unknown section or id, or a longer path, shows
+ * the 404 page.
+ */
 function Page() {
   const path = usePath();
   const [section, id, extra] = path.split('/').filter(Boolean);
