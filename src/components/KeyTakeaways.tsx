@@ -2,6 +2,7 @@ interface KeyTakeawaysProps {
   items: string[];
 }
 
+/** The "Key Architectural Takeaways" box of a post, one bullet per item. */
 export function KeyTakeaways({ items }: KeyTakeawaysProps) {
   return (
     <section className="p-6 sm:p-8 rounded-xl border my-10 bg-surface border-line shadow-xs">
