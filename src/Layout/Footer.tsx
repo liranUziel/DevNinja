@@ -2,7 +2,11 @@ import { Container } from '../components/Container';
 import { getPosts, getProjects } from '../data/content';
 import { Link } from '../router';
 
-// The line at the bottom of every page.
+/**
+ * The line at the bottom of every page: the copyright with the current year,
+ * links that show how many projects and posts there are, the resume, and the
+ * 404 page's game.
+ */
 export function Footer() {
   return (
     <footer className="py-10 border-t text-xs font-mono border-line text-subtle">
