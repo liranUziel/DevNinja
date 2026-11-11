@@ -10,6 +10,10 @@ import { SectionHeading } from '../components/SectionHeading';
 import { getPosts, getProjects } from '../data/content';
 import { Link } from '../router';
 
+/**
+ * The home page: the hero, the latest three projects, the latest three posts,
+ * the About grid and the contact section.
+ */
 export default function HomePage() {
   const projects = getProjects();
   const posts = getPosts();
@@ -17,7 +21,6 @@ export default function HomePage() {
     <main>
       <Hero />
 
-      {/* 2. Home Portfolio Preview Section — Shows ONLY the Last 3 Created / Updated Projects */}
       <section id="section-portfolio" className="py-20 border-t border-line">
         <Container>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
@@ -44,7 +47,6 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* 3. Home Blog Preview Section — Shows ONLY the Last 3 Created / Updated Blogs */}
       <section id="section-blog" className="py-20 border-t border-line">
         <Container>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
@@ -78,7 +80,6 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* 4. About Me Section */}
       <section id="section-about" className="py-20 border-t border-line">
         <Container>
           <div className="pb-8 mb-12 border-b border-current/10">
