@@ -5,11 +5,16 @@ import { Link } from '../router';
 interface BackBarProps {
   backTo: string;
   backLabel: string;
+  /** Where you are, shown after the `/`, such as the post's address. */
   crumb: string;
+  /** Shown on the right of the bar, such as a copy-link button. */
   children?: ReactNode;
 }
 
-// The line at the top of a detail page: "<- Back / where you are", with anything you pass in on the right.
+/**
+ * The bar at the top of a detail page: a back link, then where you are, and
+ * on the right, anything passed in as `children`.
+ */
 export function BackBar({ backTo, backLabel, crumb, children }: BackBarProps) {
   return (
     <div className="mb-10 pb-6 border-b border-current/10 flex flex-wrap items-center justify-between gap-4">
