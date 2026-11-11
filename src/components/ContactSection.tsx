@@ -4,7 +4,14 @@ import { CheckCircle2, Send } from 'lucide-react';
 import { Container } from './Container';
 import CopyButton from './CopyButton';
 
-// The contact box on the home page: the email address with a copy button, and a message form.
+/**
+ * The contact section at the bottom of the home page: the email address with
+ * a copy button, and a message form.
+ *
+ * The form checks that the name and the email are filled in, then shows
+ * "Dispatch Confirmed" for four seconds. It doesn't send the message
+ * anywhere yet.
+ */
 export function ContactSection() {
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
