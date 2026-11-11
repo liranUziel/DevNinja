@@ -7,6 +7,11 @@ interface BlogRowProps {
   post: BlogPost;
 }
 
+/**
+ * A post's row in the blog lists: the thumbnail on the left, then the
+ * subtitle, the title and the excerpt. On a phone, the thumbnail goes on top.
+ * The whole row is one link to the post's page.
+ */
 export function BlogRow({ post }: BlogRowProps) {
   return (
     <Link
