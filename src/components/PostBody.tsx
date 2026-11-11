@@ -2,6 +2,11 @@ interface PostBodyProps {
   paragraphs: string[];
 }
 
+/**
+ * A post's text, one paragraph after another. A paragraph that starts with
+ * `CHAPTER ` and has ` — ` in it is split: the part before the dash becomes a
+ * small heading above the rest.
+ */
 export function PostBody({ paragraphs }: PostBodyProps) {
   return (
     <div className="space-y-6">
