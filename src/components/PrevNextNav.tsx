@@ -2,13 +2,19 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '../router';
 
 interface PrevNextNavProps {
+  /** All the items, in order, such as every blog post. */
   items: { id: string; title: string }[];
   currentId: string;
+  /** The start of each link: `'/blog'` gives `/blog/<id>`. */
   basePath: string;
+  /** Used in the labels: `'Article'` gives "Next Article". */
   noun: string;
 }
 
-// "Previous ..." and "Next ..." links. It wraps around: after the last item comes the first one.
+/**
+ * Links to the previous and the next item, such as the next blog post. It
+ * wraps around: after the last item comes the first one.
+ */
 export function PrevNextNav({
   items,
   currentId,
@@ -16,7 +22,8 @@ export function PrevNextNav({
   noun,
 }: PrevNextNavProps) {
   const index = items.findIndex((item) => item.id === currentId);
-  // Adding items.length before % keeps the number positive when index is 0.
+  // `%` wraps the position around the ends of the list. Adding items.length
+  // before it keeps the number positive when index is 0.
   const prev = items[(index - 1 + items.length) % items.length];
   const next = items[(index + 1) % items.length];
 
