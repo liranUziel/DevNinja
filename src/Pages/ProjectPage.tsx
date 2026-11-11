@@ -12,6 +12,12 @@ interface ProjectPageProps {
   project: ProjectItem;
 }
 
+/**
+ * A project's own page, at `/projects/<id>`: the back bar, the tags and the
+ * title, the benchmarks, the overview, the deep-dive sections with their
+ * code, then links to the previous and the next project, and two more
+ * projects.
+ */
 export function ProjectPage({ project }: ProjectPageProps) {
   const allProjects = getProjects();
 
@@ -33,7 +39,6 @@ export function ProjectPage({ project }: ProjectPageProps) {
         </div>
       </BackBar>
 
-      {/* Top: Large H1 and Color-Coded Rectangular Tech Tags */}
       <header className="mb-12">
         <div className="flex flex-wrap items-center gap-2 mb-4">
           {project.tags.map((tag) => (
@@ -53,9 +58,7 @@ export function ProjectPage({ project }: ProjectPageProps) {
         </p>
       </header>
 
-      {/* Bottom: Narrow Centralized Reading Column (max-width: 720px) for Architectural Breakdowns */}
       <div className="max-w-[720px] mx-auto space-y-14">
-        {/* Classic Editorial Benchmark Table */}
         <section className="py-6 border-y border-line">
           <div className="font-mono text-xs opacity-60 mb-5">
             Verified Production Benchmarks — {project.impactMetric}
@@ -75,7 +78,6 @@ export function ProjectPage({ project }: ProjectPageProps) {
           </div>
         </section>
 
-        {/* Executive Architecture Summary */}
         <section className="space-y-4">
           <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
             Architectural Overview
@@ -85,7 +87,6 @@ export function ProjectPage({ project }: ProjectPageProps) {
           </p>
         </section>
 
-        {/* Deep-Dive Architectural Sections + Syntax-Highlighted Code Blocks */}
         {project.sections.map((sec) => (
           <section key={sec.heading} className="space-y-4">
             <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight">
@@ -115,7 +116,6 @@ export function ProjectPage({ project }: ProjectPageProps) {
           noun="Case Study"
         />
 
-        {/* Continue Exploring Other Case Studies */}
         <footer className="pt-2">
           <div className="flex items-center justify-between mb-6">
             <h4 className="font-display text-base font-semibold">
