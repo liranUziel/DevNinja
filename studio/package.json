@@ -1,0 +1,21 @@
+{
+  "name": "dev-ninja-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The editor for the Dev Ninja site's content: projects, posts, the About page and your details.",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "@sanity/code-input": "^7.3.16",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/vision": "^6.23.0",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.23.0",
+    "styled-components": "^6.6.0"
+  }
+}
