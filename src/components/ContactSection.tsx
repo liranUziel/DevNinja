@@ -56,7 +56,6 @@ export function ContactSection() {
                 <CopyButton
                   text="liran.uzi.l@gmail.com"
                   label="Copy Email"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border text-[11px] cursor-pointer transition-colors bg-raised border-line-strong text-muted hover:text-ink"
                 />
               </div>
               <div className="opacity-75">Location: Israel (IST / UTC+3)</div>
