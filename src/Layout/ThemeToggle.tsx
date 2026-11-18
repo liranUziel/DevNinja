@@ -66,7 +66,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
         aria-label="Light mode left toggle side"
         className="relative z-10 w-1/2 h-full flex items-center justify-start pl-2 cursor-pointer focus:outline-none"
       >
-        <span className="opacity-35">(</span>
+        <span className="opacity-35"></span>
       </button>
 
       <button
@@ -76,7 +76,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
         aria-label="Dark mode right toggle side"
         className="relative z-10 w-1/2 h-full flex items-center justify-end pr-2 cursor-pointer focus:outline-none"
       >
-        <span className="opacity-35">)</span>
+        <span className="opacity-35"></span>
       </button>
     </div>
   );
