@@ -53,10 +53,7 @@ export function ContactSection() {
             <div className="pt-2 font-mono text-xs space-y-2">
               <div className="flex items-center gap-3">
                 <span className="opacity-80">liran.uzi.l@gmail.com</span>
-                <CopyButton
-                  text="liran.uzi.l@gmail.com"
-                  label="Copy Email"
-                />
+                <CopyButton text="liran.uzi.l@gmail.com" label="Copy Email" />
               </div>
               <div className="opacity-75">Location: Israel (IST / UTC+3)</div>
             </div>
