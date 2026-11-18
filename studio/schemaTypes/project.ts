@@ -56,11 +56,6 @@ export const project = defineType({
       ],
     }),
     defineField({
-      name: 'client',
-      type: 'string',
-      description: 'Who it was for. Leave it empty for your own project.',
-    }),
-    defineField({
       name: 'updatedAt',
       title: 'Updated',
       type: 'date',
@@ -74,30 +69,6 @@ export const project = defineType({
     defineField({ name: 'liveUrl', title: 'Live site URL', type: 'url' }),
 
     // ---- the page
-    defineField({
-      name: 'impactMetric',
-      title: 'Headline result',
-      type: 'string',
-      description: 'Optional. The main result in one line, e.g. "Pages load in 1 s instead of 4 s".',
-    }),
-    defineField({
-      name: 'benchmarks',
-      title: 'Numbers',
-      type: 'array',
-      description: 'Optional. Measured results, shown as a table.',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'benchmark',
-          fields: [
-            defineField({ name: 'label', title: 'What you measured', type: 'string', validation: (rule) => rule.required() }),
-            defineField({ name: 'value', title: 'The number', type: 'string', validation: (rule) => rule.required() }),
-            defineField({ name: 'delta', title: 'The change', type: 'string', description: 'e.g. "-68% vs before"' }),
-          ],
-          preview: { select: { title: 'label', subtitle: 'value' } },
-        }),
-      ],
-    }),
     defineField({
       name: 'architectureSummary',
       title: 'Overview',

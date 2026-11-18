@@ -3,7 +3,7 @@
  * /blog/<slug>.
  */
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
 
 export const post = defineType({
   name: 'post',
@@ -60,12 +60,6 @@ export const post = defineType({
       ],
     }),
     defineField({ name: 'body', type: 'richText', validation: (rule) => rule.required() }),
-    defineField({
-      name: 'keyTakeaways',
-      type: 'array',
-      description: 'Optional. The points for the Key Takeaways box at the end. No points: no box.',
-      of: [defineArrayMember({ type: 'string' })],
-    }),
   ],
 
   orderings: [{ title: 'Newest first', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
