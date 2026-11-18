@@ -4,14 +4,9 @@ import { Check, Copy } from 'lucide-react';
 interface CopyButtonProps {
   text: string;
   label: string;
-  className?: string;
 }
 
-export default function CopyButton({
-  text,
-  label,
-  className,
-}: CopyButtonProps) {
+export default function CopyButton({ text, label }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const copy = () => {
