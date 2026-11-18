@@ -2,7 +2,7 @@
   "name": "dev-ninja-studio",
   "private": true,
   "version": "1.0.0",
-  "description": "The editor for the Dev Ninja site's content: projects, posts, the About page and your details.",
+  "description": "The editor for the Dev Ninja site's content: projects, posts and your details.",
   "type": "module",
   "scripts": {
     "dev": "sanity dev",

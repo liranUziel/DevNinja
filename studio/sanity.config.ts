@@ -27,7 +27,7 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    // Your details and the About page exist once each, so they can't be created from the "+" menu.
+    // Your details exist once, so they can't be created from the "+" menu.
     templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.includes(schemaType)),
   },
 
