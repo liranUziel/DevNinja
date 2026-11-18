@@ -7,10 +7,11 @@ import {
   BlogPost,
   ProjectItem,
 } from '../data/portfolioData';
+import { WhoAmI } from './WhoAmI';
 
 interface TerminalLine {
   id: string;
-  type: 'system' | 'input' | 'output' | 'error';
+  type: 'system' | 'input' | 'output' | 'error' | 'whoami';
   text: string;
 }
 
@@ -970,13 +971,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
     }
 
     if (lower === 'whoami') {
-      appendLines([
-        inputEcho,
-        {
-          type: 'output',
-          text: 'Dev Ninja (Alex Vance) — Staff Full-Stack & Creative Systems Engineer. Specializing in Rust distributed consensus, 120Hz WebGL/WebGPU interfaces, and deterministic edge compute.',
-        },
-      ]);
+      appendLines([inputEcho, { type: 'whoami', text: '' }]);
       return;
     }
 
@@ -1223,7 +1218,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
                       }`
                 }`}
               >
-                {line.text}
+                {line.type === 'whoami' ? <WhoAmI /> : line.text}
               </div>
             ))}
 
