@@ -7,8 +7,6 @@ import { SectionHeading } from '../components/SectionHeading';
 import { TechTagRect } from '../components/TechTagRect';
 import { getProjects } from '../data/content';
 
-/** The category buttons. `'All'` turns the category filter off. */
-const CATEGORIES = ['All', 'Systems', 'Creative WebGL', 'Edge Compute'];
 
 /**
  * The Projects page: every project, with three filters that work together:
@@ -20,8 +18,13 @@ export const ProjectsPage = () => {
   const [search, setSearch] = useState('');
 
   const projects = getProjects();
+  // The category buttons, made from the projects' own categories. 'All'
+  // turns the category filter off.
+  const categories = ['All', ...new Set(projects.map((project) => project.category))];
   const allTags = [...new Set(projects.flatMap((project) => project.tags))];
   const query = search.trim().toLowerCase();
+
+  
 
   // A project is shown only if it passes all three filters. A filter that's
   // off ('All', no tag, an empty search) lets every project through.
@@ -53,7 +56,7 @@ export const ProjectsPage = () => {
           />
           <ButtonGroup
             label="Filter projects by category"
-            options={CATEGORIES}
+            options={categories}
             selected={category}
             onSelect={setCategory}
           />

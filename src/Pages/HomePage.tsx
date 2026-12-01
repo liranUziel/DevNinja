@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { AboutGrid } from '../components/AboutGrid';
+import { AboutText } from '../components/AboutText';
 import { BlogRow } from '../components/BlogRow';
 import { ContactSection } from '../components/ContactSection';
 import { Container } from '../components/Container';
@@ -25,7 +25,7 @@ export default function HomePage() {
         <Container>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 border-b border-current/10">
             <SectionHeading
-              kicker="I. Selected Works · Latest 3 Created & Updated"
+              kicker="Selected Works · Latest 3 Created & Updated"
               title="Recent Systems &"
               italic="Case Studies"
             />
@@ -52,7 +52,7 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-current/10">
             <div>
               <div className="font-mono text-xs mb-2 text-subtle">
-                II. Engineering Journal · Latest 3 Dispatches
+                Engineering Journal · Latest 3 Dispatches
               </div>
               <h2
                 className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
@@ -82,20 +82,14 @@ export default function HomePage() {
 
       <section id="section-about" className="py-20 border-t border-line">
         <Container>
-          <div className="pb-8 mb-12 border-b border-current/10">
-            <div className="font-mono text-xs mb-2 text-subtle">
-              III. Profile &amp; Hardware Lab
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+            <div className="md:col-span-4">
+              <SectionHeading kicker="Who I am" title="About" italic="me" />
             </div>
-            <h2
-              className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              About Dev Ninja &amp;{' '}
-              <span className="font-serif italic font-normal">Background</span>
-            </h2>
+            <div className="md:col-span-8">
+              <AboutText />
+            </div>
           </div>
-
-          <AboutGrid />
         </Container>
       </section>
       <ContactSection />

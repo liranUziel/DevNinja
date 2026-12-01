@@ -1,12 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  PHOSPHOR_STYLES,
-  PROJECTS,
-  BLOG_POSTS,
-  PhosphorColor,
-  BlogPost,
-  ProjectItem,
-} from '../data/portfolioData';
+import { PHOSPHOR_STYLES, PhosphorColor } from '../data/portfolioData';
+import { getPosts, getProjects } from '../data/content';
+import type { BlogPost, ProjectItem, RichTextBlock } from '../data/content';
 import { WhoAmI } from './WhoAmI';
 
 interface TerminalLine {

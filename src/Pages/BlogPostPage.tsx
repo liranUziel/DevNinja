@@ -2,15 +2,13 @@ import type { BlogPost } from '../data/content';
 
 import { BackBar } from '../components/BackBar';
 import { ResilientImage } from '../components/ResilientImage';
-import { CodeBlock } from '../components/CodeBlock';
 import { PrevNextNav } from '../components/PrevNextNav';
 import CopyButton from '../components/CopyButton';
 
 import { getPosts } from '../data/content';
 import { Link } from '../router';
 import { BlogRow } from '../components/BlogRow';
-import { PostBody } from '../components/PostBody';
-import { KeyTakeaways } from '../components/KeyTakeaways';
+import { RichText } from '../components/RichText';
 
 interface BlogPostPageProps {
   post: BlogPost;
@@ -26,6 +24,12 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
 
   const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 2);
 
+  // The update date shows only when it differs from the publish date.
+  const dates =
+    post.updatedAt === post.publishedAt
+      ? `Published ${post.publishedAt}`
+      : `Published ${post.publishedAt} · Updated ${post.updatedAt}`;
+
   return (
     <article className="max-w-[1140px] mx-auto px-6 py-14 md:py-20">
       <BackBar
@@ -39,7 +43,7 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
       <div className="max-w-[720px] mx-auto">
         <header className="mb-10">
           <div className="font-mono text-xs mb-4 tabular-nums text-accent">
-            {post.subtitle}
+            {dates} · {post.topic}
           </div>
 
           <h1
@@ -54,31 +58,19 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
           </p>
         </header>
 
-        <div className="mb-12 aspect-[16/9] rounded-xl overflow-hidden border border-current/10 bg-slate-900">
-          <ResilientImage
-            src={post.thumbnail}
-            alt={post.title}
-            fallbackTitle={post.topic}
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        <div className="space-y-6">
-          <PostBody paragraphs={post.fullContent.paragraphs} />
-
-          {post.fullContent.codeSnippet && (
-            <CodeBlock
-              code={post.fullContent.codeSnippet.code}
-              language={post.fullContent.codeSnippet.language}
-              title="Reference Implementation"
-              caption="This is an example of the reference implementation."
+        {post.thumbnail && (
+          <div className="mb-12 aspect-[16/9] rounded-xl overflow-hidden border border-current/10 bg-slate-900">
+            <ResilientImage
+              src={post.thumbnail}
+              alt={post.thumbnailAlt || post.title}
+              fallbackTitle={post.topic}
+              className="w-full h-full object-cover"
             />
-          )}
+          </div>
+        )}
 
-          {post.fullContent.keyTakeaways.length > 0 && (
-            <KeyTakeaways items={post.fullContent.keyTakeaways} />
-          )}
-        </div>
+        <RichText value={post.body} />
+        
         <PrevNextNav
           items={allPosts}
           currentId={post.id}

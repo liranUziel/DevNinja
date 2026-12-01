@@ -6,6 +6,7 @@ import { PrevNextNav } from '../components/PrevNextNav';
 import { getProjects } from '../data/content';
 import { Link } from '../router';
 import { CodeBlock } from '../components/CodeBlock';
+import { RichText } from '../components/RichText';
 import { ProjectCard } from '../components/ProjectCard';
 
 interface ProjectPageProps {
@@ -34,7 +35,7 @@ export function ProjectPage({ project }: ProjectPageProps) {
       >
         <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
           <span className="opacity-65">
-            {project.client} · Updated {project.updatedAt}
+            {project.category} · Updated {project.updatedAt}
           </span>
         </div>
       </BackBar>
@@ -53,61 +54,49 @@ export function ProjectPage({ project }: ProjectPageProps) {
           {project.title}
         </h1>
 
-        <p className="text-base sm:text-lg max-w-3xl leading-relaxed text-muted">
+                <p className="text-base sm:text-lg max-w-3xl leading-relaxed text-muted">
           {project.shortDescription}
         </p>
+
+        {(project.repoUrl || project.liveUrl) && (
+          <div className="flex flex-wrap items-center gap-3 mt-8">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-5 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-accent text-on-accent hover:bg-accent-hover"
+              >
+                Open the live site
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-5 py-2.5 rounded-lg text-sm font-medium border whitespace-nowrap border-line-strong text-ink hover:border-ink"
+              >
+                View the code
+              </a>
+            )}
+          </div>
+        )}
       </header>
 
       <div className="max-w-[720px] mx-auto space-y-14">
-        <section className="py-6 border-y border-line">
-          <div className="font-mono text-xs opacity-60 mb-5">
-            Verified Production Benchmarks — {project.impactMetric}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {project.benchmarks.map((bm) => (
-              <div key={bm.label}>
-                <div className="text-xs mb-1 text-subtle">{bm.label}</div>
-                <div className="font-mono text-2xl font-semibold tabular-nums">
-                  {bm.value}
-                </div>
-                <div className="font-mono text-xs mt-1 tabular-nums text-accent">
-                  {bm.delta}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
-            Architectural Overview
-          </h2>
-          <p className="text-base leading-[1.75] text-muted">
-            {project.architectureSummary}
-          </p>
-        </section>
-
-        {project.sections.map((sec) => (
-          <section key={sec.heading} className="space-y-4">
-            <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight">
-              {sec.heading}
-            </h3>
-            {sec.paragraphs.map((p, i) => (
-              <p key={i} className="text-base leading-[1.75] text-muted">
-                {p}
-              </p>
-            ))}
-
-            {sec.codeBlock && (
-              <CodeBlock
-                code={sec.codeBlock.code}
-                language={sec.codeBlock.language}
-                title={sec.codeBlock.filename}
-                caption={sec.codeBlock.caption}
-              />
-            )}
+        {project.architectureSummary && (
+          <section className="space-y-4">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
+              Overview
+            </h2>
+            <p className="text-base leading-[1.75] text-muted">
+              {project.architectureSummary}
+            </p>
           </section>
-        ))}
+        )}
+
+        <RichText value={project.body} />
 
         <PrevNextNav
           items={allProjects}

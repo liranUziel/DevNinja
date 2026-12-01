@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 
 import { ThemeMode, PhosphorColor } from './data/portfolioData';
 import { TerminalMode } from './components/TerminalMode';
+import { DayNightOverlay } from './components/DayNightOverlay';
 
 import Pagenotfound from './Pages/PageNotFound/pagenotfound.jsx';
 
@@ -38,6 +39,8 @@ function readSavedTheme(): ThemeMode {
   }
   return 'dark';
 }
+const SAWP_AT_MS = 950;
+const SHOW_MS = 2300;
 
 /**
  * The root component. It keeps the theme in state and applies it to
@@ -47,7 +50,21 @@ function readSavedTheme(): ThemeMode {
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
   const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
+  const [transition,setTransition] = useState<{to: 'light' | 'dark'} | null>(null);
 
+  function changeTheme(next: ThemeMode) {
+    if (transition) return;
+    if (next === theme) return;
+    if (next === 'terminal') {
+      setTheme(next);
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTheme(next);
+      return;
+    }
+    setTransition({ to: next });
+  }
   // Applies the theme: Dark Mode is class="dark" on <html>, which index.css
   // uses to swap every colour. Then saves it, unless it's Terminal Mode.
   useEffect(() => {
@@ -59,7 +76,15 @@ export default function App() {
       // Storage is blocked (some private windows): the theme isn't saved.
     }
   }, [theme]);
-
+  useEffect(()=>{
+    if(!transition) return;
+    const swap = setTimeout(() => setTheme(transition.to), SAWP_AT_MS);
+    const done = setTimeout(() => setTransition(null), SHOW_MS);
+    return () => {
+      clearTimeout(swap);
+      clearTimeout(done);
+    };
+  },[transition])
   if (theme === 'terminal') {
     return (
       <TerminalMode
@@ -72,9 +97,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen transition-colors duration-200">
-      <Header theme={theme} onThemeChange={setTheme} />
+      <Header theme={theme} onThemeChange={changeTheme} />
       <Page />
       <Footer />
+      {transition && <DayNightOverlay to={transition.to} />}
     </div>
   );
 }

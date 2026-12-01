@@ -21,6 +21,31 @@ export const settings = defineType({
       validation: (rule) => rule.email(),
     }),
     defineField({
+      name: 'headline',
+      type: 'string',
+      description: 'The big sentence at the top of the home page.',
+    }),
+    defineField({
+      name: 'intro',
+      type: 'text',
+      rows: 3,
+      description: 'The smaller text under the headline: what the site is, and why someone should get in touch.',
+    }),
+    defineField({
+      name: 'about',
+      type: 'text',
+      rows: 4,
+      description: 'The About section: one short paragraph about you.',
+    }),
+defineField({
+      name: 'tools',
+      type: 'array',
+      description: 'The tools you work with, e.g. React, TypeScript. Shown as tags under your About.',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({
       name: 'resume',
       type: 'file',
       description: 'A PDF. The "Resume" buttons download it.',

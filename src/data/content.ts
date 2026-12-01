@@ -1,48 +1,137 @@
-/**
- * @fileoverview The one place pages get the site's content from. Pages call
- * these functions instead of reading the lists in `portfolioData.ts`, so the
- * content can move to a CMS later without changing any page.
- */
-import { ABOUT_MASONRY, BLOG_POSTS, PROJECTS } from './portfolioData';
-import type { BlogPost, MasonryBlock, ProjectItem } from './portfolioData';
+import { sanity } from './sanity';
 
-export type { BlogPost, MasonryBlock, ProjectItem };
+/** One piece of a rich text body: a paragraph, a heading, a picture or code. */
+export type RichTextBlock = {
+  _type: string;
+  _key: string;
+  [field: string]: unknown;
+};
 
-/** All projects, most recently updated first. */
+export interface ProjectItem {
+  id: string; // the slug: /projects/<id>
+  title: string;
+  category: string;
+  tags: string[];
+  shortDescription: string;
+  thumbnail: string; // the picture's address, or '' when there's none
+  thumbnailAlt: string;
+  updatedAt: string; // YYYY-MM-DD
+  repoUrl: string | null;
+  liveUrl: string | null;
+  architectureSummary: string | null; // the Overview paragraph
+  body: RichTextBlock[];
+}
+
+export interface BlogPost {
+  id: string; // the slug: /blog/<id>
+  title: string;
+  topic: string;
+  publishedAt: string;
+  updatedAt: string; // the update date, or the publish date if none
+  excerpt: string;
+  thumbnail: string;
+  thumbnailAlt: string;
+  body: RichTextBlock[];
+}
+
+export interface Settings {
+  name: string;
+  role: string | null;
+  location: string | null;
+  email: string | null;
+  headline: string | null;
+  intro: string | null;
+  about: string | null;
+  tools: string[];
+  resumeUrl: string | null;
+  socialLinks: { label: string; url: string }[];
+}
+
+// One GROQ query for everything. Each { ... } after a filter is a
+// projection: it picks fields and renames them to the site's names.
+const QUERY = `{
+  "settings": *[_type == "settings"][0]{
+    name, role, location, email, headline, intro, about,
+    "tools": coalesce(tools, []),
+    "resumeUrl": resume.asset->url,
+    "socialLinks": coalesce(socialLinks[]{label, url}, [])
+  },
+  "projects": *[_type == "project" && defined(slug.current)]{
+    "id": slug.current,
+    title,
+    category,
+    "tags": coalesce(tags, []),
+    shortDescription,
+    "thumbnail": coalesce(thumbnail.asset->url + "?w=1200&auto=format", ""),
+    "thumbnailAlt": coalesce(thumbnail.alt, ""),
+    updatedAt,
+    repoUrl,
+    liveUrl,
+    architectureSummary,
+    "body": coalesce(body[]{..., _type == "image" => {"url": asset->url + "?w=1440&auto=format"}}, [])
+  },
+  "posts": *[_type == "post" && defined(slug.current)]{
+    "id": slug.current,
+    title,
+    topic,
+    publishedAt,
+    "updatedAt": coalesce(updatedAt, publishedAt),
+    excerpt,
+    "thumbnail": coalesce(thumbnail.asset->url + "?w=1200&auto=format", ""),
+    "thumbnailAlt": coalesce(thumbnail.alt, ""),
+    "body": coalesce(body[]{..., _type == "image" => {"url": asset->url + "?w=1440&auto=format"}}, [])
+  }
+}`;
+
+interface Content {
+  settings: Settings | null;
+  projects: ProjectItem[];
+  posts: BlogPost[];
+}
+
+// Used until Your details is published.
+const NO_SETTINGS: Settings = {
+  name: 'Dev Ninja',
+  role: null,
+  location: null,
+  email: null,
+  headline: null,
+  intro: null,
+  about: null,
+  tools: [],
+  resumeUrl: null,
+  socialLinks: [],
+};
+
+// The content, kept here after loadContent() fetches it.
+let settings: Settings = NO_SETTINGS;
+let projects: ProjectItem[] = [];
+let posts: BlogPost[] = [];
+
+/** Fetches everything. main.tsx waits for it before drawing the site. */
+export async function loadContent() {
+  const content = await sanity.fetch<Content>(QUERY);
+  settings = content.settings ?? NO_SETTINGS;
+  projects = content.projects;
+  posts = content.posts;
+}
+
+export function getSettings() {
+  return settings;
+}
+
 export function getProjects() {
-  const sortedProjects = [...PROJECTS].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt),
-  );
-  return sortedProjects;
+  return [...projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/**
- * Finds a project by its id, the last part of its `/projects/<id>` address.
- *
- * @returns The project, or `undefined` if no project has that id.
- */
 export function getProject(id: string) {
-  return PROJECTS.find((project) => project.id === id);
+  return projects.find((project) => project.id === id);
 }
 
-/** All blog posts, most recently updated first. */
 export function getPosts() {
-  const sortedBlogs = [...BLOG_POSTS].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt),
-  );
-  return sortedBlogs;
+  return [...posts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/**
- * Finds a blog post by its id, the last part of its `/blog/<id>` address.
- *
- * @returns The post, or `undefined` if no post has that id.
- */
 export function getPost(id: string) {
-  return BLOG_POSTS.find((post) => post.id === id);
-}
-
-/** The About page grid's blocks, in display order. */
-export function getAboutBlocks() {
-  return ABOUT_MASONRY;
+  return posts.find((post) => post.id === id);
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 import { Container } from '../components/Container';
+import { getSettings } from '../data/content';
 import type { ThemeMode } from '../data/portfolioData';
 import { Link, usePath } from '../router';
 import { MobileMenu } from './MobileMenu';
@@ -21,8 +22,9 @@ interface HeaderProps {
  * up through `onThemeChange`.
  */
 export function Header({ theme, onThemeChange }: HeaderProps) {
-  const path = usePath();
-  const [menuOpen, setMenuOpen] = useState(false);
+    const path = usePath();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const { resumeUrl } = getSettings();
 
   return (
     <header className="sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors duration-200 bg-page/85 border-line">
@@ -60,14 +62,15 @@ export function Header({ theme, onThemeChange }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-3.5 shrink-0">
+          {resumeUrl && (
           <a
-            href="/resume.pdf"
-            download
+            href={`${resumeUrl}?dl=`}
             className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs transition-colors duration-150 whitespace-nowrap bg-accent text-on-accent font-semibold hover:bg-accent-hover"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Resume</span>
           </a>
+          )}
 
           <ThemeToggle theme={theme} onChange={onThemeChange} />
 

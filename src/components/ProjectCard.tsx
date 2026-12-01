@@ -22,7 +22,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-current/5">
         <ResilientImage
           src={project.thumbnail}
-          alt={project.title}
+          alt={project.thumbnailAlt || project.title}
           fallbackTitle={project.title}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -47,7 +47,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         <div className="mt-6 pt-4 border-t flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums border-line text-subtle">
-          <span className="truncate">{project.client}</span>
+          <span className="truncate">{project.category}</span>
           <span className="shrink-0 opacity-75">
             Updated {project.updatedAt}
           </span>

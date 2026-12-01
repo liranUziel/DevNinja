@@ -22,7 +22,7 @@ export function BlogRow({ post }: BlogRowProps) {
       <div className="md:col-span-4 aspect-[4/3] rounded-lg overflow-hidden border border-current/10 bg-slate-900">
         <ResilientImage
           src={post.thumbnail}
-          alt={post.title}
+          alt={post.thumbnailAlt || post.title}
           fallbackTitle={post.topic}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -31,7 +31,7 @@ export function BlogRow({ post }: BlogRowProps) {
       {/* Right Side: Monospace Subtitle/Date, Classic Title, and Excerpt (8 columns on desktop) */}
       <div className="md:col-span-8 space-y-2.5">
         <div className="font-mono text-xs tabular-nums text-subtle">
-          {post.subtitle}
+          {post.updatedAt} · {post.topic}
         </div>
 
         <h3
