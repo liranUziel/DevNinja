@@ -1,4 +1,4 @@
-import { AboutGrid } from '../components/AboutGrid';
+import { AboutText } from '../components/AboutText';
 import { Container } from '../components/Container';
 import { SectionHeading } from '../components/SectionHeading';
 
@@ -15,7 +15,7 @@ export function AboutPage() {
             italic="Philosophy"
           />
         </div>
-        <AboutGrid />
+        <AboutText />
       </Container>
     </main>
   );
