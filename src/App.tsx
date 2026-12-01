@@ -50,7 +50,9 @@ const SHOW_MS = 2300;
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(readSavedTheme);
   const [phosphor, setPhosphor] = useState<PhosphorColor>('green');
-  const [transition,setTransition] = useState<{to: 'light' | 'dark'} | null>(null);
+  const [transition, setTransition] = useState<{ to: 'light' | 'dark' } | null>(
+    null,
+  );
 
   function changeTheme(next: ThemeMode) {
     if (transition) return;
@@ -76,15 +78,15 @@ export default function App() {
       // Storage is blocked (some private windows): the theme isn't saved.
     }
   }, [theme]);
-  useEffect(()=>{
-    if(!transition) return;
+  useEffect(() => {
+    if (!transition) return;
     const swap = setTimeout(() => setTheme(transition.to), SAWP_AT_MS);
     const done = setTimeout(() => setTransition(null), SHOW_MS);
     return () => {
       clearTimeout(swap);
       clearTimeout(done);
     };
-  },[transition])
+  }, [transition]);
   if (theme === 'terminal') {
     return (
       <TerminalMode

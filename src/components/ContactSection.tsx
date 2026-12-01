@@ -31,7 +31,10 @@ export function ContactSection() {
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
           subject: `New message from ${name} on Dev Ninja`,
@@ -66,9 +69,8 @@ export function ContactSection() {
               Let's <span className="font-serif italic font-normal">talk</span>
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-muted">
-              Have a role in mind, or a question about something I built? Send
-              a message and it comes straight to my inbox, or copy my email
-              below.
+              Have a role in mind, or a question about something I built? Send a
+              message and it comes straight to my inbox, or copy my email below.
             </p>
             <div className="pt-2 font-mono text-xs space-y-2">
               {email && (
@@ -77,7 +79,9 @@ export function ContactSection() {
                   <CopyButton text={email} label="Copy Email" />
                 </div>
               )}
-              {location && <div className="opacity-75">Location: {location}</div>}
+              {location && (
+                <div className="opacity-75">Location: {location}</div>
+              )}
               {socialLinks.length > 0 && (
                 <div className="flex flex-wrap gap-4 pt-1">
                   {socialLinks.map((link) => (
@@ -166,7 +170,9 @@ export function ContactSection() {
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    <span>{status === 'sending' ? 'Sending…' : 'Send message'}</span>
+                    <span>
+                      {status === 'sending' ? 'Sending…' : 'Send message'}
+                    </span>
                   </>
                 )}
               </button>

@@ -7,7 +7,6 @@ import { SectionHeading } from '../components/SectionHeading';
 import { TechTagRect } from '../components/TechTagRect';
 import { getProjects } from '../data/content';
 
-
 /**
  * The Projects page: every project, with three filters that work together:
  * the category buttons, the stack tags and the search box.
@@ -20,11 +19,12 @@ export const ProjectsPage = () => {
   const projects = getProjects();
   // The category buttons, made from the projects' own categories. 'All'
   // turns the category filter off.
-  const categories = ['All', ...new Set(projects.map((project) => project.category))];
+  const categories = [
+    'All',
+    ...new Set(projects.map((project) => project.category)),
+  ];
   const allTags = [...new Set(projects.flatMap((project) => project.tags))];
   const query = search.trim().toLowerCase();
-
-  
 
   // A project is shown only if it passes all three filters. A filter that's
   // off ('All', no tag, an empty search) lets every project through.

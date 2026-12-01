@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { toPlainText } from '@portabletext/react';
 import { PHOSPHOR_STYLES, PhosphorColor } from '../data/portfolioData';
 import { getPosts, getProjects } from '../data/content';
-import type { BlogPost, ProjectItem, RichTextBlock } from '../data/content';
+import type { BlogPost, ProjectItem } from '../data/content';
 import { WhoAmI } from './WhoAmI';
 
 interface TerminalLine {
@@ -72,7 +73,8 @@ function buildContentLinesForSession(session: ReadingSession): string[] {
     const post = session.blog;
 
     // Always include all paragraphs so the full blog post is immediately scrollable
-    post.fullContent.paragraphs.forEach((para, pIdx) => {
+    const paragraphs = toPlainText(post.body).split('\n\n');
+    paragraphs.forEach((para, pIdx) => {
       const wrappedPara = wrapText(para, BOX_INNER_WIDTH - 6);
       wrappedPara.forEach((line, lIdx) => {
         const lead = pIdx === 0 && lIdx === 0 ? '  > ' : '    ';
@@ -80,58 +82,25 @@ function buildContentLinesForSession(session: ReadingSession): string[] {
       });
       bodyLines.push('');
     });
-
-    if (post.fullContent.codeSnippet) {
-      bodyLines.push(`    \`\`\`${post.fullContent.codeSnippet.language}`);
-      const codeLines = post.fullContent.codeSnippet.code.split('\n');
-      for (const cLine of codeLines) {
-        bodyLines.push(`    ${cLine.slice(0, BOX_INNER_WIDTH - 6)}`);
-      }
-      bodyLines.push('    ```');
-      bodyLines.push('');
-    }
-
-    if (post.fullContent.keyTakeaways.length > 0) {
-      bodyLines.push('  KEY ARCHITECTURAL TAKEAWAYS:');
-      for (const item of post.fullContent.keyTakeaways) {
-        const wrappedItem = wrapText(`* ${item}`, BOX_INNER_WIDTH - 6);
-        wrappedItem.forEach((line) => bodyLines.push(`    ${line}`));
-      }
-      bodyLines.push('');
-    }
   } else if (session.kind === 'project' && session.project) {
     const project = session.project;
-    const summaryWrapped = wrapText(
-      project.architectureSummary,
-      BOX_INNER_WIDTH - 6,
-    );
-    summaryWrapped.forEach((line, idx) => {
-      bodyLines.push(`${idx === 0 ? '  > ' : '    '}${line}`);
-    });
-    bodyLines.push('');
-
-    bodyLines.push('  VERIFIED PRODUCTION BENCHMARKS:');
-    for (const bm of project.benchmarks) {
-      bodyLines.push(`    * ${bm.label}: ${bm.value} (${bm.delta})`);
-    }
-    bodyLines.push('');
-
-    for (const sec of project.sections) {
-      bodyLines.push(`  ${sec.heading}`);
-      for (const para of sec.paragraphs) {
-        wrapText(para, BOX_INNER_WIDTH - 6).forEach((l) =>
-          bodyLines.push(`    ${l}`),
-        );
-      }
+    // The Overview paragraph is optional in the Studio.
+    if (project.architectureSummary) {
+      const summaryWrapped = wrapText(
+        project.architectureSummary,
+        BOX_INNER_WIDTH - 6,
+      );
+      summaryWrapped.forEach((line, idx) => {
+        bodyLines.push(`${idx === 0 ? '  > ' : '    '}${line}`);
+      });
       bodyLines.push('');
-      if (sec.codeBlock) {
-        bodyLines.push(`    \`\`\`${sec.codeBlock.language}`);
-        sec.codeBlock.code.split('\n').forEach((cLine) => {
-          bodyLines.push(`    ${cLine.slice(0, BOX_INNER_WIDTH - 6)}`);
-        });
-        bodyLines.push('    ```');
-        bodyLines.push('');
-      }
+    }
+
+    for (const para of toPlainText(project.body).split('\n\n')) {
+      wrapText(para, BOX_INNER_WIDTH - 6).forEach((l) =>
+        bodyLines.push(`    ${l}`),
+      );
+      bodyLines.push('');
     }
   }
 
@@ -159,9 +128,10 @@ function renderInteractiveReadingBox(session: ReadingSession): {
   const headerRow = `│${leftHeader}${' '.repeat(headerSpaces)}${rightHeader}│`;
 
   const title = isBlog ? session.blog!.title : session.project!.title;
+  // The same small line as the blog list and the project page.
   const subtitle = isBlog
-    ? session.blog!.subtitle
-    : `${session.project!.client} · ${session.project!.impactMetric}`;
+    ? `${session.blog!.updatedAt} · ${session.blog!.topic}`
+    : `${session.project!.category} · Updated ${session.project!.updatedAt}`;
   const description = isBlog
     ? session.blog!.excerpt
     : session.project!.shortDescription;
@@ -578,7 +548,10 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
         .slice(4)
         .trim()
         .replace(/^(blogs\/|projects\/)/i, '');
-      pool = [...BLOG_POSTS.map((b) => b.id), ...PROJECTS.map((p) => p.id)];
+      pool = [
+        ...getPosts().map((b) => b.id),
+        ...getProjects().map((p) => p.id),
+      ];
     } else if (lower.startsWith('ls ')) {
       prefixCmd = 'ls ';
       query = trimmedLeft.slice(3).trim();
@@ -617,8 +590,8 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
         'ls',
         'ls Projects',
         'ls Blogs',
-        ...BLOG_POSTS.map((b) => `cat ${b.id}`),
-        ...PROJECTS.map((p) => `cat ${p.id}`),
+        ...getPosts().map((b) => `cat ${b.id}`),
+        ...getProjects().map((p) => `cat ${p.id}`),
         'style list',
         'style set modern',
         'style set amber',
@@ -792,7 +765,9 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
         inputEcho,
         {
           type: 'output',
-          text: PROJECTS.map((p) => p.id).join('\n'),
+          text: getProjects()
+            .map((p) => p.id)
+            .join('\n'),
         },
       ]);
       return;
@@ -808,7 +783,9 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
         inputEcho,
         {
           type: 'output',
-          text: BLOG_POSTS.map((b) => b.id).join('\n'),
+          text: getPosts()
+            .map((b) => b.id)
+            .join('\n'),
         },
       ]);
       return;
@@ -824,7 +801,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       const argLower = rawArg.toLowerCase();
 
       // Match Blog Post by id, title, or 1-based number
-      const blogIdx = BLOG_POSTS.findIndex(
+      const blogIdx = getPosts().findIndex(
         (b, idx) =>
           b.id.toLowerCase() === argLower ||
           b.title.toLowerCase() === argLower ||
@@ -836,7 +813,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       );
 
       if (blogIdx !== -1) {
-        const matchedBlog = BLOG_POSTS[blogIdx];
+        const matchedBlog = getPosts()[blogIdx];
         appendLines([inputEcho]);
         setReadingSession({
           kind: 'blog',
@@ -849,7 +826,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       }
 
       // Match Project by id or title
-      const projIdx = PROJECTS.findIndex(
+      const projIdx = getProjects().findIndex(
         (p) =>
           p.id.toLowerCase() === argLower ||
           p.title.toLowerCase() === argLower ||
@@ -858,7 +835,7 @@ export const TerminalMode: React.FC<TerminalModeProps> = ({
       );
 
       if (projIdx !== -1) {
-        const matchedProj = PROJECTS[projIdx];
+        const matchedProj = getProjects()[projIdx];
         appendLines([inputEcho]);
         setReadingSession({
           kind: 'project',

@@ -70,7 +70,7 @@ export function BlogPostPage({ post }: BlogPostPageProps) {
         )}
 
         <RichText value={post.body} />
-        
+
         <PrevNextNav
           items={allPosts}
           currentId={post.id}

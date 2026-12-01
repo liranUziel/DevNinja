@@ -14,15 +14,14 @@ const root = createRoot(document.getElementById('root')!);
 loadContent()
   .then(() => {
     console.log('Content loaded successfully.');
-    root.render(<App />)
-    } )
+    root.render(<App />);
+  })
   .catch((error) => {
     console.error('Could not load the content from Sanity.', error);
     root.render(<LoadError />);
   });
 
 function LoadError() {
-    
   return (
     <main className="min-h-screen grid place-items-center p-6 text-center">
       <div>
@@ -34,4 +33,3 @@ function LoadError() {
     </main>
   );
 }
-

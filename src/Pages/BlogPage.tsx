@@ -23,10 +23,10 @@ export function BlogPage() {
         <div className="mb-10 pb-8 border-b border-current/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <SectionHeading
-                as="h1"
-                kicker="Who I am"
-                title="About"
-                italic="me"
+              as="h1"
+              kicker="Who I am"
+              title="About"
+              italic="me"
             />
             <p className="mt-4 text-base max-w-2xl leading-relaxed text-muted">
               Long-form writing on lock-free Rust data structures, 120Hz WebGPU

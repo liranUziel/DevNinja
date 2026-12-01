@@ -20,7 +20,9 @@ export function AboutText() {
 
       {tools.length > 0 && (
         <div>
-          <p className="font-mono text-xs mb-3 text-subtle">Tools I work with</p>
+          <p className="font-mono text-xs mb-3 text-subtle">
+            Tools I work with
+          </p>
           <div className="flex flex-wrap gap-2">
             {tools.map((tool) => (
               <TechTagRect key={tool} tag={tool} />

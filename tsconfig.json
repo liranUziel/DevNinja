@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "exclude": ["node_modules", "dist", "studio"]
+  "exclude": ["node_modules", "dist", "studio", "docs"]
 }

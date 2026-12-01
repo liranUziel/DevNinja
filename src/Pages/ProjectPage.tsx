@@ -54,7 +54,7 @@ export function ProjectPage({ project }: ProjectPageProps) {
           {project.title}
         </h1>
 
-                <p className="text-base sm:text-lg max-w-3xl leading-relaxed text-muted">
+        <p className="text-base sm:text-lg max-w-3xl leading-relaxed text-muted">
           {project.shortDescription}
         </p>
 

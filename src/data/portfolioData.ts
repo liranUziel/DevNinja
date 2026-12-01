@@ -12,7 +12,6 @@ export type ThemeMode = 'light' | 'dark' | 'terminal';
 /** A Terminal Mode colour style, described in {@link PHOSPHOR_STYLES}. */
 export type PhosphorColor = 'green' | 'amber' | 'cyan' | 'modern';
 
-
 /**
  * How each Terminal Mode colour style looks, and the text shown about it.
  * TerminalMode.tsx copies `hex`, `glowRgba` and `dimRgba` into the
@@ -62,4 +61,3 @@ export const PHOSPHOR_STYLES: Record<
     lore: 'Modern GPU-accelerated terminal emulators (Alacritty, Kitty, Ghostty, Warp) bypass legacy teletypes and CRT phosphor bloom entirely—rendering crisp subpixel-antialiased glyphs directly from glyph atlases at 120Hz on deep slate (#0D1117) canvases.',
   },
 };
-
