@@ -9,7 +9,7 @@ import CopyButton from './CopyButton';
  * Your Web3Forms access key. It isn't a secret: it only tells Web3Forms which
  * email address to send messages to, so it's safe in the site's code.
  */
-const WEB3FORMS_KEY = 'paste-your-access-key-here';
+const WEB3FORMS_KEY = 'baebb481-0c81-4dc5-baf9-4183721a3045';
 
 type Status = 'idle' | 'sending' | 'sent' | 'failed';
 
