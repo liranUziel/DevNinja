@@ -1,0 +1,11 @@
+{
+  "name": "devninja",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    // The folder `npm run build` makes.
+    "directory": "./dist",
+    // An address that isn't a file gets index.html, so your router can
+    // show /blog/<slug> when someone opens it directly or refreshes.
+    "not_found_handling": "single-page-application"
+  }
+}
