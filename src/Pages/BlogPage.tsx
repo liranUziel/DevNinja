@@ -24,13 +24,13 @@ export function BlogPage() {
           <div>
             <SectionHeading
               as="h1"
-              kicker="Who I am"
-              title="About"
-              italic="me"
+              kicker="Blog"
+              title="What I'm"
+              italic="building"
             />
             <p className="mt-4 text-base max-w-2xl leading-relaxed text-muted">
-              Long-form writing on lock-free Rust data structures, 120Hz WebGPU
-              rendering pipelines, and deterministic simulation testing.
+              I pick something I want to understand, build it from scratch, and
+              write down what worked, what broke, and why.
             </p>
           </div>
           <ButtonGroup
