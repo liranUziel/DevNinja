@@ -1,5 +1,5 @@
 import { Container } from '../components/Container';
-import { getPosts, getProjects } from '../data/content';
+import { getPosts, getProjects, getSettings } from '../data/content';
 import { Link } from '../router';
 
 /**
@@ -8,6 +8,8 @@ import { Link } from '../router';
  * 404 page's game.
  */
 export function Footer() {
+  const { resumeUrl } = getSettings();
+
   return (
     <footer className="py-10 border-t text-xs font-mono border-line text-subtle">
       <Container className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -26,9 +28,11 @@ export function Footer() {
           <Link to="/blog" className="hover:underline">
             Journal ({getPosts().length})
           </Link>
-          <a href="/resume.pdf" download className="hover:underline">
-            Resume
-          </a>
+          {resumeUrl && (
+            <a href={`${resumeUrl}?dl=`} className="hover:underline">
+              Resume
+            </a>
+          )}
           <Link
             to="/404"
             className="opacity-50 hover:opacity-100 hover:underline"
